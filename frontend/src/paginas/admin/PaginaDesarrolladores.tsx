@@ -23,7 +23,6 @@ import { separarErrores } from '../acceso/erroresFormulario';
 import '../../styles/vistas/admin-usuarios.css';
 import '../../styles/vistas/admin-desarrolladores.css';
 
-const DOMINIO = '@coretechsolutions.co';
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 type Filtro = 'todas' | 'product-owner' | 'con-equipo' | 'sin-equipo' | 'inactivo';
@@ -62,7 +61,6 @@ export function validarDesarrollador(d: DatosDesarrollador): Errores {
   const correo = d.correo.trim().toLowerCase();
   if (!correo) e.correo = 'Escribe el correo.';
   else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)) e.correo = 'Escribe un correo válido, por ejemplo nombre@empresa.com.';
-  else if (!correo.endsWith(DOMINIO)) e.correo = 'Usa el correo corporativo que termina en @coretechsolutions.co.';
   if (!d.especialidad) e.especialidad = 'Elige la especialidad.';
   return e;
 }
@@ -345,8 +343,8 @@ function FormularioDesarrollador({ desarrollador, alCerrar, alGuardar }: {
                    value={datos.celular} onChange={(e) => cambiar('celular', e.target.value)} />
           </Campo>
         </div>
-        <Campo etiqueta="Correo corporativo" error={errores.correo}>
-          <input name="correo" type="email" autoComplete="off" maxLength={120} placeholder="nombre.apellido@coretechsolutions.co"
+        <Campo etiqueta="Correo" error={errores.correo}>
+          <input name="correo" type="email" autoComplete="off" maxLength={120} placeholder="nombre@correo.com"
                  value={datos.correo} onChange={(e) => cambiar('correo', e.target.value)} />
         </Campo>
         <Campo etiqueta="Especialidad" error={errores.especialidad}

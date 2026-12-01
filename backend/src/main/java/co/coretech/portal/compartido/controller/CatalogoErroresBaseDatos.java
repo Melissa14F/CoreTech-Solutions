@@ -68,7 +68,7 @@ final class CatalogoErroresBaseDatos {
             entry("ck_resumen_siguiente", invalido("siguientePaso", "Elige cuál es el siguiente paso")),
             entry("ck_usuarios_celular", invalido("celular", "Escribe un celular de 10 dígitos que empiece por 3")),
             entry("ck_dev_celular", invalido("celular", "Escribe un celular de 10 dígitos que empiece por 3")),
-            entry("ck_dev_correo", invalido("correo", "El correo debe terminar en @coretechsolutions.co")),
+            entry("ck_dev_correo", invalido("correo", "Escribe un correo válido, por ejemplo nombre@empresa.com")),
             entry("ck_servicios_nombre", invalido("nombre", "El nombre debe tener entre 4 y 40 caracteres.")),
             entry("ck_servicios_desc", invalido("descripcionCorta", "La descripción debe tener entre 20 y 90 caracteres.")),
             entry("ck_servicios_alt", invalido("imagenAlt", "El texto alternativo debe tener entre 10 y 120 caracteres.")),

@@ -45,7 +45,6 @@ import co.coretech.portal.compartido.domain.CategoriaAuditoria;
 @Service
 public class ServicioUsuarios implements CuentasDeProductOwner {
 
-    static final String DOMINIO_CORPORATIVO = "@coretechsolutions.co";
     static final String NO_ENCONTRADO = "Usuario no encontrado";
     static final String DESACTIVARSE_A_SI_MISMO = "No puedes desactivar tu propia cuenta";
     /** RN-26, D-34: mismo texto que HU-25. */
@@ -129,7 +128,7 @@ public class ServicioUsuarios implements CuentasDeProductOwner {
     /** HU-20: cuenta de administrador con contraseña temporal que le llega por correo (RF-05). */
     @Transactional
     public UsuarioGestion crearAdministrador(DatosCuenta datos) {
-        DatosCuenta limpios = validar(datos, true, true, null);
+        DatosCuenta limpios = validar(datos, true, null);
         String clave = claveTemporal();
         Rol administrador = roles.findByCodigo(Rol.ADMINISTRADOR).orElseThrow();
         Usuario usuario = Usuario.nuevoPersonal(administrador, limpios.nombre(), limpios.email(), limpios.celular(),
@@ -148,7 +147,7 @@ public class ServicioUsuarios implements CuentasDeProductOwner {
         return conActividad(usuario);
     }
 
-    /** HU-20: corrige nombre, celular y correo de cualquier cuenta (el personal usa el correo corporativo). */
+    /** HU-20: corrige nombre, celular y correo de cualquier cuenta. */
     @Transactional
     public UsuarioGestion editar(UUID usuarioId, DatosCuenta datos) {
         Usuario usuario = buscar(usuarioId);
@@ -156,7 +155,7 @@ public class ServicioUsuarios implements CuentasDeProductOwner {
             throw new ConflictoException("Esta cuenta está anonimizada: sus datos ya no se editan");
         }
         boolean esCliente = Rol.CLIENTE.equals(usuario.getRol().getCodigo());
-        DatosCuenta limpios = validar(datos, !esCliente, !esCliente, usuario.getId());
+        DatosCuenta limpios = validar(datos, !esCliente, usuario.getId());
 
         Map<String, CambioDeValor> cambios = new LinkedHashMap<>();
         anotar(cambios, "nombre", usuario.getNombre(), limpios.nombre());
@@ -208,7 +207,7 @@ public class ServicioUsuarios implements CuentasDeProductOwner {
         Usuario usuario;
         Map<String, CambioDeValor> cambios = new LinkedHashMap<>();
         if (usuarioExistente == null) {
-            DatosCuenta limpios = validar(new DatosCuenta(nombre, celular, email), true, true, null);
+            DatosCuenta limpios = validar(new DatosCuenta(nombre, celular, email), true, null);
             Rol rol = roles.findByCodigo(Rol.PRODUCT_OWNER).orElseThrow();
             usuario = Usuario.nuevoPersonal(rol, limpios.nombre(), limpios.email(), limpios.celular(), codificador.encode(clave), ahora);
             usuarios.saveAndFlush(usuario);
@@ -219,7 +218,7 @@ public class ServicioUsuarios implements CuentasDeProductOwner {
                     usuario.getId().toString(), cambios);
         } else {
             usuario = buscar(usuarioExistente);
-            DatosCuenta limpios = validar(new DatosCuenta(nombre, celular, email), true, true, usuario.getId());
+            DatosCuenta limpios = validar(new DatosCuenta(nombre, celular, email), true, usuario.getId());
             anotar(cambios, "email", usuario.getEmail(), limpios.email());
             cambios.put("activo", CambioDeValor.de(usuario.isActivo(), true));
             usuario.editar(limpios.nombre(), limpios.email(), limpios.celular(), ahora);
@@ -305,10 +304,9 @@ public class ServicioUsuarios implements CuentasDeProductOwner {
 
     /**
      * Reglas del formulario de prototipo/admin/usuarios.html, todas a la vez (un error por campo). El
-     * personal usa el correo corporativo y un nombre de 5 a 60; los clientes, 3 a 60 (D-40). El correo
-     * es único sin distinguir mayúsculas (RN-18): 409.
+     * personal usa un nombre de 5 a 60; los clientes, 3 a 60 (D-40). Todos admiten cualquier correo válido; es único sin distinguir mayúsculas (RN-18): 409.
      */
-    private DatosCuenta validar(DatosCuenta datos, boolean personal, boolean correoCorporativo, UUID propio) {
+    private DatosCuenta validar(DatosCuenta datos, boolean personal, UUID propio) {
         String nombre = datos.nombre() == null ? "" : datos.nombre().trim().replaceAll("\\s+", " ");
         String celular = datos.celular() == null ? "" : datos.celular().trim();
         String email = ServicioAutenticacion.normalizarEmail(datos.email());
@@ -335,8 +333,6 @@ public class ServicioUsuarios implements CuentasDeProductOwner {
             errores.agregar("email", "Escribe máximo 120 caracteres.");
         } else if (!CORREO.matcher(email).matches()) {
             errores.agregar("email", "Escribe un correo válido, por ejemplo nombre@empresa.com.");
-        } else if (correoCorporativo && !email.endsWith(DOMINIO_CORPORATIVO)) {
-            errores.agregar("email", "Usa el correo corporativo que termina en @coretechsolutions.co.");
         }
         errores.lanzarSiHay();
 

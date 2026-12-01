@@ -49,9 +49,13 @@ describe('Registrar a los desarrolladores con su especialidad (HU-25)', () => {
     expect(screen.getByText('Elige la especialidad.')).toBeInTheDocument();
     expect(fetchSimulado).not.toHaveBeenCalledWith('/api/v1/desarrolladores', expect.objectContaining({ method: 'POST' }));
 
-    await userEvent.type(screen.getByLabelText('Correo corporativo'), 'ana@gmail.com');
+    await userEvent.type(screen.getByLabelText('Correo'), 'ana@gmail');
     await userEvent.click(screen.getByRole('button', { name: 'Registrar' }));
-    expect(screen.getByText('Usa el correo corporativo que termina en @coretechsolutions.co.')).toBeInTheDocument();
+    expect(screen.getByText('Escribe un correo válido, por ejemplo nombre@empresa.com.')).toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText('Correo'), '.com');
+    await userEvent.click(screen.getByRole('button', { name: 'Registrar' }));
+    expect(screen.queryByText('Escribe un correo válido, por ejemplo nombre@empresa.com.')).not.toBeInTheDocument();
   });
 
   it('registra un desarrollador y avisa si el correo ya está registrado', async () => {
@@ -66,7 +70,7 @@ describe('Registrar a los desarrolladores con su especialidad (HU-25)', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Registrar desarrollador' }));
     await userEvent.type(screen.getByLabelText('Nombre completo'), 'Laura Gómez Ruiz');
     await userEvent.type(screen.getByLabelText('Celular'), '3001234567');
-    await userEvent.type(screen.getByLabelText('Correo corporativo'), 'laura.gomez@coretechsolutions.co');
+    await userEvent.type(screen.getByLabelText('Correo'), 'laura.gomez@coretechsolutions.co');
     await userEvent.selectOptions(screen.getByLabelText('Especialidad'), 'BACKEND');
     await userEvent.click(screen.getByRole('button', { name: 'Registrar' }));
 

@@ -39,7 +39,6 @@ import co.coretech.portal.especialidad.domain.RolEquipo;
 @Service
 public class ServicioDesarrolladores {
 
-    static final String DOMINIO = "@coretechsolutions.co";
     static final String CORREO_REPETIDO = "Ya hay un desarrollador registrado con este correo";
     static final String NO_ENCONTRADO = "Desarrollador no encontrado";
     /** RN-26, D-34: mismo texto que HU-25 y que Usuarios. */
@@ -242,13 +241,11 @@ public class ServicioDesarrolladores {
             errores.agregar("celular", "Escribe un celular de 10 dígitos que empiece por 3.");
         }
         if (correo.isEmpty()) {
-            errores.agregar("correo", "Escribe el correo corporativo.");
+            errores.agregar("correo", "Escribe el correo.");
         } else if (correo.length() > 120) {
             errores.agregar("correo", "Escribe máximo 120 caracteres.");
         } else if (!CORREO.matcher(correo).matches()) {
             errores.agregar("correo", "Escribe un correo válido, por ejemplo nombre@empresa.com.");
-        } else if (!correo.endsWith(DOMINIO)) {
-            errores.agregar("correo", "Usa el correo corporativo que termina en @coretechsolutions.co.");
         }
         if (datos.especialidad() == null || datos.especialidad().isBlank()) {
             errores.agregar("especialidad", "Elige una especialidad.");

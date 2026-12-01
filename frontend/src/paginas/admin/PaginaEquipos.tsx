@@ -320,7 +320,7 @@ function FormularioEquipo({ equipo, devs, alCerrar, alGuardar }: {
             <div>
               <p className="clave-temporal__titulo">Cuenta del Product Owner · contraseña temporal</p>
               <p className="clave-temporal__ayuda clave-temporal__ayuda--sola">
-                La generamos al guardar y se la enviamos a su correo corporativo; no se muestra en pantalla. Deberá cambiarla en su primer ingreso.
+                La generamos al guardar y se la enviamos a su correo; no se muestra en pantalla. Deberá cambiarla en su primer ingreso.
               </p>
             </div>
           </div>

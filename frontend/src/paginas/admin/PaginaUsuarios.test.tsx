@@ -75,9 +75,9 @@ describe('Gestionar las cuentas de usuario (HU-20)', () => {
 
     await userEvent.type(screen.getByLabelText('Nombre completo'), 'Daniela Castro');
     await userEvent.type(screen.getByLabelText('Celular'), '3001234567');
-    await userEvent.type(screen.getByLabelText('Correo'), 'daniela@gmail.com');
+    await userEvent.type(screen.getByLabelText('Correo'), 'daniela@gmail');
     await userEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
-    expect(screen.getByText('Usa el correo corporativo que termina en @coretechsolutions.co.')).toBeInTheDocument();
+    expect(screen.getByText('Escribe un correo válido, por ejemplo nombre@empresa.com.')).toBeInTheDocument();
 
     await userEvent.clear(screen.getByLabelText('Correo'));
     await userEvent.type(screen.getByLabelText('Correo'), 'patricia.leon@coretechsolutions.co');

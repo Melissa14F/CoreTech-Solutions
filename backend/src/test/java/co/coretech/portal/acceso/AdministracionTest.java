@@ -120,13 +120,13 @@ class AdministracionTest {
         }
 
         @Test
-        void elPersonalUsaElCorreoCorporativo() throws Exception {
+        void elPersonalAdmiteCualquierCorreoValido() throws Exception {
             Cookie admin = sesionDe(crearUsuario("ADMINISTRADOR"));
+            String email = "daniela." + UUID.randomUUID().toString().substring(0, 8) + "@gmail.com";
 
-            mvc.perform(json(post("/api/v1/usuarios").cookie(admin), cuenta("Daniela Castro", "3001234567", "daniela@gmail.com")))
-                    .andExpect(status().isUnprocessableEntity())
-                    .andExpect(jsonPath("$.errores[0].campo").value("email"))
-                    .andExpect(jsonPath("$.errores[0].mensaje").value("Usa el correo corporativo que termina en @coretechsolutions.co."));
+            mvc.perform(json(post("/api/v1/usuarios").cookie(admin), cuenta("Daniela Castro", "3001234567", email)))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.email").value(email));
         }
 
         @Test

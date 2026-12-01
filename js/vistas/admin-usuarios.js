@@ -55,9 +55,6 @@
     var tipo = fila ? fila.getAttribute('data-tipo') : 'administrador';
     var esEquipo = tipo !== 'cliente';
 
-    // Los clientes usan cualquier correo; el equipo, el corporativo
-    if (esEquipo) campos.correo.setAttribute('pattern', campos.correo.getAttribute('data-patron-equipo'));
-    else campos.correo.removeAttribute('pattern');
     dialogo.querySelector('[data-ayuda-correo]').textContent = esEquipo ? 'Será su usuario para iniciar sesión.' : 'Si cambia el correo, el cliente iniciará sesión con el nuevo.';
 
     bloqueClave.hidden = !!fila;

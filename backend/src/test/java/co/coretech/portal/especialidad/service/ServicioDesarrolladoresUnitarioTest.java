@@ -156,12 +156,11 @@ class ServicioDesarrolladoresUnitarioTest {
         }
 
         @Test
-        @DisplayName("El celular de 10 dígitos que empieza por 3; el correo debe ser el corporativo y no pasar de 120 caracteres")
+        @DisplayName("El celular de 10 dígitos que empieza por 3; el correo debe tener formato válido y no pasar de 120 caracteres")
         void celularYCorreo() {
             assertThatThrownBy(() -> servicio.registrar(datos("Laura Beltrán", "2001234567", "l@coretechsolutions.co", "QA")))
                     .isInstanceOfSatisfying(ValidacionException.class, e -> assertThat(campos(e)).containsExactly("celular"));
-            assertThatThrownBy(() -> servicio.registrar(datos("Laura Beltrán", "3001234567", "laura@gmail.com", "QA")))
-                    .isInstanceOfSatisfying(ValidacionException.class, e -> assertThat(e.fallas().get(0).mensaje()).contains("@coretechsolutions.co"));
+            assertThat(servicio.registrar(datos("Laura Beltrán", "3001234567", "laura@gmail.com", "QA")).correo()).isEqualTo("laura@gmail.com");
             assertThatThrownBy(() -> servicio.registrar(datos("Laura Beltrán", "3001234567", "sin-arroba", "QA")))
                     .isInstanceOfSatisfying(ValidacionException.class, e -> assertThat(e.fallas().get(0).mensaje()).startsWith("Escribe un correo válido"));
             assertThatThrownBy(() -> servicio.registrar(datos("Laura Beltrán", "3001234567", "a".repeat(100) + "@coretechsolutions.co", "QA")))

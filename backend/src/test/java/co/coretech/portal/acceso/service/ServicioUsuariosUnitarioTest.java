@@ -202,10 +202,8 @@ class ServicioUsuariosUnitarioTest {
         }
 
         @Test
-        @DisplayName("El correo del personal debe ser el corporativo; uno sin formato, o de más de 120 caracteres, también se rechaza")
+        @DisplayName("El personal admite cualquier correo válido; uno sin formato, o de más de 120 caracteres, también se rechaza")
         void correo() {
-            assertThatThrownBy(() -> servicio.crearAdministrador(datos("Ana Beltrán", "3001112233", "ana@gmail.com")))
-                    .isInstanceOfSatisfying(ValidacionException.class, e -> assertThat(e.fallas().get(0).mensaje()).contains("@coretechsolutions.co"));
             assertThatThrownBy(() -> servicio.crearAdministrador(datos("Ana Beltrán", "3001112233", "sin-arroba")))
                     .isInstanceOfSatisfying(ValidacionException.class, e -> assertThat(e.fallas().get(0).mensaje()).startsWith("Escribe un correo válido"));
             assertThatThrownBy(() -> servicio.crearAdministrador(datos("Ana Beltrán", "3001112233", "a".repeat(100) + "@coretechsolutions.co")))
@@ -269,14 +267,14 @@ class ServicioUsuariosUnitarioTest {
         }
 
         @Test
-        @DisplayName("Un cliente admite nombres de 3 caracteres (D-40) y cualquier correo; el personal exige 5 y el corporativo")
+        @DisplayName("Un cliente admite nombres de 3 caracteres (D-40) y el personal exige 5; ambos con cualquier correo válido")
         void reglasPorRol() {
             Usuario c = cliente("Laura Gómez", "laura@correo.com");
             Usuario po = personal(rolPo, "Andrés Pérez", "andres@coretechsolutions.co");
 
             assertThat(servicio.editar(c.getId(), datos("Ana", "3001234567", "ana@otrocorreo.com")).nombre()).isEqualTo("Ana");
             assertThatThrownBy(() -> servicio.editar(po.getId(), datos("Ana", "3009876543", "andres@coretechsolutions.co"))).isInstanceOf(ValidacionException.class);
-            assertThatThrownBy(() -> servicio.editar(po.getId(), datos("Andrés Pérez", "3009876543", "andres@gmail.com"))).isInstanceOf(ValidacionException.class);
+            assertThatThrownBy(() -> servicio.editar(po.getId(), datos("Andrés Pérez", "3009876543", "andres@gmail"))).isInstanceOf(ValidacionException.class);
         }
 
         @Test
@@ -425,7 +423,7 @@ class ServicioUsuariosUnitarioTest {
             servicio.actualizarDatos(po.getId(), "Andrés Felipe Pérez", "andres@coretechsolutions.co", "3009876543");
 
             assertThat(po.getNombre()).isEqualTo("Andrés Felipe Pérez");
-            assertThatThrownBy(() -> servicio.actualizarDatos(po.getId(), "Andrés Felipe Pérez", "andres@gmail.com", "3009876543")).isInstanceOf(ValidacionException.class);
+            assertThatThrownBy(() -> servicio.actualizarDatos(po.getId(), "Andrés Felipe Pérez", "andres@gmail", "3009876543")).isInstanceOf(ValidacionException.class);
         }
     }
 

@@ -22,7 +22,6 @@ import { separarErrores } from '../acceso/erroresFormulario';
 import '../../styles/vistas/admin-usuarios.css';
 
 const POR_PAGINA = 20;
-const DOMINIO = '@coretechsolutions.co';
 
 type Filtro = 'todas' | 'PRODUCT_OWNER' | 'CLIENTE' | 'ADMINISTRADOR' | 'inactivo';
 const FILTROS: { valor: Filtro; texto: string }[] = [
@@ -54,7 +53,6 @@ export function validarCuenta(d: DatosCuenta, personal: boolean): Errores {
   const email = d.email.trim().toLowerCase();
   if (!email) e.email = 'Escribe el correo.';
   else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) e.email = 'Escribe un correo válido, por ejemplo nombre@empresa.com.';
-  else if (personal && !email.endsWith(DOMINIO)) e.email = 'Usa el correo corporativo que termina en @coretechsolutions.co.';
   return e;
 }
 
@@ -353,7 +351,7 @@ function FormularioCuenta({ usuario, alCerrar, alGuardar }: {
         <Campo etiqueta="Correo" error={errores.email}
                ayuda={personal ? 'Será su usuario para iniciar sesión.' : 'Si cambia el correo, el cliente iniciará sesión con el nuevo.'}>
           <input name="email" type="email" autoComplete="off" maxLength={120}
-                 placeholder={personal ? 'nombre.apellido@coretechsolutions.co' : 'nombre@empresa.com'}
+                 placeholder={'nombre@correo.com'}
                  value={datos.email} onChange={(e) => cambiar('email', e.target.value)} />
         </Campo>
         {!usuario && (

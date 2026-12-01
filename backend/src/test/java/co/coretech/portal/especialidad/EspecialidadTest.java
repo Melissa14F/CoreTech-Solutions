@@ -102,11 +102,11 @@ class EspecialidadTest {
         @Test
         void validaTodosLosCamposALaVez() throws Exception {
             Cookie admin = sesionAdmin();
-            mvc.perform(json(post("/api/v1/desarrolladores").cookie(admin), cuerpo("Ana", "2001234567", "ana@gmail.com", "COCINA")))
+            mvc.perform(json(post("/api/v1/desarrolladores").cookie(admin), cuerpo("Ana", "2001234567", "ana@gmail", "COCINA")))
                     .andExpect(status().isUnprocessableEntity())
                     .andExpect(jsonPath("$.errores", hasSize(4)))
                     .andExpect(jsonPath("$.errores[?(@.campo=='correo')].mensaje")
-                            .value("Usa el correo corporativo que termina en @coretechsolutions.co."));
+                            .value("Escribe un correo válido, por ejemplo nombre@empresa.com."));
             mvc.perform(json(post("/api/v1/desarrolladores").cookie(admin), cuerpo("", "", "", "")))
                     .andExpect(status().isUnprocessableEntity())
                     .andExpect(jsonPath("$.errores", hasSize(4)));
