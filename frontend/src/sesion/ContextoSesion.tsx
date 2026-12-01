@@ -14,6 +14,8 @@ export interface Usuario {
   rol: Rol;
   permisos: string[];
   debeCambiarPassword: boolean;
+  /** false = el cliente aún no abrió el enlace de verificación de su correo (V19). Si la API no lo trae, no se muestra el aviso. */
+  emailVerificado?: boolean;
 }
 
 export type EstadoSesion =

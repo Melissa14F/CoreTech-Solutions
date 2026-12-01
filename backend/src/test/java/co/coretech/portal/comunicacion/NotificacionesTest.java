@@ -270,7 +270,8 @@ class NotificacionesTest {
 
             cola.enviarPendientes();
 
-            MimeMessage correo = correoPara(email);
+            // Al registrarse también sale el correo para verificar la dirección (V19): aquí interesa la bienvenida
+            MimeMessage correo = correoPara(email, "Te damos la bienvenida a CoreTech Solutions");
             assertThat(correo.getSubject()).isEqualTo("Te damos la bienvenida a CoreTech Solutions");
             assertThat(contenido(correo)).contains("Hola, Sofía Duarte:", "Tu cuenta de cliente quedó creada",
                     "http://localhost:5173/cliente/agendar");
@@ -466,6 +467,20 @@ class NotificacionesTest {
         verify(servidorSmtp, atLeastOnce()).send(any(MimeMessage.class));
         return enviados.stream().filter(m -> destinatario(m).equals(email)).findFirst()
                 .orElseThrow(() -> new AssertionError("No se envió correo a " + email));
+    }
+
+    private MimeMessage correoPara(String email, String asunto) {
+        verify(servidorSmtp, atLeastOnce()).send(any(MimeMessage.class));
+        return enviados.stream().filter(m -> destinatario(m).equals(email) && asunto(m).equals(asunto)).findFirst()
+                .orElseThrow(() -> new AssertionError("No se envió «" + asunto + "» a " + email));
+    }
+
+    private static String asunto(MimeMessage m) {
+        try {
+            return m.getSubject();
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private static String destinatario(MimeMessage m) {

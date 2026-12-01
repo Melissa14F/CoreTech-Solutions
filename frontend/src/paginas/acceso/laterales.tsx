@@ -64,6 +64,13 @@ export const LATERAL_RESTABLECER = {
   texto: 'El enlace del correo vale 30 minutos y sirve una sola vez. Al guardar la nueva contraseña, entras con ella.',
 };
 
+export const LATERAL_VERIFICAR = {
+  etiqueta: 'Por qué verificamos el correo',
+  pildora: 'Tu cuenta',
+  titulo: 'Un correo que solo tú controlas',
+  texto: 'Con el enlace comprobamos que la dirección es tuya. Así nadie más puede quedarse con tu cuenta.',
+};
+
 /** Correo con formato válido (mismo criterio que el prototipo). */
 export const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const MENSAJE_CORREO_INVALIDO = 'Escribe un correo válido, por ejemplo nombre@empresa.com.';

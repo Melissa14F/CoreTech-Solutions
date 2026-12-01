@@ -18,6 +18,7 @@ import co.coretech.portal.acceso.service.Ingreso;
 import co.coretech.portal.acceso.service.NuevoCliente;
 import co.coretech.portal.acceso.service.ServicioAutenticacion;
 import co.coretech.portal.acceso.service.ServicioRecuperacion;
+import co.coretech.portal.acceso.service.ServicioVerificacionCorreo;
 import co.coretech.portal.acceso.dto.DtoAcceso.RespuestaIngreso;
 import co.coretech.portal.acceso.dto.DtoAcceso.RespuestaMensaje;
 import co.coretech.portal.acceso.dto.DtoAcceso.RespuestaRegistro;
@@ -27,6 +28,7 @@ import co.coretech.portal.acceso.dto.DtoAcceso.SolicitudLogin;
 import co.coretech.portal.acceso.dto.DtoAcceso.SolicitudRecuperacion;
 import co.coretech.portal.acceso.dto.DtoAcceso.SolicitudRegistro;
 import co.coretech.portal.acceso.dto.DtoAcceso.SolicitudRestablecer;
+import co.coretech.portal.acceso.dto.DtoAcceso.SolicitudVerificarCorreo;
 import co.coretech.portal.compartido.service.SesionActual;
 import co.coretech.portal.compartido.service.UsuarioSesion;
 import co.coretech.portal.compartido.controller.ServicioSesion;
@@ -39,13 +41,15 @@ class ControladorAutenticacion {
 
     private final ServicioAutenticacion autenticacion;
     private final ServicioRecuperacion recuperacion;
+    private final ServicioVerificacionCorreo verificacion;
     private final ServicioSesion sesiones;
     private final SesionActual sesionActual;
 
     ControladorAutenticacion(ServicioAutenticacion autenticacion, ServicioRecuperacion recuperacion,
-            ServicioSesion sesiones, SesionActual sesionActual) {
+            ServicioVerificacionCorreo verificacion, ServicioSesion sesiones, SesionActual sesionActual) {
         this.autenticacion = autenticacion;
         this.recuperacion = recuperacion;
+        this.verificacion = verificacion;
         this.sesiones = sesiones;
         this.sesionActual = sesionActual;
     }
@@ -77,7 +81,8 @@ class ControladorAutenticacion {
     RespuestaYo yo() {
         UsuarioSesion u = sesionActual.usuario();
         List<String> permisos = u.permisos().stream().sorted().toList();
-        return new RespuestaYo(u.id(), u.nombre(), u.email(), u.rol(), permisos, u.debeCambiarPassword());
+        return new RespuestaYo(u.id(), u.nombre(), u.email(), u.rol(), permisos, u.debeCambiarPassword(),
+                verificacion.correoVerificado(u.id()));
     }
 
     @PostMapping("/cambiar-password")
@@ -96,6 +101,20 @@ class ControladorAutenticacion {
     ResponseEntity<RespuestaMensaje> solicitarRecuperacion(@Valid @RequestBody SolicitudRecuperacion s) {
         recuperacion.solicitarPorCorreo(s.email());
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(new RespuestaMensaje("Si el correo existe, te enviamos un enlace"));
+    }
+
+    /** El enlace del correo de verificación: público, porque se puede abrir en otro dispositivo (V19). */
+    @PostMapping("/verificar-correo")
+    RespuestaMensaje verificarCorreo(@Valid @RequestBody SolicitudVerificarCorreo s) {
+        verificacion.verificar(s.token());
+        return new RespuestaMensaje("Listo, tu correo quedó verificado.");
+    }
+
+    /** "Reenviar el enlace" del aviso que ve el cliente con el correo sin verificar. */
+    @PostMapping("/reenviar-verificacion")
+    ResponseEntity<RespuestaMensaje> reenviarVerificacion() {
+        verificacion.reenviar();
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(new RespuestaMensaje("Te enviamos un enlace nuevo"));
     }
 
     @PostMapping("/restablecer")

@@ -37,6 +37,8 @@ class ConfiguracionSeguridad {
     static final String[] PUBLICAS_POST = {
         "/api/v1/auth/registro", "/api/v1/auth/login", "/api/v1/auth/logout",
         "/api/v1/auth/recuperacion", "/api/v1/auth/restablecer",
+        // El enlace del correo de verificación se abre sin sesión (V19)
+        "/api/v1/auth/verificar-correo",
         // Registro con Google o Microsoft (RF-50): "Completa tu registro" todavía no tiene sesión
         "/api/v1/auth/externo/completar",
     };

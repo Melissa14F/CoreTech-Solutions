@@ -22,6 +22,7 @@ const TITULO_EN_PANTALLA: Record<string, string> = {
   '/registro': 'Crea tu cuenta',
   '/ingresar': 'Inicia sesión',
   '/restablecer': 'Restablece tu contraseña',
+  '/verificar-correo': 'Verifica tu correo',
   '/completar-registro': 'Completa tu registro',
   '/legal': 'Tus datos y las reglas del servicio',
   '/cliente/agendar': 'Agendar una cita',

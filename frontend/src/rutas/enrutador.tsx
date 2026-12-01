@@ -9,6 +9,7 @@ import { PaginaCompletarRegistro } from '../paginas/acceso/PaginaCompletarRegist
 import { PaginaIngresar } from '../paginas/acceso/PaginaIngresar';
 import { PaginaRegistro } from '../paginas/acceso/PaginaRegistro';
 import { PaginaRestablecer } from '../paginas/acceso/PaginaRestablecer';
+import { PaginaVerificarCorreo } from '../paginas/acceso/PaginaVerificarCorreo';
 import { PaginaContenido } from '../paginas/admin/PaginaContenido';
 import { PaginaPlantillas } from '../paginas/admin/PaginaPlantillas';
 import { PaginaPlanTrabajo } from '../paginas/proyectos/PaginaPlanTrabajo';
@@ -97,6 +98,8 @@ const PAGINAS_ACCESO: Record<string, ReactElement> = {
   '/ingresar': <RutaSoloAnonimos><PaginaIngresar /></RutaSoloAnonimos>,
   '/cambiar-contrasena': <RutaConSesion><PaginaCambiarContrasena /></RutaConSesion>,
   '/restablecer': <PaginaRestablecer />,
+  // Se abre desde el correo, con o sin sesión (también en otro dispositivo)
+  '/verificar-correo': <PaginaVerificarCorreo />,
   // Todavía no tiene sesión: viene de Google o Microsoft con una cookie de 10 minutos
   '/completar-registro': <RutaSoloAnonimos><PaginaCompletarRegistro /></RutaSoloAnonimos>,
 };

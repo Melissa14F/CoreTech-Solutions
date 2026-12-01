@@ -61,6 +61,10 @@ public class Usuario {
     @Column(name = "version_sesion")
     private int versionSesion;
 
+    /** Cuándo se comprobó que el correo es de la persona; sin valor = sin verificar (V19). */
+    @Column(name = "email_verificado_at")
+    private Instant emailVerificadoEn;
+
     @Column(name = "anonimizado_at")
     private Instant anonimizadoAt;
 
@@ -125,8 +129,38 @@ public class Usuario {
     /** El administrador corrige los datos de la cuenta (HU-20). */
     public void editar(String nombre, String email, String celular, Instant ahora) {
         this.nombre = nombre;
+        if (!this.email.equalsIgnoreCase(email)) {
+            emailVerificadoEn = null; // otra dirección: nadie ha comprobado que sea de la persona
+        }
         this.email = email;
         this.celular = celular;
+        actualizadoEn = ahora;
+    }
+
+    public boolean isEmailVerificado() {
+        return emailVerificadoEn != null;
+    }
+
+    /** Se comprobó que el correo es de la persona (enlace del correo, Google o Microsoft, o contraseña temporal cambiada). */
+    public void verificarEmail(Instant ahora) {
+        if (emailVerificadoEn == null) {
+            emailVerificadoEn = ahora;
+            actualizadoEn = ahora;
+        }
+    }
+
+    /**
+     * Un proveedor (Google o Microsoft) demostró que el correo es de quien entra, pero la cuenta tenía el correo sin
+     * verificar: quien la creó con contraseña pudo no ser su dueño. Su contraseña se descarta y sus sesiones dejan de
+     * valer; la dueña del correo entra con su proveedor y, si quiere, crea una contraseña con «¿Olvidaste tu contraseña?».
+     */
+    public void descartarContrasenaPorCorreoSinVerificar(Instant ahora) {
+        passwordHash = null;
+        debeCambiarPassword = false;
+        versionSesion++;
+        intentosFallidos = 0;
+        bloqueadoHasta = null;
+        emailVerificadoEn = ahora;
         actualizadoEn = ahora;
     }
 

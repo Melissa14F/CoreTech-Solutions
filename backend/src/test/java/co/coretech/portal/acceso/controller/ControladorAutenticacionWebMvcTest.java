@@ -40,6 +40,7 @@ import co.coretech.portal.acceso.service.Ingreso;
 import co.coretech.portal.acceso.service.NuevoCliente;
 import co.coretech.portal.acceso.service.ServicioAutenticacion;
 import co.coretech.portal.acceso.service.ServicioRecuperacion;
+import co.coretech.portal.acceso.service.ServicioVerificacionCorreo;
 import co.coretech.portal.compartido.service.AuditoriaAccesoDenegado;
 import co.coretech.portal.compartido.exception.ConflictoException;
 import co.coretech.portal.compartido.exception.CuentaBloqueadaException;
@@ -75,6 +76,8 @@ class ControladorAutenticacionWebMvcTest {
     ServicioAutenticacion autenticacion;
     @MockitoBean
     ServicioRecuperacion recuperacion;
+    @MockitoBean
+    ServicioVerificacionCorreo verificacion;
     @MockitoBean
     ServicioSesion sesiones;
     @MockitoBean

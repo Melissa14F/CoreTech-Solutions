@@ -117,8 +117,17 @@ public class ServicioIngresoExterno {
         return Arrays.stream(ProveedorExterno.values()).filter(proveedores::configurado).toList();
     }
 
-    /** Paso 1: la página del proveedor a la que se lleva el navegador. 404 si el proveedor no existe o no está activo. */
-    public String iniciar(String ruta) {
+    /** La página del proveedor a la que se lleva el navegador y el "estado" que el controlador deja también en su cookie. */
+    public record Salida(String url, String estado) {
+    }
+
+    /**
+     * Paso 1: la salida hacia el proveedor. 404 si el proveedor no existe o no está activo. El "estado" viaja al proveedor
+     * y vuelve en la dirección; el controlador lo guarda además en una cookie de este navegador, y {@link #regreso} exige que
+     * coincidan. Sin eso, alguien podría iniciar su propio ingreso, dejar a medias el regreso y mandar ese enlace a otra
+     * persona: su navegador entraría a la cuenta de quien preparó el enlace (CSRF de inicio de sesión).
+     */
+    public Salida iniciar(String ruta) {
         ProveedorExterno proveedor = ProveedorExterno.deRuta(ruta).filter(proveedores::configurado)
                 .orElseThrow(() -> new NoEncontradoException("Esa forma de ingresar no está disponible"));
         Instant ahora = Instant.now(reloj);
@@ -127,14 +136,22 @@ public class ServicioIngresoExterno {
         String estado = aleatorio(32);
         String verificador = aleatorio(48);
         intentos.put(estado, new Intento(proveedor, verificador, ahora.plus(VIGENCIA)));
-        return proveedores.urlAutorizacion(proveedor, redirect(proveedor), estado, reto(verificador));
+        return new Salida(proveedores.urlAutorizacion(proveedor, redirect(proveedor), estado, reto(verificador)), estado);
     }
 
-    /** Paso 2: el proveedor devuelve al navegador con el código (o con un error si la persona canceló). */
+    /**
+     * Paso 2: el proveedor devuelve al navegador con el código (o con un error si la persona canceló).
+     * {@code cookieEstado} es lo que ese navegador guardó al salir: si falta o no coincide con el "estado" de la
+     * dirección, el regreso no es de este navegador y se rechaza sin gastar el intento de quien sí salió.
+     */
     @Transactional
-    public Regreso regreso(String ruta, String estado, String codigo, String error) {
+    public Regreso regreso(String ruta, String estado, String cookieEstado, String codigo, String error) {
         ProveedorExterno proveedor = ProveedorExterno.deRuta(ruta).orElse(null);
-        Intento intento = estado == null ? null : intentos.remove(estado);
+        if (estado == null || cookieEstado == null || !MessageDigest.isEqual(estado.getBytes(StandardCharsets.UTF_8),
+                cookieEstado.getBytes(StandardCharsets.UTF_8))) {
+            return new NoEntro(Rechazo.VENCIDO, proveedor);
+        }
+        Intento intento = intentos.remove(estado);
         if (proveedor == null || intento == null || intento.proveedor() != proveedor
                 || intento.expira().isBefore(Instant.now(reloj))) {
             return new NoEntro(Rechazo.VENCIDO, proveedor);
@@ -184,8 +201,17 @@ public class ServicioIngresoExterno {
             vinculos.vincular(usuario, proveedor, identidad.sujeto(), email, ahora);
             Map<String, CambioDeValor> cambios = new LinkedHashMap<>();
             cambios.put("cuentaExterna", CambioDeValor.nuevo(proveedor.nombre() + " (" + email + ")"));
-            auditoria.registrarComo(usuario.getId(), CategoriaAuditoria.SESIONES, "Unió su cuenta de " + proveedor.nombre(),
-                    "usuario", usuario.getId().toString(), cambios);
+            String accion = "Unió su cuenta de " + proveedor.nombre();
+            if (!usuario.isEmailVerificado()) {
+                // El registro con contraseña nunca comprobó que el correo fuera de quien lo escribió: pudo ser otra persona.
+                // El proveedor sí demostró que el correo es de quien entra ahora, así que la contraseña previa se descarta
+                // (y con ella las sesiones abiertas con ella); no se confía en quien la creó.
+                usuario.descartarContrasenaPorCorreoSinVerificar(ahora);
+                cambios.put("contrasenaPrevia", CambioDeValor.de("activa", "descartada"));
+                accion += " y descartó la contraseña previa";
+            }
+            auditoria.registrarComo(usuario.getId(), CategoriaAuditoria.SESIONES, accion, "usuario",
+                    usuario.getId().toString(), cambios);
             return entrar(usuario, proveedor, ahora);
         }
 
@@ -216,6 +242,7 @@ public class ServicioIngresoExterno {
         // Sin contraseña del portal: entra con su cuenta del proveedor (o crea una con "¿Olvidaste tu contraseña?")
         Usuario usuario = Usuario.nuevoCliente(cliente, nombre.trim(), p.email(), celular.trim(), laEmpresa, null, ahora);
         usuario.registrarIngreso(ahora);
+        usuario.verificarEmail(ahora); // el proveedor ya comprobó que el correo es suyo
         usuarios.saveAndFlush(usuario);
         vinculos.vincular(usuario, p.proveedor(), p.sujeto(), p.email(), ahora);
         pendientes.remove(id);

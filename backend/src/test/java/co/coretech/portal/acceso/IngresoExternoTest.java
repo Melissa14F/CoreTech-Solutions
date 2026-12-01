@@ -68,6 +68,9 @@ class IngresoExternoTest {
     /** El "estado" que el portal mandó al proveedor en el último intento. */
     final AtomicReference<String> estado = new AtomicReference<>();
 
+    /** La cookie que el portal dejó en el navegador al salir hacia el proveedor (ata el estado a ese navegador). */
+    final AtomicReference<Cookie> vinculo = new AtomicReference<>();
+
     @BeforeEach
     void proveedorSimulado() {
         reset(proveedores);
@@ -192,7 +195,7 @@ class IngresoExternoTest {
     // ---------------------------------------------------------------- Cuenta existente
 
     @Test
-    void clienteConContrasenaQueEntraConGoogleSeUneASuCuentaYSigueTeniendoLaContrasena() throws Exception {
+    void clienteConContrasenaYCorreoVerificadoQueEntraConGoogleSeUneASuCuentaYSigueTeniendoLaContrasena() throws Exception {
         String email = correoNuevo();
         UUID id = crearUsuario("CLIENTE", email, true);
         when(proveedores.identidad(eq(ProveedorExterno.GOOGLE), anyString(), anyString(), anyString()))
@@ -212,6 +215,48 @@ class IngresoExternoTest {
         mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"%s\",\"password\":\"%s\",\"recordarme\":false}".formatted(email, CLAVE)))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void siElCorreoDeLaCuentaNoEstabaVerificadoElIngresoDescartaLaContrasenaDelRegistroPrevio() throws Exception {
+        // Alguien se registró con el correo de otra persona (sin poder abrir su buzón) y conoce la contraseña
+        String email = correoNuevo();
+        UUID id = crearUsuario("CLIENTE", email, true);
+        jdbc.update("UPDATE usuarios SET email_verificado_at = NULL WHERE id = ?", id);
+        Cookie sesionDelImpostor = mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"%s\",\"password\":\"%s\",\"recordarme\":false}".formatted(email, CLAVE)))
+                .andExpect(status().isOk()).andReturn().getResponse().getCookie("sesion");
+        when(proveedores.identidad(eq(ProveedorExterno.MICROSOFT), anyString(), anyString(), anyString()))
+                .thenReturn(new Identidad("ms-sub-dueno", email, true, "Dueña real"));
+
+        // La dueña real del correo entra con Microsoft
+        volverDeProveedor("microsoft", "c").resultado().andExpect(header().string("Location", PORTAL + "/cliente/proyectos"));
+
+        assertThat(jdbc.queryForObject("SELECT usuario_id FROM cuentas_externas WHERE sujeto = 'ms-sub-dueno'", UUID.class)).isEqualTo(id);
+        assertThat(jdbc.queryForObject("SELECT password_hash IS NULL FROM usuarios WHERE id = ?", Boolean.class, id))
+                .as("la contraseña del impostor se descarta").isTrue();
+        assertThat(jdbc.queryForObject("SELECT email_verificado_at IS NOT NULL FROM usuarios WHERE id = ?", Boolean.class, id))
+                .as("el proveedor demostró que el correo es de quien entró").isTrue();
+        mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"%s\",\"password\":\"%s\",\"recordarme\":false}".formatted(email, CLAVE)))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/v1/auth/yo").cookie(sesionDelImpostor)).andExpect(status().isUnauthorized());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM auditoria WHERE accion = 'Unió su cuenta de Microsoft y descartó la contraseña previa' AND entidad_id = ?",
+                Integer.class, id.toString())).isEqualTo(1);
+    }
+
+    @Test
+    void clienteNuevoConGoogleNaceConElCorreoVerificado() throws Exception {
+        String email = correoNuevo();
+        when(proveedores.identidad(eq(ProveedorExterno.GOOGLE), eq("codigo"), anyString(), anyString()))
+                .thenReturn(new Identidad("google-sub-verificado", email, true, "Sofía Duarte"));
+        Cookie registro = volverDeProveedor("google", "codigo").cookieRegistro();
+
+        mvc.perform(post("/api/v1/auth/externo/completar").cookie(registro).contentType(MediaType.APPLICATION_JSON)
+                        .content(completar("Sofía Duarte", "3142208815", "", true)))
+                .andExpect(status().isCreated());
+
+        assertThat(jdbc.queryForObject("SELECT email_verificado_at IS NOT NULL FROM usuarios WHERE email = ?", Boolean.class, email)).isTrue();
     }
 
     @Test
@@ -273,29 +318,70 @@ class IngresoExternoTest {
     @Test
     void cancelarFallarOUsarUnEstadoAjenoLlevaAIngresarConElMotivo() throws Exception {
         String s = iniciar("google");
-        mvc.perform(get("/api/v1/auth/externo/callback/google").param("state", s).param("error", "access_denied"))
+        mvc.perform(get("/api/v1/auth/externo/callback/google").cookie(vinculo.get()).param("state", s).param("error", "access_denied"))
                 .andExpect(header().string("Location", PORTAL + "/ingresar?externo=cancelado&proveedor=google"));
         // El mismo estado no sirve dos veces
-        mvc.perform(get("/api/v1/auth/externo/callback/google").param("state", s).param("code", "c"))
+        mvc.perform(get("/api/v1/auth/externo/callback/google").cookie(vinculo.get()).param("state", s).param("code", "c"))
                 .andExpect(header().string("Location", PORTAL + "/ingresar?externo=vencido&proveedor=google"));
         // Un estado de Google no vale para Microsoft
         String deGoogle = iniciar("google");
-        mvc.perform(get("/api/v1/auth/externo/callback/microsoft").param("state", deGoogle).param("code", "c"))
+        mvc.perform(get("/api/v1/auth/externo/callback/microsoft").cookie(vinculo.get()).param("state", deGoogle).param("code", "c"))
                 .andExpect(header().string("Location", PORTAL + "/ingresar?externo=vencido&proveedor=microsoft"));
-        mvc.perform(get("/api/v1/auth/externo/callback/google").param("state", "inventado").param("code", "c"))
+        mvc.perform(get("/api/v1/auth/externo/callback/google").cookie(vinculo.get()).param("state", "inventado").param("code", "c"))
                 .andExpect(header().string("Location", PORTAL + "/ingresar?externo=vencido&proveedor=google"));
 
         String fallo = iniciar("microsoft");
         when(proveedores.identidad(eq(ProveedorExterno.MICROSOFT), eq("falla"), anyString(), anyString()))
                 .thenThrow(new ErrorProveedorException("Microsoft no respondió bien", null));
-        mvc.perform(get("/api/v1/auth/externo/callback/microsoft").param("state", fallo).param("code", "falla"))
+        mvc.perform(get("/api/v1/auth/externo/callback/microsoft").cookie(vinculo.get()).param("state", fallo).param("code", "falla"))
                 .andExpect(header().string("Location", PORTAL + "/ingresar?externo=error&proveedor=microsoft"));
 
         String sinCorreo = iniciar("google");
         when(proveedores.identidad(eq(ProveedorExterno.GOOGLE), eq("sin-correo"), anyString(), anyString()))
                 .thenReturn(new Identidad("google-sub-7", null, false, "Sin correo"));
-        mvc.perform(get("/api/v1/auth/externo/callback/google").param("state", sinCorreo).param("code", "sin-correo"))
+        mvc.perform(get("/api/v1/auth/externo/callback/google").cookie(vinculo.get()).param("state", sinCorreo).param("code", "sin-correo"))
                 .andExpect(header().string("Location", PORTAL + "/ingresar?externo=sin_correo&proveedor=google"));
+    }
+
+    // ---------------------------------------------------------------- El regreso debe ser del mismo navegador que salió
+
+    @Test
+    void laIdaDejaUnaCookieDeUsoCortoQueAtaElEstadoAEseNavegador() throws Exception {
+        var respuesta = mvc.perform(get("/api/v1/auth/externo/google")).andExpect(status().isFound()).andReturn().getResponse();
+
+        Cookie cookie = respuesta.getCookie("ingreso_externo");
+        assertThat(cookie).isNotNull();
+        assertThat(cookie.getValue()).isEqualTo(estado.get());
+        assertThat(cookie.isHttpOnly()).isTrue();
+        assertThat(cookie.getMaxAge()).isEqualTo(600);
+        assertThat(cookie.getPath()).isEqualTo("/api/v1/auth/externo");
+        // Lax y no Strict: el regreso del proveedor es una navegación desde otro sitio y con Strict la cookie no viajaría
+        assertThat(respuesta.getHeader("Set-Cookie")).contains("SameSite=Lax");
+    }
+
+    @Test
+    void unEnlaceDeRegresoPreparadoPorOtraPersonaNoIniciaSesionAlNavegadorDeLaVictima() throws Exception {
+        String email = correoNuevo();
+        UUID atacante = crearUsuario("CLIENTE", email, true);
+        when(proveedores.identidad(eq(ProveedorExterno.GOOGLE), anyString(), anyString(), anyString()))
+                .thenReturn(new Identidad("google-del-atacante", email, true, "Atacante"));
+        vinculo.set(null);
+        String estadoDelAtacante = iniciar("google");
+
+        // La víctima abre el enlace de regreso del atacante: su navegador no tiene la cookie de esa ida
+        mvc.perform(get("/api/v1/auth/externo/callback/google").param("state", estadoDelAtacante).param("code", "c"))
+                .andExpect(header().string("Location", PORTAL + "/ingresar?externo=vencido&proveedor=google"))
+                .andExpect(header().doesNotExist("Set-Cookie"));
+        // Ni con la cookie de otra ida
+        Cookie deOtra = new Cookie("ingreso_externo", "otro-valor");
+        mvc.perform(get("/api/v1/auth/externo/callback/google").cookie(deOtra).param("state", estadoDelAtacante).param("code", "c"))
+                .andExpect(header().string("Location", PORTAL + "/ingresar?externo=vencido&proveedor=google"))
+                .andExpect(header().doesNotExist("Set-Cookie"));
+
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM cuentas_externas WHERE usuario_id = ?", Integer.class, atacante)).isZero();
+        // El rechazo no gasta el intento: el navegador que sí salió puede terminar su ingreso
+        mvc.perform(get("/api/v1/auth/externo/callback/google").cookie(vinculo.get()).param("state", estadoDelAtacante).param("code", "c"))
+                .andExpect(header().string("Location", PORTAL + "/cliente/proyectos"));
     }
 
     @Test
@@ -320,15 +406,18 @@ class IngresoExternoTest {
     }
 
     private String iniciar(String proveedor) throws Exception {
-        mvc.perform(get("/api/v1/auth/externo/" + proveedor)).andExpect(status().isFound())
-                .andExpect(header().string("Location", org.hamcrest.Matchers.startsWith("https://proveedor.example/autorizar?state=")));
+        var respuesta = mvc.perform(get("/api/v1/auth/externo/" + proveedor)).andExpect(status().isFound())
+                .andExpect(header().string("Location", org.hamcrest.Matchers.startsWith("https://proveedor.example/autorizar?state=")))
+                .andReturn().getResponse();
+        vinculo.set(respuesta.getCookie("ingreso_externo"));
         return estado.get();
     }
 
     /** Ida al proveedor y regreso con el código (el navegador vuelve sin la cookie de sesión). */
     private MvcResultSesion volverDeProveedor(String proveedor, String codigo) throws Exception {
         String s = iniciar(proveedor);
-        ResultActions resultado = mvc.perform(get("/api/v1/auth/externo/callback/" + proveedor).param("state", s).param("code", codigo));
+        ResultActions resultado = mvc.perform(get("/api/v1/auth/externo/callback/" + proveedor).cookie(vinculo.get())
+                .param("state", s).param("code", codigo));
         Cookie registro = resultado.andReturn().getResponse().getCookie("registro_externo");
         return new MvcResultSesion(resultado, registro);
     }
@@ -346,8 +435,8 @@ class IngresoExternoTest {
     private UUID crearUsuario(String rol, String email, boolean activo) {
         UUID id = UUID.randomUUID();
         jdbc.update("""
-                INSERT INTO usuarios (id, rol_id, nombre, email, celular, password_hash, activo, acepta_datos_at)
-                SELECT ?, id, 'Usuario de Prueba', ?, '3001234567', ?, ?, now() FROM roles WHERE codigo = ?
+                INSERT INTO usuarios (id, rol_id, nombre, email, celular, password_hash, activo, acepta_datos_at, email_verificado_at)
+                SELECT ?, id, 'Usuario de Prueba', ?, '3001234567', ?, ?, now(), now() FROM roles WHERE codigo = ?
                 """, id, email, codificador.encode(CLAVE), activo, rol);
         return id;
     }

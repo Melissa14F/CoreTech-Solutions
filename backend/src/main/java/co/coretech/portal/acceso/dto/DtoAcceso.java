@@ -77,7 +77,17 @@ public final class DtoAcceso {
     }
 
     public record RespuestaYo(UUID usuarioId, String nombre, String email, String rol, List<String> permisos,
-            boolean debeCambiarPassword) {
+            boolean debeCambiarPassword, boolean emailVerificado) {
+    }
+
+    /** El token del enlace de verificación del correo (V19). */
+    public record SolicitudVerificarCorreo(@NotBlank(message = "Este enlace ya no es válido, pide uno nuevo") String token) {
+
+        /** Con el token se verifica una cuenta: no debe salir en el log. */
+        @Override
+        public String toString() {
+            return "SolicitudVerificarCorreo[...]";
+        }
     }
 
     public record SolicitudCambioPassword(

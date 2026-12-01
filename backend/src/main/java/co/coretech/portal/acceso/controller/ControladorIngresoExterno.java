@@ -26,6 +26,7 @@ import co.coretech.portal.acceso.service.ServicioIngresoExterno.Entro;
 import co.coretech.portal.acceso.service.ServicioIngresoExterno.FaltaRegistro;
 import co.coretech.portal.acceso.service.ServicioIngresoExterno.NoEntro;
 import co.coretech.portal.acceso.service.ServicioIngresoExterno.Regreso;
+import co.coretech.portal.acceso.service.ServicioIngresoExterno.Salida;
 import co.coretech.portal.acceso.service.ServicioIngresoExterno;
 import co.coretech.portal.acceso.dto.DtoIngresoExterno.Proveedor;
 import co.coretech.portal.acceso.dto.DtoIngresoExterno.RespuestaCompletar;
@@ -48,6 +49,7 @@ import co.coretech.portal.compartido.controller.ServicioSesion;
 class ControladorIngresoExterno {
 
     static final String COOKIE_REGISTRO = "registro_externo";
+    static final String COOKIE_ESTADO = "ingreso_externo";
     static final String RUTA_COOKIE = "/api/v1/auth/externo";
 
     private final ServicioIngresoExterno externo;
@@ -74,7 +76,13 @@ class ControladorIngresoExterno {
     @GetMapping("/externo/{proveedor}")
     ResponseEntity<Void> ir(@PathVariable String proveedor) {
         try {
-            return redirigir(externo.iniciar(proveedor));
+            Salida salida = externo.iniciar(proveedor);
+            // El "estado" también queda en este navegador: el regreso solo vale si llega con la misma cookie.
+            // Lax y no Strict: el regreso del proveedor es una navegación desde otro sitio y con Strict no viajaría.
+            ResponseCookie vinculo = ResponseCookie.from(COOKIE_ESTADO, salida.estado())
+                    .httpOnly(true).secure(cookieSegura).sameSite("Lax").path(RUTA_COOKIE).maxAge(Duration.ofMinutes(10)).build();
+            return ResponseEntity.status(HttpStatus.FOUND).location(URI.create(salida.url()))
+                    .header(HttpHeaders.SET_COOKIE, vinculo.toString()).build();
         } catch (NoEncontradoException e) {
             return redirigir(urlPortal + "/ingresar?externo=no_disponible");
         }
@@ -82,8 +90,9 @@ class ControladorIngresoExterno {
 
     @GetMapping("/externo/callback/{proveedor}")
     ResponseEntity<Void> regreso(@PathVariable String proveedor, @RequestParam(required = false) String state,
+            @CookieValue(name = COOKIE_ESTADO, required = false) String cookieEstado,
             @RequestParam(required = false) String code, @RequestParam(required = false) String error) {
-        Regreso regreso = externo.regreso(proveedor, state, code, error);
+        Regreso regreso = externo.regreso(proveedor, state, cookieEstado, code, error);
         if (regreso instanceof Entro entro) {
             Ingreso i = entro.ingreso();
             return ResponseEntity.status(HttpStatus.FOUND).location(URI.create(urlPortal + "/cliente/proyectos"))

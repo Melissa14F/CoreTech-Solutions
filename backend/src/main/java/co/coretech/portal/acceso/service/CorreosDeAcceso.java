@@ -36,6 +36,22 @@ class CorreosDeAcceso {
     }
 
     @TransactionalEventListener
+    void verificacionCorreo(VerificacionCorreoEmitida evento) {
+        correo.enviar(evento.email(), "Confirma tu correo en CoreTech", """
+                Hola, %s:
+
+                Para confirmar que este correo es tuyo, abre este enlace:
+
+                %s
+
+                El enlace vale 48 horas y se puede usar una sola vez. Ábrelo solo si tú creaste la cuenta en CoreTech
+                Solutions: si no fuiste tú, ignora este correo y no abras el enlace.
+
+                CoreTech Solutions
+                """.formatted(evento.nombre(), evento.enlace()));
+    }
+
+    @TransactionalEventListener
     void cuentaCreada(CuentaPersonalCreada evento) {
         correo.enviar(evento.email(), "Tu cuenta en CoreTech Solutions", """
                 Hola, %s:

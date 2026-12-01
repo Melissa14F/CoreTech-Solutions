@@ -41,6 +41,9 @@ class FiltroLimitePeticiones extends OncePerRequestFilter {
                 "/api/v1/auth/recuperacion", new Regla(limites.recuperacionPor15Minutos(), Duration.ofMinutes(15)),
                 "/api/v1/auth/restablecer", new Regla(limites.restablecerPor15Minutos(), Duration.ofMinutes(15)),
                 "/api/v1/auth/registro", new Regla(limites.registroPorHora(), Duration.ofHours(1)),
+                // Probar enlaces de verificación y reenviar correos a una dirección ajena
+                "/api/v1/auth/verificar-correo", new Regla(limites.restablecerPor15Minutos(), Duration.ofMinutes(15)),
+                "/api/v1/auth/reenviar-verificacion", new Regla(limites.recuperacionPor15Minutos(), Duration.ofMinutes(15)),
                 // Registro con Google o Microsoft (RF-50): mismo límite que el registro con correo
                 "/api/v1/auth/externo/completar", new Regla(limites.registroPorHora(), Duration.ofHours(1)));
         this.limitador = limitador;

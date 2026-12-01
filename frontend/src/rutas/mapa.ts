@@ -26,6 +26,8 @@ export const PANTALLAS: Record<Area, Pantalla[]> = {
     { ruta: '/cambiar-contrasena', titulo: 'Cambiar contraseña', hu: ['HU-06', 'HU-20', 'HU-26'], prototipo: 'cambiar-contrasena.html' },
     // Sin prototipo (RF-50, D-50): quien llega con Google o Microsoft completa celular, empresa y la política; usa el diseño de registro.html
     { ruta: '/completar-registro', titulo: 'Completa tu registro', hu: ['HU-05'], prototipo: 'registro.html' },
+    // Sin prototipo (V19): enlace del correo para verificar la dirección; usa el diseño de cambiar-contrasena.html
+    { ruta: '/verificar-correo', titulo: 'Verificar correo', hu: ['HU-05'], prototipo: 'cambiar-contrasena.html' },
     // Sin prototipo (D-37): usa el diseño de cambiar-contrasena.html
     { ruta: '/restablecer', titulo: 'Restablecer contraseña', hu: ['HU-06'], prototipo: 'cambiar-contrasena.html' },
   ],

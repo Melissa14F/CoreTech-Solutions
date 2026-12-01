@@ -19,11 +19,11 @@
 -- ---------------------------------------------------------------------
 -- 1. Usuarios
 -- ---------------------------------------------------------------------
-INSERT INTO usuarios (id, rol_id, nombre, email, celular, empresa, password_hash, acepta_datos_at, ultimo_acceso_at)
+INSERT INTO usuarios (id, rol_id, nombre, email, celular, empresa, password_hash, acepta_datos_at, ultimo_acceso_at, email_verificado_at)
 SELECT u.id::uuid, r.id, u.nombre, u.email, u.celular, u.empresa,
        '$2a$10$3J3P93uq11bdQGw.F5N.ZeyzaBwf9bYwlFtHakxE4vBtYmB0bOWYS',
        CASE WHEN u.rol = 'CLIENTE' THEN timestamptz '2026-09-15 09:30-05' END,
-       timestamptz '2026-11-11 08:00-05'
+       timestamptz '2026-11-11 08:00-05', timestamptz '2026-09-15 09:30-05'
   FROM (VALUES
     ('a0000000-0000-4000-8000-000000000001', 'ADMINISTRADOR', 'Patricia León',       'patricia.leon@coretechsolutions.co',  '3157781200', NULL),
     ('a0000000-0000-4000-8000-000000000002', 'PRODUCT_OWNER', 'Andrés Pérez',        'andres.perez@coretechsolutions.co',   '3204459021', NULL),
@@ -41,6 +41,10 @@ SELECT u.id::uuid, r.id, u.nombre, u.email, u.celular, u.empresa,
   ) AS u(id, rol, nombre, email, celular, empresa)
   JOIN roles r ON r.codigo = u.rol
 ON CONFLICT DO NOTHING;
+
+-- Las cuentas demo ya tienen el correo verificado (V19), también en una base de desarrollo anterior a esa migración
+UPDATE usuarios SET email_verificado_at = timestamptz '2026-09-15 09:30-05'
+ WHERE email_verificado_at IS NULL AND id::text LIKE 'a0000000-0000-4000-8000-0000000000%';
 
 -- ---------------------------------------------------------------------
 -- 2. Desarrolladores (especialidad) y equipos con su Product Owner (HU-25, HU-26)

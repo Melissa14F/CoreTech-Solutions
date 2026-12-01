@@ -93,6 +93,7 @@ public class ServicioRecuperacion {
                 .orElseThrow(() -> new ReglaNegocioException("token", ENLACE_INVALIDO));
         politica.validar(nueva, confirmacion, "passwordNueva", "confirmacion");
         usuario.cambiarPassword(codificador.encode(nueva), ahora);
+        usuario.verificarEmail(ahora); // el enlace llegó a su buzón: quien lo abre lo controla
         registro.usar(ahora);
         // Sin sesión: el autor es la persona dueña del enlace
         auditoria.registrarComo(usuario.getId(), CategoriaAuditoria.SEGURIDAD, "Restableció su contraseña con el enlace", "usuario",

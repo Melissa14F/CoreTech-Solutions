@@ -159,3 +159,7 @@ a.bandeja__aviso:hover, button.bandeja__aviso:hover, .bandeja__aviso:focus-visib
   font-family: "OpenDyslexic"; font-style: normal; font-weight: 700; font-display: swap;
   src: url("/fonts/opendyslexic/opendyslexic-latin-700-normal.woff2") format("woff2");
 }
+
+/* Aviso del panel del cliente con el correo sin verificar (V19) */
+.aviso-correo { display: grid; justify-items: start; gap: var(--espacio-3); margin-bottom: var(--espacio-6); }
+.aviso-correo .alerta { width: 100%; }

@@ -44,6 +44,7 @@ class InventarioEndpointsTest {
     private static final Map<String, String> SOLO_SESION = Map.of(
             "GET /api/v1/auth/yo", "datos de la propia sesión",
             "POST /api/v1/auth/cambiar-password", "cambia la contraseña de la propia cuenta",
+            "POST /api/v1/auth/reenviar-verificacion", "reenvía el enlace al correo de la propia cuenta",
             "GET /api/v1/notificaciones", "solo las del usuario de la sesión",
             "PATCH /api/v1/notificaciones/leidas", "solo las del usuario de la sesión",
             "PATCH /api/v1/notificaciones/{notificacionId}/leida", "la de otro usuario responde 404"

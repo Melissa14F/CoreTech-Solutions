@@ -150,6 +150,9 @@ public class ServicioAutenticacion {
         politica.validar(nueva, confirmacion, "passwordNueva", "confirmacion");
         boolean eraTemporal = usuario.isDebeCambiarPassword();
         usuario.cambiarPassword(codificador.encode(nueva), Instant.now(reloj));
+        if (eraTemporal) {
+            usuario.verificarEmail(Instant.now(reloj)); // la contraseña temporal solo llegó a su buzón
+        }
         auditoria.registrar(CategoriaAuditoria.SEGURIDAD, "Cambió su contraseña", "usuario", usuario.getId().toString(),
                 Map.of("debeCambiarPassword", CambioDeValor.de(eraTemporal, false)));
         return new Ingreso(usuario.getId(), usuario.getRol().getCodigo(), usuario.getNombre(), false, usuario.getVersionSesion());

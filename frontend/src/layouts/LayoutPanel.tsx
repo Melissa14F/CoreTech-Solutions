@@ -5,6 +5,7 @@ import { Icono } from '../componentes/Icono';
 import { Marca } from '../componentes/Marca';
 import { PANELES, PANTALLAS, type Panel } from '../rutas/mapa';
 import { useSesion, useUsuario } from '../sesion/ContextoSesion';
+import { AvisoCorreoSinVerificar } from './AvisoCorreoSinVerificar';
 import { Campana } from './Campana';
 
 /** "Laura Gómez" → "LG", como el avatar del prototipo. */
@@ -121,6 +122,7 @@ export function LayoutPanel({ panel }: { panel: Panel }) {
         </header>
 
         <main className="panel__contenido" id="contenido" tabIndex={-1}>
+          <AvisoCorreoSinVerificar />
           <Outlet />
         </main>
       </div>
