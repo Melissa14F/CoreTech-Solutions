@@ -13,7 +13,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -209,6 +216,37 @@ class AccesoTest {
                     Integer.class, id)).isEqualTo(5);
             assertThat(jdbc.queryForObject("SELECT count(*) FROM auditoria WHERE entidad_id = ? AND accion = 'Bloqueó la cuenta por intentos fallidos'",
                     Integer.class, id)).isEqualTo(1);
+        }
+
+        @Test
+        void losIntentosSimultaneosTambienBloqueanAlQuinto() throws Exception {
+            String email = crearUsuario("CLIENTE", false, true);
+            int intentos = 20;
+            CountDownLatch salida = new CountDownLatch(1);
+            List<Future<Integer>> respuestas = new ArrayList<>();
+            List<Integer> estados = new ArrayList<>();
+            ExecutorService hilos = Executors.newFixedThreadPool(intentos);
+            try {
+                for (int i = 0; i < intentos; i++) {
+                    respuestas.add(hilos.submit(() -> {
+                        salida.await();
+                        return mvc.perform(json(post("/api/v1/auth/login"), login(email, "Equivocada1!", false)))
+                                .andReturn().getResponse().getStatus();
+                    }));
+                }
+                salida.countDown();
+                for (Future<Integer> respuesta : respuestas) {
+                    estados.add(respuesta.get(60, TimeUnit.SECONDS));
+                }
+            } finally {
+                hilos.shutdownNow();
+            }
+            // Solo cuatro contraseñas se alcanzan a probar sin bloqueo; del quinto en adelante, 423
+            assertThat(estados).filteredOn(e -> e == 401).hasSize(4);
+            assertThat(estados).filteredOn(e -> e == 423).hasSize(intentos - 4);
+            assertThat(jdbc.queryForObject("SELECT intentos_fallidos FROM usuarios WHERE email = ?", Integer.class, email)).isEqualTo(5);
+            assertThat(auditoria("Intento fallido de inicio de sesión", email)).isEqualTo(5);
+            assertThat(auditoria("Bloqueó la cuenta por intentos fallidos", email)).isEqualTo(1);
         }
 
         @Test

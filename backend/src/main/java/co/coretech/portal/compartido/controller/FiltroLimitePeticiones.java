@@ -8,6 +8,7 @@ import java.util.Optional;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.util.UrlPathHelper;
 
 import co.coretech.portal.compartido.PropiedadesCoretech;
 import jakarta.servlet.FilterChain;
@@ -49,9 +50,12 @@ class FiltroLimitePeticiones extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest peticion, HttpServletResponse respuesta, FilterChain cadena)
             throws ServletException, IOException {
-        Regla regla = "POST".equals(peticion.getMethod()) ? reglas.get(peticion.getRequestURI()) : null;
+        // La ruta ya decodificada, que es la que Spring usa para atender: con getRequestURI(), escribir
+        // «/auth/%6Cogin» llegaba al inicio de sesión sin gastar su límite.
+        String ruta = UrlPathHelper.defaultInstance.getPathWithinApplication(peticion);
+        Regla regla = "POST".equals(peticion.getMethod()) ? reglas.get(ruta) : null;
         if (regla != null) {
-            String clave = peticion.getRequestURI() + "|" + peticion.getRemoteAddr();
+            String clave = ruta + "|" + peticion.getRemoteAddr();
             Optional<Duration> espera = limitador.intentar(clave, regla.maximo(), regla.ventana());
             if (espera.isPresent()) {
                 respuesta.setHeader(HttpHeaders.RETRY_AFTER, String.valueOf(Math.max(1, espera.get().toSeconds())));

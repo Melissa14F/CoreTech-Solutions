@@ -6,10 +6,12 @@ import java.util.UUID;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import co.coretech.portal.acceso.domain.Usuario;
+import jakarta.persistence.LockModeType;
 
 public interface UsuarioRepositorio extends JpaRepository<Usuario, UUID> {
 
@@ -17,6 +19,16 @@ public interface UsuarioRepositorio extends JpaRepository<Usuario, UUID> {
     @EntityGraph(attributePaths = "rol")
     @Query("SELECT u FROM Usuario u WHERE lower(u.email) = lower(:email)")
     Optional<Usuario> buscarPorEmail(@Param("email") String email);
+
+    /**
+     * Como {@link #buscarPorEmail}, pero bloquea la fila hasta que termine la transacción. Los intentos de inicio de
+     * sesión simultáneos sobre una cuenta esperan su turno y cada uno ve los fallidos del anterior; sin esto, todos
+     * leían el mismo contador y se saltaban el bloqueo al quinto (HU-06). No trae el rol para no bloquear su fila,
+     * que comparten todas las cuentas del rol.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT u FROM Usuario u WHERE lower(u.email) = lower(:email)")
+    Optional<Usuario> buscarPorEmailParaIngresar(@Param("email") String email);
 
     @Query("SELECT count(u) > 0 FROM Usuario u WHERE lower(u.email) = lower(:email)")
     boolean existeEmail(@Param("email") String email);

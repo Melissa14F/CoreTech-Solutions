@@ -99,7 +99,7 @@ public class ServicioAutenticacion {
     @Transactional(noRollbackFor = ExcepcionNegocio.class)
     public Ingreso iniciarSesion(String email, String password) {
         Instant ahora = Instant.now(reloj);
-        Optional<Usuario> encontrado = usuarios.buscarPorEmail(normalizarEmail(email));
+        Optional<Usuario> encontrado = usuarios.buscarPorEmailParaIngresar(normalizarEmail(email));
         if (encontrado.isEmpty()) {
             codificador.matches(password, hashFicticio);
             auditoria.registrar(CategoriaAuditoria.SEGURIDAD, "Intento fallido de inicio de sesión", "usuario", null,

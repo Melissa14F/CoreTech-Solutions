@@ -151,7 +151,7 @@ class ServicioAutenticacionUnitarioTest {
         void entra() {
             Usuario u = cuenta("laura@correo.com", CLAVE);
             u.registrarIntentoFallido(AHORA);
-            when(usuarios.buscarPorEmail("laura@correo.com")).thenReturn(Optional.of(u));
+            when(usuarios.buscarPorEmailParaIngresar("laura@correo.com")).thenReturn(Optional.of(u));
 
             Ingreso ingreso = servicio.iniciarSesion(" Laura@correo.com ", CLAVE);
 
@@ -164,7 +164,7 @@ class ServicioAutenticacionUnitarioTest {
         @Test
         @DisplayName("Un correo que no existe da el mismo 401 que una contraseña errada")
         void correoInexistente() {
-            when(usuarios.buscarPorEmail("nadie@correo.com")).thenReturn(Optional.empty());
+            when(usuarios.buscarPorEmailParaIngresar("nadie@correo.com")).thenReturn(Optional.empty());
 
             assertThatThrownBy(() -> servicio.iniciarSesion("nadie@correo.com", CLAVE))
                     .isInstanceOfSatisfying(NoAutenticadoException.class,
@@ -176,7 +176,7 @@ class ServicioAutenticacionUnitarioTest {
         @DisplayName("Contraseña errada: 401, suma un intento y lo audita")
         void contrasenaErrada() {
             Usuario u = cuenta("laura@correo.com", CLAVE);
-            when(usuarios.buscarPorEmail("laura@correo.com")).thenReturn(Optional.of(u));
+            when(usuarios.buscarPorEmailParaIngresar("laura@correo.com")).thenReturn(Optional.of(u));
 
             assertThatThrownBy(() -> servicio.iniciarSesion("laura@correo.com", "Otra1234!"))
                     .isInstanceOf(NoAutenticadoException.class);
@@ -189,7 +189,7 @@ class ServicioAutenticacionUnitarioTest {
         @DisplayName("Valor límite: el 4.º intento fallido sigue dando 401; el 5.º bloquea 15 minutos (423)")
         void elQuintoIntentoBloquea() {
             Usuario u = cuenta("laura@correo.com", CLAVE);
-            when(usuarios.buscarPorEmail("laura@correo.com")).thenReturn(Optional.of(u));
+            when(usuarios.buscarPorEmailParaIngresar("laura@correo.com")).thenReturn(Optional.of(u));
 
             for (int i = 1; i <= 4; i++) {
                 assertThatThrownBy(() -> servicio.iniciarSesion("laura@correo.com", "Mala1234!")).isInstanceOf(NoAutenticadoException.class);
@@ -207,7 +207,7 @@ class ServicioAutenticacionUnitarioTest {
             for (int i = 0; i < 5; i++) {
                 u.registrarIntentoFallido(AHORA);
             }
-            when(usuarios.buscarPorEmail("laura@correo.com")).thenReturn(Optional.of(u));
+            when(usuarios.buscarPorEmailParaIngresar("laura@correo.com")).thenReturn(Optional.of(u));
 
             assertThatThrownBy(() -> servicio.iniciarSesion("laura@correo.com", CLAVE)).isInstanceOf(CuentaBloqueadaException.class);
             assertThat(u.getIntentosFallidos()).isEqualTo(5);
@@ -220,7 +220,7 @@ class ServicioAutenticacionUnitarioTest {
             for (int i = 0; i < 5; i++) {
                 u.registrarIntentoFallido(AHORA.minus(Usuario.BLOQUEO).minusSeconds(1));
             }
-            when(usuarios.buscarPorEmail("laura@correo.com")).thenReturn(Optional.of(u));
+            when(usuarios.buscarPorEmailParaIngresar("laura@correo.com")).thenReturn(Optional.of(u));
 
             Ingreso ingreso = servicio.iniciarSesion("laura@correo.com", CLAVE);
 
@@ -233,7 +233,7 @@ class ServicioAutenticacionUnitarioTest {
         void cuentaDesactivada() {
             Usuario u = cuenta("laura@correo.com", CLAVE);
             u.cambiarActivo(false, AHORA);
-            when(usuarios.buscarPorEmail("laura@correo.com")).thenReturn(Optional.of(u));
+            when(usuarios.buscarPorEmailParaIngresar("laura@correo.com")).thenReturn(Optional.of(u));
 
             assertThatThrownBy(() -> servicio.iniciarSesion("laura@correo.com", CLAVE))
                     .isInstanceOfSatisfying(ProhibidoException.class, e -> assertThat(e.getMessage()).isEqualTo(ServicioAutenticacion.CUENTA_DESACTIVADA));

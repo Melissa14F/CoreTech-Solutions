@@ -74,6 +74,17 @@ class FiltroLimitePeticionesTest {
     }
 
     @Test
+    void escribirLaRutaConLetrasCodificadasNoSaltaElLimite() throws Exception {
+        // Spring atiende «%72ecuperacion» igual que «recuperacion»: las dos formas gastan el mismo cupo
+        enviar("POST", "/api/v1/auth/recuperacion", "10.0.0.4");
+        enviar("POST", "/api/v1/auth/%72ecuperacion", "10.0.0.4");
+
+        assertThat(enviar("POST", "/api/v1/auth/recuperaci%6Fn", "10.0.0.4").getStatus()).isEqualTo(429);
+        assertThat(enviar("POST", "/api/v1/auth/recuperacion", "10.0.0.4").getStatus()).isEqualTo(429);
+        assertThat(pasaron).hasValue(2);
+    }
+
+    @Test
     void cadaRutaTieneSuPropioLimiteYLasDemasNoSeCuentan() throws Exception {
         enviar("POST", "/api/v1/auth/recuperacion", "10.0.0.3");
         enviar("POST", "/api/v1/auth/recuperacion", "10.0.0.3");
