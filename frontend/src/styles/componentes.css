@@ -163,3 +163,24 @@ a.bandeja__aviso:hover, button.bandeja__aviso:hover, .bandeja__aviso:focus-visib
 /* Aviso del panel del cliente con el correo sin verificar (V19) */
 .aviso-correo { display: grid; justify-items: start; gap: var(--espacio-3); margin-bottom: var(--espacio-6); }
 .aviso-correo .alerta { width: 100%; }
+
+/* Horario de atención y festivos del agendamiento (RN-01, RNF-06) */
+.horario-agenda { display: grid; gap: var(--espacio-6); max-width: 920px; }
+.horario-agenda__cabecera { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--espacio-3); margin-bottom: var(--espacio-2); }
+.horario-agenda__cabecera .tarjeta__titulo { margin: 0; }
+.horario-agenda__nota { font-size: .875rem; color: var(--color-texto-suave); }
+.horario-agenda__texto { margin: 0 0 var(--espacio-4); max-width: 68ch; font-size: .9375rem; color: var(--color-texto-suave); }
+.horario-agenda__dias { display: grid; gap: var(--espacio-3); }
+.horario-agenda__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espacio-3); margin-top: var(--espacio-4); }
+.horario-agenda .alerta { margin-top: var(--espacio-4); }
+.horario-dia { display: grid; gap: var(--espacio-3); margin: 0; padding: var(--espacio-3) var(--espacio-4); border: 1px solid var(--color-borde); border-radius: var(--radio-md, 8px); justify-items: start; }
+.horario-dia__nombre { padding: 0 var(--espacio-2); font-weight: 600; }
+.horario-dia__tramos { display: grid; gap: var(--espacio-2); }
+.horario-dia__vacio { margin: 0; font-size: .9375rem; color: var(--color-texto-suave); }
+.horario-tramo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espacio-3); }
+.horario-tramo__campo { display: inline-flex; align-items: center; gap: var(--espacio-2); font-size: .9375rem; }
+.horario-agenda__formulario { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--espacio-3); margin-bottom: var(--espacio-4); }
+.horario-agenda__formulario .campo { flex: 1 1 200px; margin: 0; }
+.horario-agenda__formulario .boton { margin-top: 1.75rem; }
+.horario-agenda__pasados { margin-top: var(--espacio-4); }
+.horario-agenda__pasados summary { cursor: pointer; padding: var(--espacio-2) 0; font-weight: 600; }

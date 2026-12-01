@@ -26,6 +26,7 @@ import { PaginaEquipos } from '../paginas/admin/PaginaEquipos';
 import { PaginaRolesPermisos } from '../paginas/admin/PaginaRolesPermisos';
 import { PaginaAuditoria } from '../paginas/admin/PaginaAuditoria';
 import { PaginaCorreoSistema } from '../paginas/admin/PaginaCorreoSistema';
+import { PaginaHorarioFestivos } from '../paginas/admin/PaginaHorarioFestivos';
 import { PaginaCrearProyecto } from '../paginas/admin/PaginaCrearProyecto';
 import { PaginaDashboard } from '../paginas/admin/PaginaDashboard';
 import { PaginaProyectosAdmin } from '../paginas/admin/PaginaProyectosAdmin';
@@ -72,6 +73,7 @@ const PAGINAS: Record<string, ReactElement> = {
   '/admin/roles': <PaginaRolesPermisos />,
   '/admin/auditoria': <PaginaAuditoria />,
   '/admin/correo': <PaginaCorreoSistema />,
+  '/admin/horario': <PaginaHorarioFestivos />,
   '/admin/citas': <PaginaCitasAdmin />,
   '/admin': <PaginaDashboard />,
   '/admin/proyectos': <PaginaProyectosAdmin />,

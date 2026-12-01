@@ -21,7 +21,7 @@ const RUTAS: Record<Rol, string[]> = {
   patricia: [
     '/admin', '/admin/citas', '/admin/proyectos', '/admin/proyectos/nuevo', '/admin/proyectos/P-0035/plan', '/admin/plantillas', '/admin/solicitudes',
     '/admin/especialidad/desarrolladores', '/admin/especialidad/equipos', '/admin/servicios', '/admin/contenido', '/admin/usuarios', '/admin/roles',
-    '/admin/auditoria', '/admin/correo',
+    '/admin/auditoria', '/admin/correo', '/admin/horario',
   ],
 };
 const CUENTA: Record<Exclude<Rol, 'anonimo'>, string> = { laura: CUENTAS.laura, andres: CUENTAS.andres, patricia: CUENTAS.patricia };
