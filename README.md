@@ -349,3 +349,16 @@ En DBeaver (conexión PostgreSQL):
 
 El puerto 22 del servidor debe aceptar la red desde la que se conecta el docente. La llave y la contraseña se entregan
 por un medio privado y nunca se suben al repositorio.
+
+## 8. Datos de prueba para la revisión (opcional)
+
+Dejan una cita o un proyecto listo en cada etapa del flujo (4 equipos, 9 cuentas, 6 citas de escenario y 10 proyectos).
+En el servidor, 1 o 2 días antes de la revisión y **después de un respaldo** (varios registros no se pueden borrar):
+
+```bash
+COMPOSE_FILE=docker-compose.prod.yml CORETECH_ARCHIVOS_VOLUMEN=coretech-prod_archivos bash scripts/respaldo.sh
+python3 scripts/datos_prueba.py tucorreo@gmail.com
+```
+
+Pide la contraseña de las cuentas de prueba; sus correos son variantes del indicado (`tucorreo+laura@gmail.com`). La
+guía con las cuentas y qué hacer en cada código queda en `~/guia-profesor.md`.
