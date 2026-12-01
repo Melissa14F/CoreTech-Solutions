@@ -20,7 +20,10 @@ services:
       interval: 10s
       timeout: 5s
       retries: 6
-    # Sin "ports": la base no se abre fuera de la red interna de Docker.
+    # La base no se abre a internet: solo escucha en el propio servidor (127.0.0.1) para entrar por un túnel SSH
+    # (scripts/acceso-profesor.sh). Se usa el 5433 para no chocar con la base de desarrollo (5432).
+    ports:
+      - "127.0.0.1:5433:5432"
 
   api:
     build: ./backend

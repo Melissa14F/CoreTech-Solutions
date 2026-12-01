@@ -248,8 +248,8 @@ y vuelve a arrancar la API.
 # Despliegue con Docker y HTTPS (P25)
 
 Producción y pruebas locales usan `docker-compose.prod.yml`: **nginx** (SPA + HTTPS), **api** (Spring Boot, perfil
-`prod`), **db** (PostgreSQL 15) y un volumen para los archivos subidos. Solo Nginx abre puertos (80 y 443); la API y la
-base quedan en la red interna. Todos los servicios se reinician solos y tienen healthcheck. La base nace vacía: sin
+`prod`), **db** (PostgreSQL 15) y un volumen para los archivos subidos. Solo Nginx abre puertos a internet (80 y 443);
+la API queda en la red interna y la base solo escucha además en el propio servidor (`127.0.0.1:5433`, ver sección 7). Todos los servicios se reinician solos y tienen healthcheck. La base nace vacía: sin
 datos de demostración (el administrador se crea según la sección «Primer administrador»).
 
 ## 1. Variables (`prototipo/.env`)
@@ -328,3 +328,24 @@ salvo con `REEMPLAZAR=si`.
 
 Cookie `Secure`, Swagger apagado, sin datos demo, sin detalles de error, IP real desde `X-Forwarded-For` (que Nginx
 sobrescribe) y registros en formato JSON (`docker compose -f docker-compose.prod.yml logs api`).
+
+## 7. Acceso del docente a la base de datos (solo lectura)
+
+En el servidor, desde la carpeta del proyecto:
+
+```bash
+bash scripts/acceso-profesor.sh            # crea el usuario, la llave y muestra la contraseña una vez
+bash scripts/acceso-profesor.sh quitar     # lo elimina al terminar la revisión
+```
+
+En DBeaver (conexión PostgreSQL):
+
+| Pestaña | Campo | Valor |
+|---|---|---|
+| Principal | Host / puerto / base | `127.0.0.1` / `5433` / `coretech` |
+| Principal | Usuario / contraseña | `profesor` / la que mostró el script |
+| SSH (activar túnel) | Host / puerto / usuario | dominio del servidor / `22` / `profesor` |
+| SSH (activar túnel) | Autenticación | llave pública: `profesor.pem` (queda en `~/acceso-profesor/` del servidor) |
+
+El puerto 22 del servidor debe aceptar la red desde la que se conecta el docente. La llave y la contraseña se entregan
+por un medio privado y nunca se suben al repositorio.
