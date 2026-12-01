@@ -56,8 +56,8 @@ export const PANTALLAS: Record<Area, Pantalla[]> = {
     { ruta: '/admin/especialidad/equipos', titulo: 'Equipos', hu: ['HU-26'], prototipo: 'admin/equipos.html' },
     { ruta: '/admin/servicios', titulo: 'Servicios', hu: ['HU-18'], prototipo: 'admin/servicios.html' },
     { ruta: '/admin/contenido', titulo: 'Contenido del sitio', hu: ['HU-19'], prototipo: 'admin/contenido.html' },
-    // Sin prototipo (RN-01, RNF-06): horario de atención y festivos del agendamiento
-    { ruta: '/admin/horario', titulo: 'Horario y festivos', hu: [], prototipo: '' },
+    // Sin prototipo (RN-01, RNF-06): horario de atención y días sin atención del agendamiento
+    { ruta: '/admin/horario', titulo: 'Horario y cierres', hu: [], prototipo: '' },
     { ruta: '/admin/usuarios', titulo: 'Usuarios', hu: ['HU-20'], prototipo: 'admin/usuarios.html' },
     { ruta: '/admin/roles', titulo: 'Roles y permisos', hu: ['HU-21'], prototipo: 'admin/roles-permisos.html' },
     { ruta: '/admin/auditoria', titulo: 'Auditoría', hu: ['HU-22'], prototipo: 'admin/auditoria.html' },
@@ -140,7 +140,7 @@ export const PANELES: Record<Panel, { rol: string; descripcion: string; etiqueta
         enlaces: [
           { texto: 'Servicios', a: '/admin/servicios', icono: 'capas' },
           { texto: 'Contenido del sitio', a: '/admin/contenido', icono: 'plantilla' },
-          { texto: 'Horario y festivos', a: '/admin/horario', icono: 'calendario' },
+          { texto: 'Horario y cierres', a: '/admin/horario', icono: 'calendario' },
         ],
       },
       {

@@ -54,20 +54,20 @@ class ControladorConfiguracionAgenda {
     @GetMapping("/dias-no-habiles")
     @PreAuthorize(PERMISO)
     List<FestivoVista> festivos() {
-        return configuracion.festivos().stream().map(FestivoVista::de).toList();
+        return configuracion.diasSinAtencion().stream().map(FestivoVista::de).toList();
     }
 
     @PostMapping("/dias-no-habiles")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize(PERMISO)
     FestivoCreado agregarFestivo(@RequestBody SolicitudFestivo solicitud) {
-        return FestivoCreado.de(configuracion.agregarFestivo(solicitud.fecha(), solicitud.motivo()));
+        return FestivoCreado.de(configuracion.agregarDiaSinAtencion(solicitud.fecha(), solicitud.motivo()));
     }
 
     @DeleteMapping("/dias-no-habiles/{fecha}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize(PERMISO)
     void quitarFestivo(@PathVariable String fecha) {
-        configuracion.quitarFestivo(fecha);
+        configuracion.quitarDiaSinAtencion(fecha);
     }
 }

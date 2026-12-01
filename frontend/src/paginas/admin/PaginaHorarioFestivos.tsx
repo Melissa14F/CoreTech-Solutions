@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 
 import {
-  HORAS, fechaConDia, horarioFestivosApi, tramoNuevo,
-  type CitaAfectada, type DiaHorario, type Festivo, type Horario,
+  HORAS, fechaConDia, horarioFestivosApi, horarioIgualTodosLosDias, mismoHorarioTodosLosDias, tramoNuevo,
+  type CitaAfectada, type DiaHorario, type Festivo, type Horario, type Tramo,
 } from '../../administracion/horarioFestivos';
 import { ErrorApi } from '../../api/cliente';
 import { Alerta } from '../../componentes/Alerta';
@@ -10,35 +10,36 @@ import { Boton } from '../../componentes/Boton';
 import { Campo } from '../../componentes/Campo';
 import { Cargando } from '../../componentes/Cargando';
 import { Dialogo } from '../../componentes/Dialogo';
-import { EstadoVacio } from '../../componentes/EstadoVacio';
 import { useNotificar } from '../../componentes/Notificaciones';
-import { Tabla, type ColumnaTabla } from '../../componentes/Tabla';
 import { useTituloDocumento } from '../../componentes/useTituloDocumento';
 import { separarErrores } from '../acceso/erroresFormulario';
 
 const MAX_TRAMOS = 4;
 
 /**
- * Horario de atención y festivos del agendamiento (RN-01, RNF-06). Pantalla nueva sin prototipo: usa las tarjetas y las
- * tablas del panel. El horario se cambia completo y de una vez; no mueve las citas ya agendadas. Los festivos solo se
- * agregan o quitan de hoy en adelante: los que ya pasaron se ven, pero los plazos ya contados dependen de ellos.
+ * Horario y cierres del agendamiento (RN-01, RNF-06). Pantalla nueva sin prototipo, corta a propósito:
+ * <ul>
+ *   <li>Horario: por defecto un solo horario de lunes a viernes (mañana y tarde). El detalle por día solo se abre si ya hay
+ *       días distintos o si se pide. No mueve las citas ya agendadas.</li>
+ *   <li>Días sin atención: un día que la empresa decide no atender. Los festivos de Colombia no se muestran ni se cambian:
+ *       el sistema los calcula y los mantiene al día solo.</li>
+ * </ul>
  */
 export function PaginaHorarioFestivos() {
-  useTituloDocumento('Horario y festivos');
+  useTituloDocumento('Horario y cierres');
   return (
     <>
       <div className="encabezado-vista">
         <div>
-          <h1 className="encabezado-vista__titulo">Horario y festivos</h1>
+          <h1 className="encabezado-vista__titulo">Horario y cierres</h1>
           <p className="encabezado-vista__texto">
-            Las horas en las que los clientes pueden agendar una cita y los días que no cuentan como hábiles. Todo en hora de
-            Colombia. El texto «Horario de atención» de la página principal se cambia aparte, en «Contenido del sitio».
+            Cuándo se pueden agendar citas, en hora de Colombia. Los festivos de Colombia ya están incluidos y se actualizan solos.
           </p>
         </div>
       </div>
       <div className="horario-agenda">
         <SeccionHorario />
-        <SeccionFestivos />
+        <SeccionDiasSinAtencion />
       </div>
     </>
   );
@@ -48,6 +49,7 @@ export function PaginaHorarioFestivos() {
 
 function SeccionHorario() {
   const [borrador, setBorrador] = useState<Horario | null>(null);
+  const [detallado, setDetallado] = useState(false);
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [resultado, setResultado] = useState<{ citasFuera: number } | null>(null);
@@ -57,6 +59,8 @@ function SeccionHorario() {
     horarioFestivosApi.horario()
       .then((h) => {
         setBorrador(h);
+        // Con días distintos se muestra el detalle: el horario simple no podría representarlos
+        setDetallado(horarioIgualTodosLosDias(h) === null);
       })
       .catch((e) => setErrorCarga(e instanceof ErrorApi ? e.message : 'No pudimos cargar el horario.'));
   }, []);
@@ -64,6 +68,11 @@ function SeccionHorario() {
   const cambiarDia = (dia: number, cambio: (d: DiaHorario) => DiaHorario) => {
     setResultado(null);
     setBorrador((actual) => actual && { dias: actual.dias.map((d) => (d.dia === dia ? cambio(d) : d)) });
+  };
+
+  const cambiarParaTodos = (manana: Tramo, tarde: Tramo) => {
+    setResultado(null);
+    setBorrador(mismoHorarioTodosLosDias(manana, tarde));
   };
 
   const guardar = async () => {
@@ -83,41 +92,68 @@ function SeccionHorario() {
     }
   };
 
+  const igual = borrador ? horarioIgualTodosLosDias(borrador) : null;
+
   return (
     <section className="tarjeta" aria-labelledby="titulo-horario">
       <div className="horario-agenda__cabecera">
         <h2 className="tarjeta__titulo" id="titulo-horario">Horario de atención</h2>
-        <span className="horario-agenda__nota">Franjas de 1 hora, de lunes a viernes</span>
+        <span className="horario-agenda__nota">Lunes a viernes · franjas de 1 hora</span>
       </div>
-      <p className="horario-agenda__texto">
-        Elige las horas en punto. Cambiar el horario no mueve las citas que ya están agendadas: solo cambia lo que los
-        clientes pueden elegir de ahora en adelante.
-      </p>
 
       {errorCarga && <Alerta tipo="error" titulo={errorCarga} />}
       {!borrador && !errorCarga && <Cargando texto="Cargando el horario…" />}
 
+      {borrador && !detallado && igual && (
+        <div className="horario-agenda__simple">
+          <RangoHoras nombre="Mañana" tramo={igual.manana} alCambiar={(t) => cambiarParaTodos(t, igual.tarde)} />
+          <RangoHoras nombre="Tarde" tramo={igual.tarde} alCambiar={(t) => cambiarParaTodos(igual.manana, t)} />
+        </div>
+      )}
+      {borrador && detallado && (
+        <div className="horario-agenda__dias">
+          {borrador.dias.map((d) => <FilaDia key={d.dia} dia={d} alCambiar={(cambio) => cambiarDia(d.dia, cambio)} />)}
+        </div>
+      )}
+
       {borrador && (
-        <>
-          <div className="horario-agenda__dias">
-            {borrador.dias.map((d) => <FilaDia key={d.dia} dia={d} alCambiar={(cambio) => cambiarDia(d.dia, cambio)} />)}
-          </div>
-          <div className="horario-agenda__acciones">
-            <Boton cargando={guardando} onClick={() => void guardar()}>Guardar horario</Boton>
-          </div>
-        </>
+        <div className="horario-agenda__acciones">
+          <Boton cargando={guardando} onClick={() => void guardar()}>Guardar horario</Boton>
+          {!detallado && <Boton variante="fantasma" onClick={() => setDetallado(true)}>Cambiar un día</Boton>}
+        </div>
       )}
 
       {error && <Alerta tipo="error" titulo={error} />}
-      {resultado && (
-        <Alerta tipo="exito" titulo="Guardamos el horario nuevo" />
-      )}
+      {resultado && <Alerta tipo="exito" titulo="Horario guardado" />}
       {resultado && resultado.citasFuera > 0 && (
         <Alerta tipo="advertencia" titulo={`${resultado.citasFuera} ${resultado.citasFuera === 1 ? 'cita pendiente o confirmada quedó' : 'citas pendientes o confirmadas quedaron'} fuera del horario nuevo`}>
-          No las movimos ni las cancelamos. Revísalas en «Citas» y reasígnalas o cancélalas si hace falta.
+          No las movimos ni las cancelamos: revísalas en «Citas».
         </Alerta>
       )}
     </section>
+  );
+}
+
+/** «Mañana: desde 08:00 hasta 12:00». */
+function RangoHoras({ nombre, tramo, alCambiar }: { nombre: string; tramo: Tramo; alCambiar: (t: Tramo) => void }) {
+  return (
+    <div className="horario-tramo">
+      <strong className="horario-tramo__nombre">{nombre}</strong>
+      <label className="horario-tramo__campo">
+        <span aria-hidden="true">Desde</span>
+        <select className="campo__control" aria-label={`${nombre}, desde`} value={tramo.inicio}
+                onChange={(e) => alCambiar({ ...tramo, inicio: e.target.value })}>
+          {HORAS.map((h) => <option key={h} value={h}>{h}</option>)}
+        </select>
+      </label>
+      <label className="horario-tramo__campo">
+        <span aria-hidden="true">Hasta</span>
+        <select className="campo__control" aria-label={`${nombre}, hasta`} value={tramo.fin}
+                onChange={(e) => alCambiar({ ...tramo, fin: e.target.value })}>
+          {HORAS.map((h) => <option key={h} value={h}>{h}</option>)}
+        </select>
+      </label>
+    </div>
   );
 }
 
@@ -134,7 +170,6 @@ function FilaDia({ dia, alCambiar }: { dia: DiaHorario; alCambiar: (cambio: (d: 
         {dia.tramos.map((t, i) => (
           <div className="horario-tramo" key={i}>
             <label className="horario-tramo__campo">
-              <span className="solo-lector">{`${dia.nombre}, tramo ${i + 1}, desde`}</span>
               <span aria-hidden="true">Desde</span>
               <select className="campo__control" aria-label={`${dia.nombre}, tramo ${i + 1}, desde`} value={t.inicio}
                       onChange={(e) => cambiarTramo(i, 'inicio', e.target.value)}>
@@ -165,26 +200,26 @@ function FilaDia({ dia, alCambiar }: { dia: DiaHorario; alCambiar: (cambio: (d: 
   );
 }
 
-// ------------------------------------------------------------------------------------------------ Festivos
+// ------------------------------------------------------------------------------------------------ Días sin atención
 
-function SeccionFestivos() {
+function SeccionDiasSinAtencion() {
   const notificar = useNotificar();
-  const [festivos, setFestivos] = useState<Festivo[] | null>(null);
+  const [dias, setDias] = useState<Festivo[] | null>(null);
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
   const [fecha, setFecha] = useState('');
   const [motivo, setMotivo] = useState('');
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
   const [agregando, setAgregando] = useState(false);
-  const [afectadas, setAfectadas] = useState<{ fecha: string; citas: CitaAfectada[] } | null>(null);
+  const [afectadas, setAfectadas] = useState<CitaAfectada[]>([]);
   const [porQuitar, setPorQuitar] = useState<Festivo | null>(null);
 
   const cargar = useCallback(async () => {
     try {
-      setFestivos(await horarioFestivosApi.festivos());
+      setDias(await horarioFestivosApi.diasSinAtencion());
       setErrorCarga(null);
     } catch (e) {
-      setErrorCarga(e instanceof ErrorApi ? e.message : 'No pudimos cargar los festivos.');
+      setErrorCarga(e instanceof ErrorApi ? e.message : 'No pudimos cargar los días sin atención.');
     }
   }, []);
 
@@ -197,11 +232,11 @@ function SeccionFestivos() {
     setAgregando(true);
     setErrores({});
     setErrorGeneral(null);
-    setAfectadas(null);
+    setAfectadas([]);
     try {
-      const creado = await horarioFestivosApi.agregarFestivo(fecha, motivo);
-      notificar(`Agregamos el festivo del ${fechaConDia(creado.fecha)}`);
-      setAfectadas({ fecha: creado.fecha, citas: creado.citasAfectadas });
+      const creado = await horarioFestivosApi.agregarDiaSinAtencion(fecha, motivo);
+      notificar(`Agregamos el día sin atención del ${fechaConDia(creado.fecha)}`);
+      setAfectadas(creado.citasAfectadas);
       setFecha('');
       setMotivo('');
       await cargar();
@@ -216,79 +251,58 @@ function SeccionFestivos() {
 
   const quitar = async () => {
     if (!porQuitar) return;
-    const festivo = porQuitar;
+    const dia = porQuitar;
     setPorQuitar(null);
     try {
-      await horarioFestivosApi.quitarFestivo(festivo.fecha);
-      notificar(`Quitamos el festivo del ${fechaConDia(festivo.fecha)}`);
+      await horarioFestivosApi.quitarDiaSinAtencion(dia.fecha);
+      notificar(`Quitamos el día sin atención del ${fechaConDia(dia.fecha)}`);
     } catch (e) {
-      notificar(e instanceof ErrorApi ? e.message : 'No pudimos quitar el festivo.', 'error');
+      notificar(e instanceof ErrorApi ? e.message : 'No pudimos quitar el día.', 'error');
     }
     await cargar();
   };
 
-  const proximos = (festivos ?? []).filter((f) => !f.pasado);
-  const pasados = (festivos ?? []).filter((f) => f.pasado).reverse();
-
-  const columnas = (conAccion: boolean): ColumnaTabla<Festivo>[] => [
-    { clave: 'fecha', titulo: 'Fecha', celda: (f) => <strong>{fechaConDia(f.fecha)}</strong> },
-    { clave: 'motivo', titulo: 'Motivo', celda: (f) => f.motivo },
-    ...(conAccion ? [{
-      clave: 'acciones', titulo: 'Acciones', tituloOculto: true,
-      celda: (f: Festivo) => (
-        <Boton variante="fantasma" tamano="pequeno" aria-label={`Quitar el festivo del ${fechaConDia(f.fecha)}`} onClick={() => setPorQuitar(f)}>
-          Quitar
-        </Boton>
-      ),
-    }] : []),
-  ];
+  // Los que ya pasaron no se cambian y no interesan: la lista es solo lo que viene
+  const proximos = (dias ?? []).filter((d) => !d.pasado);
 
   return (
-    <section className="tarjeta" aria-labelledby="titulo-festivos">
+    <section className="tarjeta" aria-labelledby="titulo-dias">
       <div className="horario-agenda__cabecera">
-        <h2 className="tarjeta__titulo" id="titulo-festivos">Festivos</h2>
-        <span className="horario-agenda__nota">Los próximos primero</span>
+        <h2 className="tarjeta__titulo" id="titulo-dias">Días sin atención</h2>
+        <span className="horario-agenda__nota">Aparte de los festivos</span>
       </div>
-      <p className="horario-agenda__texto">
-        Un festivo no se puede agendar y no cuenta en los plazos de días hábiles. Solo se agregan o se quitan días de hoy en
-        adelante: los que ya pasaron se ven, pero no se cambian porque los plazos ya contados dependen de ellos.
-      </p>
 
       <form className="horario-agenda__formulario" onSubmit={(e) => void agregar(e)} noValidate>
-        <Campo etiqueta="Fecha del festivo" error={errores.fecha}>
+        <Campo etiqueta="Fecha" error={errores.fecha}>
           <input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
         </Campo>
         <Campo etiqueta="Motivo" error={errores.motivo}>
-          <input type="text" value={motivo} onChange={(e) => setMotivo(e.target.value)} maxLength={80} placeholder="Festivo · Día de la Raza" />
+          <input type="text" value={motivo} onChange={(e) => setMotivo(e.target.value)} maxLength={80} placeholder="Jornada interna" />
         </Campo>
-        <Boton type="submit" cargando={agregando} icono="calendarioMas">Agregar festivo</Boton>
+        <Boton type="submit" cargando={agregando} icono="calendarioMas">Agregar día</Boton>
       </form>
       {errorGeneral && <Alerta tipo="error" titulo={errorGeneral} />}
-      {afectadas && afectadas.citas.length > 0 && (
-        <Alerta tipo="advertencia" titulo={`Ese día hay ${afectadas.citas.length} ${afectadas.citas.length === 1 ? 'cita' : 'citas'} agendadas`}>
-          {`${afectadas.citas.map((c) => `${c.codigo} (${c.hora})`).join(', ')}. No las movimos ni las cancelamos: reasígnalas o cancélalas en «Citas».`}
+      {afectadas.length > 0 && (
+        <Alerta tipo="advertencia" titulo={`Ese día hay ${afectadas.length} ${afectadas.length === 1 ? 'cita agendada' : 'citas agendadas'}`}>
+          {`${afectadas.map((c) => `${c.codigo} (${c.hora})`).join(', ')}. No las movimos: reasígnalas o cancélalas en «Citas».`}
         </Alerta>
       )}
 
       {errorCarga && <Alerta tipo="error" titulo={errorCarga} />}
-      {!festivos && !errorCarga && <Cargando texto="Cargando los festivos…" />}
-
-      {festivos && (
-        <>
-          <Tabla
-            titulo="Festivos que vienen"
-            columnas={columnas(true)}
-            filas={proximos}
-            claveFila={(f) => f.fecha}
-            vacio={<EstadoVacio titulo="No hay festivos próximos" texto="Agrega el siguiente con el formulario de arriba." icono="calendario" />}
-          />
-          {pasados.length > 0 && (
-            <details className="horario-agenda__pasados">
-              <summary>{`Festivos que ya pasaron (${pasados.length})`}</summary>
-              <Tabla titulo="Festivos que ya pasaron" columnas={columnas(false)} filas={pasados} claveFila={(f) => f.fecha} />
-            </details>
-          )}
-        </>
+      {!dias && !errorCarga && <Cargando texto="Cargando…" />}
+      {dias && proximos.length === 0 && <p className="horario-agenda__vacio">No hay días sin atención programados.</p>}
+      {proximos.length > 0 && (
+        <ul className="horario-agenda__lista" aria-label="Días sin atención">
+          {proximos.map((d) => (
+            <li key={d.fecha}>
+              <strong>{fechaConDia(d.fecha)}</strong>
+              <span>{d.motivo}</span>
+              <Boton variante="fantasma" tamano="pequeno" aria-label={`Quitar el día sin atención del ${fechaConDia(d.fecha)}`} onClick={() => setPorQuitar(d)}>
+                Quitar
+              </Boton>
+            </li>
+          ))}
+        </ul>
       )}
 
       <Dialogo
@@ -296,12 +310,12 @@ function SeccionFestivos() {
         alCerrar={() => setPorQuitar(null)}
         tono="peligro"
         icono="calendario"
-        titulo="¿Quitar este festivo?"
+        titulo="¿Quitar este día sin atención?"
         texto={porQuitar && `El ${fechaConDia(porQuitar.fecha)} (${porQuitar.motivo}) vuelve a contar como día hábil: se podrán agendar citas y contarán los plazos.`}
         acciones={
           <>
             <Boton variante="contorno" onClick={() => setPorQuitar(null)}>Cancelar</Boton>
-            <Boton variante="peligro" onClick={() => void quitar()}>Quitar festivo</Boton>
+            <Boton variante="peligro" onClick={() => void quitar()}>Quitar día</Boton>
           </>
         }
       />

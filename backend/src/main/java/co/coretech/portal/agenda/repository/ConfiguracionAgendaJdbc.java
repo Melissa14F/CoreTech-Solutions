@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -43,9 +44,10 @@ public class ConfiguracionAgendaJdbc {
         }
     }
 
-    public List<Festivo> festivos() {
-        return jdbc.query("SELECT fecha, motivo FROM dias_no_habiles ORDER BY fecha",
-                (r, n) -> new Festivo(r.getObject(1, LocalDate.class), r.getString(2)));
+    /** Solo los días sin atención que puso la empresa: los festivos oficiales no se administran. */
+    public List<Festivo> diasSinAtencion() {
+        return jdbc.query("SELECT fecha, motivo FROM dias_no_habiles WHERE origen = 'EMPRESA' ORDER BY fecha",
+                (r, n) -> new Festivo(r.getObject(1, LocalDate.class), r.getString(2), false));
     }
 
     public boolean existeFestivo(LocalDate fecha) {
@@ -53,12 +55,23 @@ public class ConfiguracionAgendaJdbc {
     }
 
     public Festivo festivo(LocalDate fecha) {
-        return jdbc.query("SELECT fecha, motivo FROM dias_no_habiles WHERE fecha = ?",
-                (r, n) -> new Festivo(r.getObject(1, LocalDate.class), r.getString(2)), fecha).stream().findFirst().orElse(null);
+        return jdbc.query("SELECT fecha, motivo, origen FROM dias_no_habiles WHERE fecha = ?",
+                (r, n) -> new Festivo(r.getObject(1, LocalDate.class), r.getString(2), "FESTIVO".equals(r.getString(3))), fecha)
+                .stream().findFirst().orElse(null);
     }
 
-    public void insertarFestivo(LocalDate fecha, String motivo, UUID usuarioId) {
-        jdbc.update("INSERT INTO dias_no_habiles (fecha, motivo, actualizado_por) VALUES (?, ?, ?)", fecha, motivo, usuarioId);
+    public void insertarDiaSinAtencion(LocalDate fecha, String motivo, UUID usuarioId) {
+        jdbc.update("INSERT INTO dias_no_habiles (fecha, motivo, origen, actualizado_por) VALUES (?, ?, 'EMPRESA', ?)", fecha, motivo, usuarioId);
+    }
+
+    /** Agrega los festivos oficiales que todavía no están; no pisa ninguna fecha. Devuelve cuántos agregó. */
+    public int insertarFestivosOficiales(Map<LocalDate, String> festivos) {
+        int agregados = 0;
+        for (Map.Entry<LocalDate, String> f : festivos.entrySet()) {
+            agregados += jdbc.update("INSERT INTO dias_no_habiles (fecha, motivo, origen) VALUES (?, ?, 'FESTIVO') ON CONFLICT (fecha) DO NOTHING",
+                    f.getKey(), f.getValue());
+        }
+        return agregados;
     }
 
     public int borrarFestivo(LocalDate fecha) {

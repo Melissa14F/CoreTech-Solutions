@@ -182,5 +182,9 @@ a.bandeja__aviso:hover, button.bandeja__aviso:hover, .bandeja__aviso:focus-visib
 .horario-agenda__formulario { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--espacio-3); margin-bottom: var(--espacio-4); }
 .horario-agenda__formulario .campo { flex: 1 1 200px; margin: 0; }
 .horario-agenda__formulario .boton { margin-top: 1.75rem; }
-.horario-agenda__pasados { margin-top: var(--espacio-4); }
-.horario-agenda__pasados summary { cursor: pointer; padding: var(--espacio-2) 0; font-weight: 600; }
+.horario-agenda__simple { display: grid; gap: var(--espacio-3); }
+.horario-tramo__nombre { min-width: 4.5rem; }
+.horario-agenda__vacio { margin: 0; font-size: .9375rem; color: var(--color-texto-suave); }
+.horario-agenda__lista { display: grid; gap: var(--espacio-2); margin: 0; padding: 0; list-style: none; }
+.horario-agenda__lista li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espacio-3); padding: var(--espacio-2) 0; border-top: 1px solid var(--color-borde-suave); }
+.horario-agenda__lista li span { flex: 1 1 12rem; color: var(--color-texto-suave); }

@@ -1,4 +1,7 @@
-/** Horario de atención y festivos del agendamiento (RN-01, RNF-06): la API de /horario-laboral y /dias-no-habiles. */
+/**
+ * Horario de atención y días sin atención del agendamiento (RN-01, RNF-06): la API de /horario-laboral y /dias-no-habiles.
+ * Los festivos de Colombia no pasan por aquí: el servidor los calcula y los mantiene al día solo.
+ */
 import { api } from '../api/cliente';
 
 export interface Tramo {
@@ -50,9 +53,10 @@ export const horarioFestivosApi = {
   guardarHorario: (horario: Horario) => api.reemplazar<HorarioGuardado>('/horario-laboral', {
     dias: horario.dias.map((d) => ({ dia: d.dia, tramos: d.tramos })),
   }),
-  festivos: () => api.obtener<Festivo[]>('/dias-no-habiles'),
-  agregarFestivo: (fecha: string, motivo: string) => api.crear<FestivoCreado>('/dias-no-habiles', { fecha, motivo }),
-  quitarFestivo: (fecha: string) => api.eliminar<void>(`/dias-no-habiles/${fecha}`),
+  /** Solo los días sin atención que puso la empresa. */
+  diasSinAtencion: () => api.obtener<Festivo[]>('/dias-no-habiles'),
+  agregarDiaSinAtencion: (fecha: string, motivo: string) => api.crear<FestivoCreado>('/dias-no-habiles', { fecha, motivo }),
+  quitarDiaSinAtencion: (fecha: string) => api.eliminar<void>(`/dias-no-habiles/${fecha}`),
 };
 
 const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
@@ -67,6 +71,25 @@ export function fechaConDia(fechaIso: string): string {
 
 /** Las horas que se pueden elegir: de 00:00 a 23:00, en punto. */
 export const HORAS = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}:00`);
+
+/**
+ * Si los cinco días tienen exactamente el mismo horario de mañana y tarde (dos tramos), lo devuelve; si no, null:
+ * ese horario no cabe en la vista simple y se muestra por día.
+ */
+export function horarioIgualTodosLosDias(horario: Horario): { manana: Tramo; tarde: Tramo } | null {
+  const [primero, ...demas] = horario.dias;
+  if (!primero || primero.tramos.length !== 2) return null;
+  const mismo = demas.length === 4 && demas.every((d) => JSON.stringify(d.tramos) === JSON.stringify(primero.tramos));
+  const [manana, tarde] = primero.tramos;
+  return mismo && manana && tarde ? { manana, tarde } : null;
+}
+
+const NOMBRES_DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+
+/** El mismo horario de mañana y tarde para los cinco días. */
+export function mismoHorarioTodosLosDias(manana: Tramo, tarde: Tramo): Horario {
+  return { dias: NOMBRES_DIAS.map((nombre, i) => ({ dia: i + 1, nombre, tramos: [{ ...manana }, { ...tarde }] })) };
+}
 
 /** El tramo que se agrega a un día: una hora a continuación del último (o de 8:00 a 12:00 si no tiene ninguno). */
 export function tramoNuevo(tramos: Tramo[]): Tramo {

@@ -36,9 +36,10 @@ import com.jayway.jsonpath.JsonPath;
 import jakarta.servlet.http.Cookie;
 
 /**
- * Horario de atención y festivos desde el panel (RN-01, RNF-06): permiso, validaciones (422), estados (404 y 409), la
- * auditoría y los avisos de las citas que quedan afuera. El horario y los festivos son de toda la base y otras pruebas
- * dependen de ellos: cada prueba los deja como estaban.
+ * Horario de atención y días sin atención desde el panel (RN-01, RNF-06): permiso, validaciones (422), estados (404 y 409), la
+ * auditoría y los avisos de las citas que quedan afuera. Los festivos oficiales de Colombia no se administran: la API solo
+ * muestra y cambia los días que puso la empresa. El horario y los días son de toda la base y otras pruebas dependen de
+ * ellos: cada prueba los deja como estaban.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -73,7 +74,7 @@ class ConfiguracionAgendaTest {
             jdbc.update("INSERT INTO horario_laboral (dia_semana, hora_inicio, hora_fin) VALUES (?, ?, ?)",
                     fila.get("dia_semana"), fila.get("hora_inicio"), fila.get("hora_fin"));
         }
-        jdbc.update("DELETE FROM dias_no_habiles WHERE fecha >= '2031-01-01'");
+        jdbc.update("DELETE FROM dias_no_habiles WHERE origen = 'EMPRESA'");
         citasCreadas.forEach(id -> jdbc.update("UPDATE citas SET estado = 'CANCELADA', cancelada_at = now(), cancelada_por = cliente_id WHERE id = ?", id));
     }
 
@@ -89,7 +90,7 @@ class ConfiguracionAgendaTest {
             mvc.perform(get("/api/v1/horario-laboral").cookie(sesion)).andExpect(status().isForbidden());
             mvc.perform(json(put("/api/v1/horario-laboral").cookie(sesion), horario(8, 12, 14, 18))).andExpect(status().isForbidden());
             mvc.perform(get("/api/v1/dias-no-habiles").cookie(sesion)).andExpect(status().isForbidden());
-            mvc.perform(json(post("/api/v1/dias-no-habiles").cookie(sesion), "{\"fecha\":\"2031-09-10\",\"motivo\":\"Festivo de prueba\"}"))
+            mvc.perform(json(post("/api/v1/dias-no-habiles").cookie(sesion), "{\"fecha\":\"2031-09-10\",\"motivo\":\"Cierre de la empresa\"}"))
                     .andExpect(status().isForbidden());
             mvc.perform(delete("/api/v1/dias-no-habiles/2031-09-10").cookie(sesion)).andExpect(status().isForbidden());
         }
@@ -191,35 +192,45 @@ class ConfiguracionAgendaTest {
     // ---------------------------------------------------------------- Festivos
 
     @Test
-    void laListaDeFestivosTraeLosCargadosYMarcaLosQueYaPasaron() throws Exception {
+    void laListaSoloTraeLosDiasSinAtencionDeLaEmpresaYNoLosFestivosOficiales() throws Exception {
+        jdbc.update("INSERT INTO dias_no_habiles (fecha, motivo, origen) VALUES ('2026-01-05', 'Jornada interna', 'EMPRESA')");
+        jdbc.update("INSERT INTO dias_no_habiles (fecha, motivo, origen) VALUES ('2031-09-10', 'Cierre de la empresa', 'EMPRESA')");
+
         mvc.perform(get("/api/v1/dias-no-habiles").cookie(admin()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[?(@.fecha == '2026-12-25')].motivo").value("Festivo · Navidad"))
-                .andExpect(jsonPath("$[?(@.fecha == '2026-01-01')].pasado").value(true))
-                .andExpect(jsonPath("$[?(@.fecha == '2030-12-25')].pasado").value(false));
+                .andExpect(jsonPath("$[?(@.fecha == '2026-01-05')].pasado").value(true))
+                .andExpect(jsonPath("$[?(@.fecha == '2031-09-10')].motivo").value("Cierre de la empresa"))
+                .andExpect(jsonPath("$[?(@.fecha == '2031-09-10')].pasado").value(false))
+                // El 25 de diciembre es festivo de Colombia: está en el calendario, pero no se administra aquí
+                .andExpect(jsonPath("$[*].fecha", not(hasItem("2026-12-25"))));
     }
 
     @Test
-    void agregarUnFestivoLoGuardaLoAudita409SiYaEstaYDiceQueCitasQuedanEseDia() throws Exception {
+    void agregarUnDiaSinAtencionLoGuardaLoAudita409SiYaEstaYDiceQueCitasQuedanEseDia() throws Exception {
         Cookie admin = admin();
         UUID cita = cita(MIERCOLES, "10:00", "PENDIENTE");
         String codigo = jdbc.queryForObject("SELECT codigo FROM citas WHERE id = ?", String.class, cita);
 
-        mvc.perform(json(post("/api/v1/dias-no-habiles").cookie(admin), "{\"fecha\":\"2031-09-10\",\"motivo\":\"  Festivo de prueba  \"}"))
+        int auditadosAntes = jdbc.queryForObject("SELECT count(*) FROM auditoria WHERE accion = 'Agregó un día sin atención' AND entidad_id = '2031-09-10'", Integer.class);
+        mvc.perform(json(post("/api/v1/dias-no-habiles").cookie(admin), "{\"fecha\":\"2031-09-10\",\"motivo\":\"  Cierre de la empresa  \"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.fecha").value("2031-09-10"))
-                .andExpect(jsonPath("$.motivo").value("Festivo de prueba"))
+                .andExpect(jsonPath("$.motivo").value("Cierre de la empresa"))
                 .andExpect(jsonPath("$.citasAfectadas", hasSize(1)))
                 .andExpect(jsonPath("$.citasAfectadas[0].codigo").value(codigo));
-        assertThat(jdbc.queryForObject("SELECT actualizado_por IS NOT NULL FROM dias_no_habiles WHERE fecha = '2031-09-10'", Boolean.class)).isTrue();
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM auditoria WHERE accion = 'Agregó un festivo' AND entidad_id = '2031-09-10'",
-                Integer.class)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT actualizado_por IS NOT NULL AND origen = 'EMPRESA' FROM dias_no_habiles WHERE fecha = '2031-09-10'", Boolean.class)).isTrue();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM auditoria WHERE accion = 'Agregó un día sin atención' AND entidad_id = '2031-09-10'",
+                Integer.class)).isEqualTo(auditadosAntes + 1);
 
         mvc.perform(get("/api/v1/dias-no-habiles").cookie(admin)).andExpect(jsonPath("$[*].fecha", hasItem("2031-09-10")));
         mvc.perform(json(post("/api/v1/dias-no-habiles").cookie(admin), "{\"fecha\":\"2031-09-10\",\"motivo\":\"Otra vez\"}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.errores[0].campo").value("fecha"))
-                .andExpect(jsonPath("$.errores[0].mensaje").value("Ese día ya está como festivo"));
+                .andExpect(jsonPath("$.errores[0].mensaje").value("Ese día ya está como día sin atención"));
+        // Una fecha que ya es festivo de Colombia tampoco se agrega: ya no es hábil
+        mvc.perform(json(post("/api/v1/dias-no-habiles").cookie(admin), "{\"fecha\":\"2026-12-25\",\"motivo\":\"Cierre\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.errores[0].mensaje").value("Ese día ya es festivo en Colombia"));
     }
 
     @Test
@@ -227,11 +238,11 @@ class ConfiguracionAgendaTest {
         Cookie admin = admin();
         String ayer = LocalDate.now().minusDays(1).toString();
         List<String[]> malos = List.of(
-                new String[] { "{\"fecha\":\"\",\"motivo\":\"Festivo de prueba\"}", "fecha" },
-                new String[] { "{\"fecha\":\"no es fecha\",\"motivo\":\"Festivo de prueba\"}", "fecha" },
-                new String[] { "{\"fecha\":\"" + ayer + "\",\"motivo\":\"Festivo de prueba\"}", "fecha" },
-                new String[] { "{\"fecha\":\"2031-09-13\",\"motivo\":\"Festivo de prueba\"}", "fecha" },
-                new String[] { "{\"fecha\":\"2099-01-05\",\"motivo\":\"Festivo de prueba\"}", "fecha" },
+                new String[] { "{\"fecha\":\"\",\"motivo\":\"Cierre de la empresa\"}", "fecha" },
+                new String[] { "{\"fecha\":\"no es fecha\",\"motivo\":\"Cierre de la empresa\"}", "fecha" },
+                new String[] { "{\"fecha\":\"" + ayer + "\",\"motivo\":\"Cierre de la empresa\"}", "fecha" },
+                new String[] { "{\"fecha\":\"2031-09-13\",\"motivo\":\"Cierre de la empresa\"}", "fecha" },
+                new String[] { "{\"fecha\":\"2099-01-05\",\"motivo\":\"Cierre de la empresa\"}", "fecha" },
                 new String[] { "{\"fecha\":\"2031-09-10\",\"motivo\":\"ab\"}", "motivo" },
                 new String[] { "{\"fecha\":\"2031-09-10\",\"motivo\":\"" + "x".repeat(81) + "\"}", "motivo" });
         for (String[] malo : malos) {
@@ -243,29 +254,38 @@ class ConfiguracionAgendaTest {
     }
 
     @Test
-    void quitarUnFestivoFuturoLoBorraYSeAudita() throws Exception {
+    void quitarUnDiaSinAtencionFuturoLoBorraYSeAudita() throws Exception {
         Cookie admin = admin();
-        mvc.perform(json(post("/api/v1/dias-no-habiles").cookie(admin), "{\"fecha\":\"2031-09-10\",\"motivo\":\"Festivo de prueba\"}"))
+        mvc.perform(json(post("/api/v1/dias-no-habiles").cookie(admin), "{\"fecha\":\"2031-09-10\",\"motivo\":\"Cierre de la empresa\"}"))
                 .andExpect(status().isCreated());
 
+        int quitadosAntes = jdbc.queryForObject("SELECT count(*) FROM auditoria WHERE accion = 'Quitó un día sin atención' AND entidad_id = '2031-09-10'", Integer.class);
         mvc.perform(delete("/api/v1/dias-no-habiles/2031-09-10").cookie(admin)).andExpect(status().isNoContent());
 
         assertThat(jdbc.queryForObject("SELECT count(*) FROM dias_no_habiles WHERE fecha = '2031-09-10'", Integer.class)).isZero();
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM auditoria WHERE accion = 'Quitó un festivo' AND entidad_id = '2031-09-10'",
-                Integer.class)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM auditoria WHERE accion = 'Quitó un día sin atención' AND entidad_id = '2031-09-10'",
+                Integer.class)).isEqualTo(quitadosAntes + 1);
         mvc.perform(delete("/api/v1/dias-no-habiles/2031-09-10").cookie(admin)).andExpect(status().isNotFound());
     }
 
     @Test
-    void unFestivoQueYaPasoNoSeQuitaNiSeAgrega409Y422() throws Exception {
+    void unDiaQueYaPasoNoSeQuitaYUnFestivoOficialNoSeQuitaNunca() throws Exception {
         Cookie admin = admin();
+        jdbc.update("INSERT INTO dias_no_habiles (fecha, motivo, origen) VALUES ('2026-01-05', 'Jornada interna', 'EMPRESA')");
+
         // Los plazos que ya se contaron dependen de él: se ve, pero no se cambia
-        mvc.perform(delete("/api/v1/dias-no-habiles/2026-01-01").cookie(admin))
+        mvc.perform(delete("/api/v1/dias-no-habiles/2026-01-05").cookie(admin))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.errores[0].mensaje").value("Ese día ya pasó y no se puede cambiar"));
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM dias_no_habiles WHERE fecha = '2026-01-01'", Integer.class)).isEqualTo(1);
+        // El festivo de Colombia lo da la ley: nadie lo quita desde el panel, ni futuro ni pasado
+        mvc.perform(delete("/api/v1/dias-no-habiles/2026-12-25").cookie(admin))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.errores[0].mensaje").value("Es un festivo oficial de Colombia y no se cambia desde aquí"));
+        mvc.perform(delete("/api/v1/dias-no-habiles/2026-01-01").cookie(admin)).andExpect(status().isConflict());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM dias_no_habiles WHERE fecha IN ('2026-01-05', '2026-12-25', '2026-01-01')", Integer.class)).isEqualTo(3);
 
         mvc.perform(delete("/api/v1/dias-no-habiles/no-es-fecha").cookie(admin)).andExpect(status().isNotFound());
+        mvc.perform(delete("/api/v1/dias-no-habiles/2031-09-11").cookie(admin)).andExpect(status().isNotFound());
     }
 
     // ---------------------------------------------------------------- Ayudas

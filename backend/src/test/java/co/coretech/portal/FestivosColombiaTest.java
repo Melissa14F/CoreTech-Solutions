@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -14,6 +16,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 
+import co.coretech.portal.agenda.service.FestivosColombia;
+import co.coretech.portal.agenda.service.ServicioConfiguracionAgenda;
 import co.coretech.portal.compartido.service.CalendarioHabil;
 
 /**
@@ -30,6 +34,68 @@ class FestivosColombiaTest {
 
     @Autowired
     CalendarioHabil calendario;
+
+    @Autowired
+    ServicioConfiguracionAgenda configuracion;
+
+    /** El cálculo y los festivos que cargó la migración V18 dicen lo mismo, año por año, fecha por fecha y motivo por motivo. */
+    @ParameterizedTest
+    @CsvSource({ "2026", "2027", "2028", "2029", "2030" })
+    void elCalculoCoincideConLoQueCargoLaMigracion(int ano) {
+        Map<LocalDate, String> enLaBase = new TreeMap<>();
+        jdbc.query("SELECT fecha, motivo FROM dias_no_habiles WHERE extract(year FROM fecha) = ? AND origen = 'FESTIVO' AND motivo LIKE 'Festivo · %'",
+                rs -> {
+                    enLaBase.put(rs.getObject(1, LocalDate.class), rs.getString(2));
+                }, ano);
+
+        assertThat(FestivosColombia.deAnio(ano)).isEqualTo(enLaBase);
+    }
+
+    @Test
+    void elCalculoConoceLasReglasDeColombia() {
+        // Ley Emiliani: al lunes siguiente, salvo los fijos y Semana Santa; Chiquinquirá desde 2026 (Ley 2578)
+        assertThat(FestivosColombia.deAnio(2027)).containsEntry(LocalDate.of(2027, 7, 12), "Festivo · Virgen de Chiquinquirá")
+                .containsEntry(LocalDate.of(2027, 3, 25), "Festivo · Jueves Santo")
+                .containsEntry(LocalDate.of(2027, 8, 7), "Festivo · Batalla de Boyacá");
+        // Cuando dos festivos caen el mismo lunes, queda uno solo con los dos nombres
+        assertThat(FestivosColombia.deAnio(2030)).containsEntry(LocalDate.of(2030, 7, 1), "Festivo · San Pedro y San Pablo y Sagrado Corazón");
+        assertThat(FestivosColombia.deAnio(2031)).hasSize(19).containsKey(LocalDate.of(2031, 12, 25));
+        assertThat(FestivosColombia.deAnio(2025 + 1)).isNotEmpty();
+    }
+
+    @Test
+    void antesDeLasReglasVigentesNoSeCalcula() {
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> FestivosColombia.deAnio(2025)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void completarCargaLosAniosQueFaltanUnaSolaVez() {
+        try {
+            int primera = configuracion.completarFestivosOficiales(2040, 2041);
+            assertThat(primera).isEqualTo(FestivosColombia.deAnio(2040).size() + FestivosColombia.deAnio(2041).size());
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM dias_no_habiles WHERE extract(year FROM fecha) IN (2040, 2041) AND origen = 'FESTIVO'",
+                    Integer.class)).isEqualTo(primera);
+            assertThat(calendario.esDiaHabil(LocalDate.of(2040, 12, 25))).isFalse();
+            // Lo que ya está no se repite ni se pisa
+            assertThat(configuracion.completarFestivosOficiales(2040, 2041)).isZero();
+        } finally {
+            jdbc.update("DELETE FROM dias_no_habiles WHERE extract(year FROM fecha) IN (2040, 2041)");
+        }
+    }
+
+    @Test
+    void completarRespetaUnDiaSinAtencionQueLaEmpresaPusoEnUnaFechaDeFestivo() {
+        try {
+            jdbc.update("INSERT INTO dias_no_habiles (fecha, motivo, origen) VALUES ('2042-12-25', 'Cierre de la empresa', 'EMPRESA')");
+
+            configuracion.completarFestivosOficiales(2042, 2042);
+
+            assertThat(jdbc.queryForObject("SELECT origen || ' ' || motivo FROM dias_no_habiles WHERE fecha = '2042-12-25'", String.class))
+                    .isEqualTo("EMPRESA Cierre de la empresa");
+        } finally {
+            jdbc.update("DELETE FROM dias_no_habiles WHERE extract(year FROM fecha) = 2042");
+        }
+    }
 
     /** En 2030, San Pedro y San Pablo y el Sagrado Corazón caen el mismo lunes: una sola fila. */
     @ParameterizedTest

@@ -32,13 +32,15 @@ import co.coretech.portal.compartido.service.SesionActual;
 import co.coretech.portal.compartido.service.Textos;
 
 /**
- * Horario de atención y festivos del agendamiento, editables por la administración (RN-01, RNF-06). Lo que cambia aquí lo
- * leen enseguida {@link ServicioDisponibilidad} y {@code CalendarioHabil}: no hay caché.
+ * Horario de atención y días sin atención del agendamiento, editables por la administración (RN-01, RNF-06). Lo que cambia
+ * aquí lo leen enseguida {@link ServicioDisponibilidad} y {@code CalendarioHabil}: no hay caché.
  * <ul>
  *   <li>Horario: lunes a viernes, uno o varios tramos por día, en horas en punto (las franjas son de 1 hora y el
  *       agendamiento exige que empiecen en punto). No mueve las citas ya agendadas: solo dice cuántas quedan fuera.</li>
- *   <li>Festivos: solo de hoy en adelante. Los que ya pasaron se ven pero no se cambian, porque los plazos ya contados
- *       dependen de ellos. No cancela citas: dice cuáles quedan ese día.</li>
+ *   <li>Festivos oficiales de Colombia: <b>nadie los administra</b>. Se calculan con la ley ({@link FestivosColombia}) y se
+ *       completan solos en {@code dias_no_habiles} para el año de hoy y los siguientes.</li>
+ *   <li>Días sin atención: un día que la empresa decide no atender (un cierre, una jornada interna…), además de los festivos.
+ *       Solo de hoy en adelante: los plazos ya contados dependen de lo que había. No cancela citas: dice cuáles quedan ese día.</li>
  * </ul>
  */
 @Service
@@ -50,9 +52,12 @@ public class ServicioConfiguracionAgenda {
     static final int ANOS_ADELANTE = 5;
     static final int MOTIVO_MIN = 3;
     static final int MOTIVO_MAX = 80;
-    static final String FESTIVO_YA_ESTA = "Ese día ya está como festivo";
+    static final int ANIOS_DE_FESTIVOS = 3;
+    static final String DIA_YA_ESTA = "Ese día ya está como día sin atención";
+    static final String FESTIVO_OFICIAL_YA_ESTA = "Ese día ya es festivo en Colombia";
+    static final String FESTIVO_OFICIAL_NO_SE_CAMBIA = "Es un festivo oficial de Colombia y no se cambia desde aquí";
     static final String DIA_PASADO = "Ese día ya pasó y no se puede cambiar";
-    static final String FESTIVO_NO_EXISTE = "Ese festivo no existe";
+    static final String DIA_NO_EXISTE = "Ese día no está en la lista";
     public static final String[] NOMBRES_DIAS = { "Lunes", "Martes", "Miércoles", "Jueves", "Viernes" };
 
     /** Un tramo como llega de la pantalla: horas escritas "08:00". */
@@ -66,11 +71,11 @@ public class ServicioConfiguracionAgenda {
     public record HorarioGuardado(List<FilaHorario> filas, int citasFueraDelHorario) {
     }
 
-    /** Un festivo recién agregado y las citas que ya había ese día. */
+    /** Un día sin atención recién agregado y las citas que ya había ese día. */
     public record FestivoAgregado(Festivo festivo, List<CitaDelDia> citasAfectadas) {
     }
 
-    /** Un festivo de la lista; {@code pasado} = ya no se puede cambiar. */
+    /** Un día sin atención de la lista; {@code pasado} = ya no se puede cambiar. */
     public record FestivoDeLista(Festivo festivo, boolean pasado) {
     }
 
@@ -203,21 +208,21 @@ public class ServicioConfiguracionAgenda {
         return fuera;
     }
 
-    // ------------------------------------------------------------------------------------------- Festivos
+    // ------------------------------------------------------------------------------------------- Días sin atención
 
     @Transactional(readOnly = true)
-    public List<FestivoDeLista> festivos() {
+    public List<FestivoDeLista> diasSinAtencion() {
         LocalDate hoy = LocalDate.now(reloj);
-        return datos.festivos().stream().map(f -> new FestivoDeLista(f, f.fecha().isBefore(hoy))).toList();
+        return datos.diasSinAtencion().stream().map(f -> new FestivoDeLista(f, f.fecha().isBefore(hoy))).toList();
     }
 
     @Transactional
-    public FestivoAgregado agregarFestivo(String fechaTexto, String motivoTexto) {
+    public FestivoAgregado agregarDiaSinAtencion(String fechaTexto, String motivoTexto) {
         LocalDate hoy = LocalDate.now(reloj);
         Acumulador errores = new Acumulador();
         LocalDate fecha = fecha(fechaTexto);
         if (fecha == null) {
-            errores.agregar("fecha", "Elige la fecha del festivo.");
+            errores.agregar("fecha", "Elige la fecha.");
         } else if (fecha.isBefore(hoy)) {
             errores.agregar("fecha", DIA_PASADO);
         } else if (fecha.isAfter(hoy.plusYears(ANOS_ADELANTE))) {
@@ -232,24 +237,28 @@ public class ServicioConfiguracionAgenda {
             errores.agregar("motivo", "Escribe máximo " + MOTIVO_MAX + " caracteres.");
         }
         errores.lanzarSiHay();
-        if (datos.existeFestivo(fecha)) {
-            throw new ConflictoException("fecha", FESTIVO_YA_ESTA);
+        Festivo existente = datos.festivo(fecha);
+        if (existente != null) {
+            throw new ConflictoException("fecha", existente.oficial() ? FESTIVO_OFICIAL_YA_ESTA : DIA_YA_ESTA);
         }
 
-        datos.insertarFestivo(fecha, motivo, sesion.usuario().id());
+        datos.insertarDiaSinAtencion(fecha, motivo, sesion.usuario().id());
         Map<String, CambioDeValor> cambios = new LinkedHashMap<>();
         cambios.put("fecha", CambioDeValor.nuevo(fecha.toString()));
         cambios.put("motivo", CambioDeValor.nuevo(motivo));
-        auditoria.registrar(CategoriaAuditoria.SITIO, "Agregó un festivo", "dia_no_habil", fecha.toString(), cambios);
-        return new FestivoAgregado(new Festivo(fecha, motivo), datos.citasDelDia(fecha));
+        auditoria.registrar(CategoriaAuditoria.SITIO, "Agregó un día sin atención", "dia_no_habil", fecha.toString(), cambios);
+        return new FestivoAgregado(new Festivo(fecha, motivo, false), datos.citasDelDia(fecha));
     }
 
     @Transactional
-    public void quitarFestivo(String fechaTexto) {
+    public void quitarDiaSinAtencion(String fechaTexto) {
         LocalDate fecha = fecha(fechaTexto);
-        Festivo festivo = fecha == null ? null : datos.festivo(fecha);
-        if (festivo == null) {
-            throw new NoEncontradoException(FESTIVO_NO_EXISTE);
+        Festivo dia = fecha == null ? null : datos.festivo(fecha);
+        if (dia == null) {
+            throw new NoEncontradoException(DIA_NO_EXISTE);
+        }
+        if (dia.oficial()) {
+            throw new ConflictoException(FESTIVO_OFICIAL_NO_SE_CAMBIA);
         }
         if (fecha.isBefore(LocalDate.now(reloj))) {
             throw new ConflictoException(DIA_PASADO);
@@ -257,8 +266,27 @@ public class ServicioConfiguracionAgenda {
         datos.borrarFestivo(fecha);
         Map<String, CambioDeValor> cambios = new LinkedHashMap<>();
         cambios.put("fecha", CambioDeValor.de(fecha.toString(), null));
-        cambios.put("motivo", CambioDeValor.de(festivo.motivo(), null));
-        auditoria.registrar(CategoriaAuditoria.SITIO, "Quitó un festivo", "dia_no_habil", fecha.toString(), cambios);
+        cambios.put("motivo", CambioDeValor.de(dia.motivo(), null));
+        auditoria.registrar(CategoriaAuditoria.SITIO, "Quitó un día sin atención", "dia_no_habil", fecha.toString(), cambios);
+    }
+
+    // ------------------------------------------------------------------------------------------- Festivos oficiales
+
+    /** Agrega los festivos de Colombia de {@code desdeAnio} a {@code hastaAnio} que todavía no están; no repite ni pisa. */
+    @Transactional
+    public int completarFestivosOficiales(int desdeAnio, int hastaAnio) {
+        int agregados = 0;
+        for (int anio = Math.max(desdeAnio, FestivosColombia.PRIMER_ANIO); anio <= hastaAnio; anio++) {
+            agregados += datos.insertarFestivosOficiales(FestivosColombia.deAnio(anio));
+        }
+        return agregados;
+    }
+
+    /** Del año de hoy a {@value #ANIOS_DE_FESTIVOS} años adelante: así el calendario nunca se queda sin festivos. */
+    @Transactional
+    public int completarFestivosOficiales() {
+        int anio = LocalDate.now(reloj).getYear();
+        return completarFestivosOficiales(anio, anio + ANIOS_DE_FESTIVOS);
     }
 
     private static LocalDate fecha(String texto) {
