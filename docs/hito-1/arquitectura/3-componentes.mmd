@@ -1,0 +1,79 @@
+flowchart TB
+    SPA["<b>Aplicación web (SPA)</b><br/>React 18"]:::ext
+
+    subgraph API ["API backend · Spring Boot 3 · monolito modular"]
+        Sec["<b>SecurityFilterChain</b><br/>JWT en cookie HttpOnly y matriz de roles<br/><i>RNF-01, RNF-10</i>"]:::comp
+
+        subgraph Acceso ["Acceso y seguridad"]
+            direction TB
+            AuthCtrl["<b>AuthController</b><br/><b>UsuarioController</b><br/>/api/v1/auth · /usuarios"]:::ctrl
+            AuthSrv["<b>AuthService · UsuarioService</b><br/>BCrypt y bloqueo por intentos<br/><i>RN-18, RN-19, RN-22</i>"]:::srv
+            AuthCtrl --> AuthSrv
+        end
+
+        subgraph Agenda ["Agenda"]
+            direction TB
+            CitaCtrl["<b>CitaController</b><br/>/api/v1/citas"]:::ctrl
+            CitaSrv["<b>CitaService</b><br/>Franjas, estados, zona horaria<br/>y cuestionario<br/><i>RN-01 a RN-03, RN-11, RN-12,<br/>RN-23, RN-24</i>"]:::srv
+            CitaCtrl --> CitaSrv
+        end
+
+        subgraph Proyectos ["Proyectos y planificación"]
+            direction TB
+            ProyCtrl["<b>ProyectoController</b><br/><b>CambioPlanController</b><br/>/api/v1/proyectos · /cambios-plan"]:::ctrl
+            ProySrv["<b>ProyectoService</b><br/>Cupo del equipo y garantía<br/><i>RN-04 a RN-06, RN-13</i>"]:::srv
+            PlanSrv["<b>PlanTrabajoService</b><br/><b>CambioPlanService</b><br/>Plantillas, cotización<br/>y cambios de plan<br/><i>RN-27 a RN-30</i>"]:::srv
+            ProyCtrl --> ProySrv
+            ProyCtrl --> PlanSrv
+        end
+
+        subgraph Seguimiento ["Seguimiento"]
+            direction TB
+            SegCtrl["<b>FaseController</b><br/><b>PasoController</b><br/>/api/v1/fases · /pasos"]:::ctrl
+            SegSrv["<b>SeguimientoService</b><br/>Pasos, correcciones<br/>y aprobación de fases<br/><i>RN-08, RN-09, RN-16, RN-17</i>"]:::srv
+            SegCtrl --> SegSrv
+        end
+
+        subgraph Catalogo ["Catálogo y sitio"]
+            direction TB
+            CatCtrl["<b>ServicioController</b><br/>/api/v1/servicios"]:::ctrl
+            CatSrv["<b>ServicioService</b><br/><b>ContenidoService</b><br/><i>RN-21, RNF-06</i>"]:::srv
+            CatCtrl --> CatSrv
+        end
+
+        Tareas["<b>TareasProgramadas</b> · @Scheduled<br/>Vence el plan a los 10 días hábiles,<br/>aprueba fases vencidas y cierra garantías"]:::comp
+        Notif["<b>NotificacionService</b><br/>Escucha eventos y guarda la notificación<br/>pendiente de enviar por correo<br/><i>RNF-13</i>"]:::comp
+        Correo["<b>EnvioCorreoJob</b><br/>Envía los correos pendientes<br/>con reintentos"]:::comp
+        Repos["<b>Repositorios</b><br/>Spring Data JPA"]:::comp
+        Audit["<b>AuditoriaListener</b><br/>Registra cada cambio<br/><i>RN-20, RNF-02</i>"]:::comp
+        Files["<b>ArchivoStorage</b><br/>Adjuntos de los pasos"]:::comp
+    end
+
+    DB[("<b>PostgreSQL 15</b>")]:::db
+    Vol[("<b>Volumen de archivos</b>")]:::db
+    SMTP[["<b>Servidor SMTP</b>"]]:::ext
+
+    SPA -->|"HTTPS / JSON"| Sec
+    Sec --> Acceso & Agenda & Proyectos & Seguimiento & Catalogo
+    Tareas --> Proyectos & Seguimiento
+    Agenda & Proyectos & Seguimiento -.->|"Publican eventos"| Notif
+    Acceso & Agenda & Proyectos & Seguimiento & Catalogo --> Repos
+    Seguimiento --> Files
+    Notif --> Repos
+    Correo --> Repos
+    Repos -.->|"Eventos JPA"| Audit
+    Repos -->|"JDBC"| DB
+    Files --> Vol
+    Correo -->|"SMTP"| SMTP
+
+    classDef ctrl fill:#2563EB,color:#fff,stroke:#1E3A8A
+    classDef srv fill:#1E40AF,color:#fff,stroke:#172554
+    classDef comp fill:#0F766E,color:#fff,stroke:#134E4A
+    classDef db fill:#1D4ED8,color:#fff,stroke:#1E3A8A
+    classDef ext fill:#6B7280,color:#fff,stroke:#4B5563
+    style API fill:#F8FAFC,stroke:#2563EB,stroke-dasharray:6 4,color:#1E3A8A
+    style Acceso fill:#EFF6FF,stroke:#93C5FD,color:#1E3A8A
+    style Agenda fill:#EFF6FF,stroke:#93C5FD,color:#1E3A8A
+    style Proyectos fill:#EFF6FF,stroke:#93C5FD,color:#1E3A8A
+    style Seguimiento fill:#EFF6FF,stroke:#93C5FD,color:#1E3A8A
+    style Catalogo fill:#EFF6FF,stroke:#93C5FD,color:#1E3A8A

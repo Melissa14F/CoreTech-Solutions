@@ -1,6 +1,6 @@
 # Trazabilidad y coherencia con los contratos de la API
 
-Este documento enlaza los requisitos con las decisiones, el código y las pruebas, y comprueba que los campos de la API, de los DTO y de la base de datos coinciden. Solo se afirma lo que se contrastó con el código y con `docs/04-api.md`.
+Este documento enlaza los requisitos con las decisiones, el código y las pruebas, y comprueba que los campos de la API, de los DTO y de la base de datos coinciden. Solo se afirma lo que se contrastó con el código y con `../hito-1/04-api.md`.
 
 ## 1. Requisitos → decisión → código → prueba
 
@@ -18,7 +18,7 @@ Este documento enlaza los requisitos con las decisiones, el código y las prueba
 
 ## 2. Coherencia de campos: contrato → DTO → base de datos
 
-Se contrastaron las rutas siguientes de `docs/04-api.md` con los `record` del paquete `dto` y con las columnas de la base de datos.
+Se contrastaron las rutas siguientes de `../hito-1/04-api.md` con los `record` del paquete `dto` y con las columnas de la base de datos.
 
 | Ruta | Campos del contrato | DTO | Columnas y restricciones que lo respaldan | ¿Coincide? |
 |---|---|---|---|---|

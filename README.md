@@ -1,4 +1,13 @@
-# CoreTech Solutions · Prototipo de interfaces (Taller 9)
+# CoreTech Solutions · Portal y prototipo de interfaces
+
+Esta carpeta tiene dos cosas: el **portal** (API en `backend/`, aplicación web en `frontend/`, despliegue con Docker y HTTPS, más la
+documentación en `docs/`) y el **prototipo estático** de las pantallas (HTML, CSS y JavaScript simple, Taller 9), que sigue siendo la
+referencia visual. Lo primero que conviene saber:
+
+- Cómo levantarlo en desarrollo y las cuentas de demostración: más abajo, en «Cómo levantar todo en desarrollo».
+- Cómo desplegarlo con Docker y HTTPS: «Despliegue con Docker y HTTPS».
+- Qué se administra desde el portal (sin tocar código ni la base): «Qué se configura desde el panel».
+- Qué está hecho, qué falta y qué se decidió: `docs/hito-1/PROGRESO.md`.
 
 Prototipo de alta fidelidad en HTML, CSS y JavaScript simple (Opción B:
 maquetación web estática). La navegación entre pantallas se hace con
@@ -187,7 +196,7 @@ Las pantallas `.html`, `css/`, `js/` e `img/` siguen siendo la referencia visual
 | Carga (k6) | ver `carga/README.md` | La API se prueba desde el jar, no con `spring-boot:run`. |
 | Dependencias del frontend | `cd frontend && npm audit` | |
 
-Las reglas, los requerimientos no funcionales y su resultado están en `docs/PROGRESO.md` (solo en el repositorio de trabajo; esa carpeta no forma parte de `prototipo/`).
+Las reglas, los requerimientos no funcionales y su resultado están en `docs/hito-1/PROGRESO.md`; los entregables del Parcial 2 (C4, UML, diccionario de datos, SOLID y ADR), en `docs/hito-2/`.
 
 ## Cómo levantar todo en desarrollo
 
@@ -230,7 +239,7 @@ Todas con la contraseña **`Demo2026!`** (solo existen en el perfil `dev`):
 | Desarrollador (Product Owner) | Andrés Pérez | `andres.perez@coretechsolutions.co` |
 | Administradora | Patricia León | `patricia.leon@coretechsolutions.co` |
 
-También están los demás usuarios, desarrolladores y equipos de `admin/usuarios.html`, `admin/desarrolladores.html` y `admin/equipos.html`; las citas C-0045, C-0051, C-0058, C-0061 y C-0062, y los proyectos de Laura **P-0031** (tienda en línea, 40 %, fase 3 en curso) y **P-0035** (inventario del salón, plan y cotización por aprobar). Los datos están en `backend/src/main/resources/db/demo/R__datos_demo.sql`. Los festivos de Colombia (2026 a 2030) no son datos de demostración: los carga la migración `V18__festivos_de_colombia.sql`, también en producción.
+Estas cuentas de demostración ya tienen el correo verificado. También están los demás usuarios, desarrolladores y equipos de `admin/usuarios.html`, `admin/desarrolladores.html` y `admin/equipos.html`; las citas C-0045, C-0051, C-0058, C-0061 y C-0062, y los proyectos de Laura **P-0031** (tienda en línea, 40 %, fase 3 en curso) y **P-0035** (inventario del salón, plan y cotización por aprobar). Los datos están en `backend/src/main/resources/db/demo/R__datos_demo.sql`. Los festivos de Colombia (2026 a 2030) no son datos de demostración: los carga la migración `V18__festivos_de_colombia.sql`, también en producción.
 
 ### Empezar desde cero
 
@@ -242,6 +251,18 @@ docker compose up -d
 ```
 
 y vuelve a arrancar la API.
+
+---
+
+# Qué se configura desde el panel
+
+El administrador cambia estas cosas desde el portal, sin una migración ni un nuevo despliegue:
+
+- **Servicios y contenido del sitio** (`/admin/servicios`, `/admin/contenido`), **plantillas de fases**, **usuarios**, **roles y permisos**, **desarrolladores y equipos**.
+- **Horario y cierres** (`/admin/horario`): el horario de atención de lunes a viernes y los días sin atención que decide la empresa. **Los festivos de Colombia no se configuran:** el sistema los calcula con la ley y los mantiene al día solo (del año de hoy y los 3 siguientes).
+- **Correo del sistema** (`/admin/correo`): la cuenta de Gmail que envía los correos.
+
+Los clientes que se registran con contraseña reciben un enlace para verificar su correo (vale 48 horas); mientras no lo abran ven el aviso «Confirma tu correo» y pueden usar el portal igual.
 
 ---
 

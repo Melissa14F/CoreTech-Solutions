@@ -1,16 +1,17 @@
 # Diccionario de datos · CoreTech Solutions
 
-Motor: **PostgreSQL 15**. El esquema lo crea Flyway (`src/main/resources/db/migration/V1…V16`) y Hibernate solo lo **valida** (`ddl-auto=validate`). Las restricciones `CHECK`, los índices parciales y funcionales y los disparadores viven en SQL porque JPA no los expresa; la columna «Mapeo ORM» indica cómo se lee cada columna en el código.
+Motor: **PostgreSQL 15**. El esquema lo crea Flyway (`src/main/resources/db/migration/V1…V21`) y Hibernate solo lo **valida** (`ddl-auto=validate`). Las restricciones `CHECK`, los índices parciales y funcionales y los disparadores viven en SQL porque JPA no los expresa; la columna «Mapeo ORM» indica cómo se lee cada columna en el código.
 
 Convenciones: PK = clave primaria · FK = llave foránea (todas `DEFERRABLE INITIALLY IMMEDIATE`) · `timestamptz` se mapea a `java.time.Instant` · `uuid` a `java.util.UUID` · los enums de PostgreSQL usan `@Enumerated(EnumType.STRING)` + `@JdbcType(PostgreSQLEnumJdbcType.class)`.
 
-Resumen de entidades mapeadas con `@Entity` (13; todas con su detalle en las secciones 1 a 8) y sus repositorios:
+Resumen de entidades mapeadas con `@Entity` (14; todas con su detalle en las secciones 1 a 8) y sus repositorios:
 
 | Tabla | Entidad (paquete `domain`) | Repositorio |
 |---|---|---|
 | `roles` | `acceso.domain.Rol` | `RolRepositorio` (JpaRepository) |
 | `usuarios` | `acceso.domain.Usuario` | `UsuarioRepositorio` (JpaRepository) |
 | `tokens_recuperacion` | `acceso.domain.TokenRecuperacion` | `TokenRecuperacionRepositorio` (JpaRepository) |
+| `tokens_verificacion_correo` | `acceso.domain.TokenVerificacionCorreo` | `TokenVerificacionCorreoRepositorio` (JpaRepository) |
 | `citas` | `agenda.domain.Cita` | `CitaRepositorio` (JpaRepository + JPQL) |
 | `servicios` | `catalogo.domain.Servicio` | `ServicioRepositorio` (JpaRepository) |
 | `contenido_sitio` | `catalogo.domain.ContenidoSitio` | `ContenidoRepositorio` (JpaRepository) |
@@ -57,6 +58,7 @@ Las demás tablas (fases y pasos del plan, respuestas del plan, lecturas con var
 | `bloqueado_hasta` | `timestamptz` | — | Fin del bloqueo de 15 min | `Instant bloqueadoHasta` |
 | `ultimo_acceso_at` | `timestamptz` | — | Último ingreso | `Instant ultimoAccesoAt` |
 | `version_sesion` | `integer` | NOT NULL, DEFAULT 0 (V7) | Sube al cambiar clave; invalida los JWT anteriores | `int versionSesion` |
+| `email_verificado_at` | `timestamptz` | NULL = sin verificar (V19) | Cuándo se comprobó que el correo es de la persona: abrió el enlace del correo, entró con Google o Microsoft, o cambió la contraseña temporal que recibió por correo. Si el administrador cambia el correo, vuelve a quedar vacío | `Instant emailVerificadoEn` |
 | `anonimizado_at` | `timestamptz` | CHECK `ck_usuarios_anonimo` (`anonimizado_at IS NULL OR NOT activo`) | Supresión de datos (Ley 1581) | `Instant anonimizadoAt` |
 | `created_at` / `updated_at` | `timestamptz` | NOT NULL, DEFAULT `now()` | Auditoría de fila | `creadoEn` / `actualizadoEn` |
 
@@ -72,6 +74,19 @@ Las demás tablas (fases y pasos del plan, respuestas del plan, lecturas con var
 | `expira_at` | `timestamptz` | NOT NULL | Vence a los 30 min | `Instant expiraEn` |
 | `usado_at` | `timestamptz` | — | Un solo uso | `Instant usadoEn` |
 | `created_at` | `timestamptz` | NOT NULL, DEFAULT `now()` | Creación | `Instant creadoEn` |
+
+### 3.1 `tokens_verificacion_correo` — enlaces para verificar el correo (V19)
+
+| Columna | Tipo SQL | Restricciones | Descripción | Mapeo ORM |
+|---|---|---|---|---|
+| `id` | `uuid` | PK | Identificador | `@Id UUID id` |
+| `usuario_id` | `uuid` | NOT NULL, FK → `usuarios.id` | Cliente que debe verificar su correo | `UUID usuarioId` |
+| `token_hash` | `varchar(255)` | NOT NULL, UNIQUE | SHA-256 del token (nunca el token) | `String tokenHash` |
+| `expira_at` | `timestamptz` | NOT NULL | Vence a las 48 horas | `Instant expiraEn` |
+| `usado_at` | `timestamptz` | — | Un solo uso | `Instant usadoEn` |
+| `created_at` | `timestamptz` | NOT NULL, DEFAULT `now()` | Creación | `Instant creadoEn` |
+
+Al pedir un enlace nuevo se borran los anteriores sin usar; una tarea diaria (3:05 a. m.) borra los usados o vencidos (RNF-09).
 
 ## 4. `citas` — citas con la empresa (HU-01, HU-08 a HU-10)
 
@@ -274,6 +289,7 @@ Se leen y escriben con `JdbcTemplate` (ver ADR-004). Se documentan porque comple
 |---|---|---|
 | `permisos` | `id smallserial` PK; `codigo varchar(50)` UNIQUE; `modulo varchar(40)`; `descripcion varchar(200)` | Catálogo de permisos (`citas.agendar`, `proyectos.planificar`…) |
 | `rol_permisos` | `rol_id smallint`, `permiso_id smallint` (PK compuesta); `bloqueado boolean`; `asignado_at timestamptz` | **Relación N:M entre `roles` y `permisos`**; `bloqueado` = fijado por una regla del negocio |
+| `rol_permisos_vetados` | `rol_id smallint`, `permiso_id smallint` (PK compuesta); `motivo varchar(60)` | Combinaciones rol–permiso que una regla del negocio prohíbe (casilla con candado en «Roles y permisos», V6) |
 | `plantilla_fases` | `id uuid` PK; `servicio_id` FK; `orden smallint`; `nombre varchar(60)`; `que_es varchar(140)`; `aprueba_cliente` | UNIQUE `(servicio_id, lower(trim(nombre)))`; de 2 a 8 por servicio (RN-28) |
 | `plantilla_pasos` | `id uuid` PK; `plantilla_fase_id` FK; `orden`; `titulo varchar(80)`; `explicacion varchar(160)` | Mínimo un paso por fase (trigger al confirmar) |
 | `cuestionarios_cita` | `id uuid` PK; `cita_id` UNIQUE FK; `resumen varchar(1000)`; `descripcion_cliente varchar(600)`; `presupuesto`, `idioma`, `urgencia` (enums); `registrado_por` FK | **1:1 con `citas`**; inmutable (RN-24) |
@@ -282,7 +298,10 @@ Se leen y escriben con `JdbcTemplate` (ver ADR-004). Se documentan porque comple
 | `adjuntos_paso` | `id uuid` PK; `paso_id` FK; `titulo varchar(80)`; `url varchar(255)`; `tipo_mime` (PNG, JPG, SVG, PDF); `tamano_bytes` (1 a 5 MB) | Archivos de evidencia |
 | `mensajes` | `id uuid` PK; `proyecto_id` FK; `autor_id` FK; `contenido varchar(1000)` (10–1000) | Índice `(proyecto_id, created_at)`; el autor edita 5 minutos |
 | `auditoria` | `id bigserial` PK; `usuario_id`; `categoria varchar(20)`; `accion varchar(60)`; `entidad`, `entidad_id`; `cambios jsonb`; `ip`, `agente` | Índices `(entidad, entidad_id)` y `(categoria, created_at)`; no se edita ni se borra |
-| `horario_laboral`, `dias_no_habiles` | `dia_semana`, `hora_inicio`, `hora_fin`; `fecha` PK, `motivo` | Base de las franjas de las citas (RN-01) |
+| `correo_sistema` | `id smallint` PK (siempre 1); `cuenta varchar(120)`; `token_cifrado text`; `estado` (CONECTADO o REVOCADO); `conectado_por` FK; `conectado_at`; `ultimo_error`, `ultimo_error_at` | Una sola fila: la cuenta de Gmail que envía los correos (V8). El permiso de Google se guarda cifrado con AES-GCM; nunca la contraseña |
+| `resumenes_reunion` | `id uuid` PK; `solicitud_id` UNIQUE FK; `resumen varchar(1000)` (30–1000); `que_pidio varchar(600)` (20–600); `siguiente_paso` (NINGUNO, DENTRO_DEL_PLAN o CAMBIO_DE_PLAN); `registrado_por` FK | **1:1 con `solicitudes_reunion`**; inmutable (disparador `tg_resumenes_inmutables`, V14) |
+| `horario_laboral` | `id smallserial` PK; `dia_semana smallint` (1 a 5); `hora_inicio`, `hora_fin` (`time`); `actualizado_por` FK | Franjas de las citas (RN-01); UNIQUE `(dia_semana, hora_inicio)`; la administración lo cambia desde «Horario y cierres» |
+| `dias_no_habiles` | `fecha date` PK; `motivo varchar(80)`; `origen` (FESTIVO o EMPRESA, V21); `actualizado_por` FK | Días que no cuentan como hábiles (RN-01, plazos). FESTIVO = festivo oficial de Colombia, que el sistema calcula y completa solo; EMPRESA = día sin atención que puso la administración |
 
 ---
 
