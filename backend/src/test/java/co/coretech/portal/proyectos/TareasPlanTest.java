@@ -1,6 +1,7 @@
 package co.coretech.portal.proyectos;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 
 import java.sql.Timestamp;
 import java.time.Clock;
@@ -21,6 +22,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import co.coretech.portal.ContenedoresPrueba;
 import co.coretech.portal.acceso.DirectorioUsuarios;
+import co.coretech.portal.comunicacion.AvisoSolicitado;
 import co.coretech.portal.compartido.service.CalendarioHabil;
 import co.coretech.portal.compartido.service.RegistroAuditoria;
 import co.coretech.portal.especialidad.EquipoConsultas;
@@ -76,9 +78,22 @@ class TareasPlanTest extends BaseProyectosPrueba {
     }
 
     private void revisarEl(LocalDate dia) {
-        TareasPlan tarea = new TareasPlan(planes, proyectosJpa, equipos, usuarios, calendario, auditoria, eventos,
-                Clock.fixed(dia.atTime(8, 0).atZone(COLOMBIA).toInstant(), COLOMBIA));
-        transaccion.executeWithoutResult(t -> tarea.revisar());
+        tareaEl(dia, eventos).revisar();
+    }
+
+    private TareasPlan tareaEl(LocalDate dia, ApplicationEventPublisher publicador) {
+        return new TareasPlan(planes, proyectosJpa, equipos, usuarios, calendario, auditoria, publicador,
+                Clock.fixed(dia.atTime(8, 0).atZone(COLOMBIA).toInstant(), COLOMBIA), transaccion);
+    }
+
+    /** Falla justo al avisar al cliente de {@code malo}: después de haber cambiado su plan, para ver que se deshace. */
+    private ApplicationEventPublisher fallaAlAvisarA(UUID malo) {
+        return evento -> {
+            if (evento instanceof AvisoSolicitado aviso && aviso.destinatarios().contains(malo)) {
+                throw new IllegalStateException("falla de prueba al avisar");
+            }
+            eventos.publishEvent(evento);
+        };
     }
 
     /** Un proyecto con el plan ENVIADO el lunes 2 de junio de 2031: 3 días hábiles de plazo y 10 de vigencia. */
@@ -123,6 +138,26 @@ class TareasPlanTest extends BaseProyectosPrueba {
         assertThat(avisos(p.clienteId(), "PLAN_VENCIDO")).isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM auditoria WHERE entidad_id = ? AND accion = 'La propuesta venció sin respuesta'",
                 Integer.class, p.codigo())).isEqualTo(1);
+    }
+
+    @Test
+    void unProyectoQueFallaNoImpideRevisarLosDemasNiDejaMediasLasCosas() throws Exception {
+        Proyecto malo = enviadoElLunes2DeJunio();
+        Proyecto bueno = enviadoElLunes2DeJunio();
+        LocalDate vence = calendario.sumarDiasHabiles(ENVIO, 10);
+
+        // La tarea no se cae por uno: termina y revisa al otro
+        assertThatCode(() -> tareaEl(vence, fallaAlAvisarA(malo.clienteId())).revisar()).doesNotThrowAnyException();
+
+        assertThat(estadoPlan(bueno.codigo())).as("el otro proyecto sí se revisó").isEqualTo("PAUSADO/VENCIDO");
+        assertThat(avisos(bueno.clienteId(), "PLAN_VENCIDO")).isEqualTo(1);
+        assertThat(estadoPlan(malo.codigo())).as("lo que alcanzó a cambiar se deshizo").isEqualTo("ACTIVO/ENVIADO");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM auditoria WHERE entidad_id = ? AND accion = 'La propuesta venció sin respuesta'",
+                Integer.class, malo.codigo())).isZero();
+
+        // Al día siguiente, sin la falla, se revisa de nuevo y ahora sí vence
+        revisarEl(vence);
+        assertThat(estadoPlan(malo.codigo())).isEqualTo("PAUSADO/VENCIDO");
     }
 
     @Test

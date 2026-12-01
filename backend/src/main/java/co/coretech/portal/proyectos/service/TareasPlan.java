@@ -8,13 +8,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.IntSupplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import co.coretech.portal.acceso.DirectorioUsuarios;
 import co.coretech.portal.comunicacion.AvisoSolicitado;
@@ -40,6 +41,10 @@ import static co.coretech.portal.compartido.service.Textos.recortar;
  *       No se cancela solo.</li>
  * </ul>
  * Corre todos los días, también fines de semana: los avisos de 30 días calendario pueden caer en cualquier día.
+ * <p>
+ * Cada proyecto se revisa en su <b>propia transacción</b>: si uno falla, se deshace solo lo suyo, se registra el error y la
+ * tarea sigue con los demás (al día siguiente se vuelve a intentar). Con una sola transacción para todos, un proyecto con un
+ * dato malo impedía vencer las propuestas y mandar los recordatorios de todos los demás, todos los días.
  */
 @Service
 public class TareasPlan {
@@ -55,9 +60,10 @@ public class TareasPlan {
     private final RegistroAuditoria auditoria;
     private final ApplicationEventPublisher eventos;
     private final Clock reloj;
+    private final TransactionTemplate transaccion;
 
     public TareasPlan(PlanesJdbc planes, ProyectoRepositorio proyectosJpa, EquipoConsultas equipos, DirectorioUsuarios usuarios, CalendarioHabil calendario,
-            RegistroAuditoria auditoria, ApplicationEventPublisher eventos, Clock reloj) {
+            RegistroAuditoria auditoria, ApplicationEventPublisher eventos, Clock reloj, TransactionTemplate transaccion) {
         this.planes = planes;
         this.proyectosJpa = proyectosJpa;
         this.equipos = equipos;
@@ -66,14 +72,11 @@ public class TareasPlan {
         this.auditoria = auditoria;
         this.eventos = eventos;
         this.reloj = reloj;
+        this.transaccion = transaccion;
     }
 
-    /**
-     * Corre sola cada día. Lleva su propia transacción: llamar a {@link #revisar()} desde aquí no pasa por el proxy y la
-     * auditoría (que exige transacción) fallaría. Si algo falla se revierte todo y el error queda en el registro.
-     */
+    /** Corre sola cada día. No lleva transacción: {@link #revisar()} abre una por cada proyecto (la auditoría la exige). */
     @Scheduled(cron = "${coretech.planes.cron:0 0 8 * * *}", zone = "America/Bogota")
-    @Transactional
     public void ejecutarCadaDia() {
         int avisos = revisar();
         if (avisos > 0) {
@@ -82,21 +85,33 @@ public class TareasPlan {
     }
 
     /** Devuelve cuántos recordatorios, vencimientos y avisos de cancelación se hicieron hoy. */
-    @Transactional
     public int revisar() {
         LocalDate hoy = LocalDate.now(reloj);
         int hechos = 0;
         for (PlanPendiente p : planes.pendientes()) {
-            switch (p.estadoPlan()) {
-                case "ENVIADO" -> hechos += revisarEnviado(p, hoy);
-                case "VENCIDO" -> hechos += avisarCancelacion(p, p.venceEl(), hoy, "venció sin respuesta");
-                case "RECHAZADO" -> hechos += avisarCancelacion(p, p.rechazadoEn() == null ? null
+            hechos += enSuPropiaTransaccion(p, () -> switch (p.estadoPlan()) {
+                case "ENVIADO" -> revisarEnviado(p, hoy);
+                case "VENCIDO" -> avisarCancelacion(p, p.venceEl(), hoy, "venció sin respuesta");
+                case "RECHAZADO" -> avisarCancelacion(p, p.rechazadoEn() == null ? null
                         : p.rechazadoEn().atZone(reloj.getZone()).toLocalDate(), hoy, "fue rechazada");
-                default -> {
-                }
-            }
+                default -> 0;
+            });
         }
         return hechos;
+    }
+
+    /**
+     * Corre {@code trabajo} en una transacción nueva. Si falla, se deshace solo eso, se deja el error en el registro y se
+     * devuelve 0 para que la tarea siga con el siguiente proyecto.
+     */
+    private int enSuPropiaTransaccion(PlanPendiente p, IntSupplier trabajo) {
+        try {
+            Integer hechos = transaccion.execute(estado -> trabajo.getAsInt());
+            return hechos == null ? 0 : hechos;
+        } catch (RuntimeException e) {
+            LOG.error("No se pudo revisar la propuesta de {}; se sigue con los demás y se vuelve a intentar mañana", p.codigo(), e);
+            return 0;
+        }
     }
 
     private int revisarEnviado(PlanPendiente p, LocalDate hoy) {

@@ -92,9 +92,8 @@ public class RecordatoriosCitas {
                             "Lleva un día hábil sin asignar. Elige el equipo que la atenderá.");
                 }
             } else if (dias == 1) {
-                eventos.publishEvent(AvisoSolicitado.para(equipo.productOwnerId(), "CITA_POR_CONFIRMAR", "Confirma la cita " + c.getCodigo(),
+                avisos += publicar(AvisoSolicitado.para(equipo.productOwnerId(), "CITA_POR_CONFIRMAR", "Confirma la cita " + c.getCodigo(),
                         "Lleva un día hábil esperando tu confirmación. El cliente aún no sabe si puedes atenderlo.", "/equipo/citas"));
-                avisos++;
             } else if (dias == 2) {
                 avisos += avisarAdministradores(administradores, c, "CITA_SIN_CONFIRMAR", "La cita " + c.getCodigo() + " sigue sin confirmar",
                         "El equipo de " + equipo.productOwner() + " no la confirma desde hace dos días hábiles.");
@@ -110,9 +109,8 @@ public class RecordatoriosCitas {
             }
             int dias = calendario.diasHabilesEntre(c.getFechaHora().atZone(COLOMBIA).toLocalDate(), hoy);
             if (dias == 1) {
-                eventos.publishEvent(AvisoSolicitado.para(equipo.productOwnerId(), "CITA_SIN_CUESTIONARIO", "Falta el cuestionario de " + c.getCodigo(),
+                avisos += publicar(AvisoSolicitado.para(equipo.productOwnerId(), "CITA_SIN_CUESTIONARIO", "Falta el cuestionario de " + c.getCodigo(),
                         "La reunión ya pasó. Llena el cuestionario para cerrar la cita: la administración lo necesita para crear el proyecto.", "/equipo/citas"));
-                avisos++;
             } else if (dias == 2) {
                 avisos += avisarAdministradores(administradores, c, "CITA_SIN_CUESTIONARIO", "La cita " + c.getCodigo() + " sigue sin cerrar",
                         "El equipo de " + equipo.productOwner() + " no ha llenado el cuestionario desde hace dos días hábiles. "
@@ -126,7 +124,23 @@ public class RecordatoriosCitas {
         if (administradores.isEmpty()) {
             return 0;
         }
-        eventos.publishEvent(new AvisoSolicitado(administradores, tipo, titulo, texto, "/admin/citas?buscar=" + cita.getCodigo()));
-        return administradores.size();
+        return publicar(new AvisoSolicitado(administradores, tipo, titulo, texto, "/admin/citas?buscar=" + cita.getCodigo()))
+                * administradores.size();
+    }
+
+    /**
+     * Publica un aviso. Si falla, se deja el error en el registro y la tarea sigue con los demás: cada recordatorio sale el
+     * día hábil exacto y no se repite, así que uno que frenara a los otros los perdería para siempre.
+     *
+     * @return 1 si se publicó, 0 si falló
+     */
+    private int publicar(AvisoSolicitado aviso) {
+        try {
+            eventos.publishEvent(aviso);
+            return 1;
+        } catch (RuntimeException e) {
+            LOG.error("No se pudo publicar el recordatorio «{}»; se sigue con los demás", aviso.titulo(), e);
+            return 0;
+        }
     }
 }

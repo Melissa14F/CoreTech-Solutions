@@ -1,6 +1,7 @@
 package co.coretech.portal.seguimiento;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -21,6 +22,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import co.coretech.portal.ContenedoresPrueba;
 import co.coretech.portal.acceso.DirectorioUsuarios;
+import co.coretech.portal.comunicacion.AvisoSolicitado;
 import co.coretech.portal.compartido.service.AlmacenArchivos;
 import co.coretech.portal.compartido.service.CalendarioHabil;
 import co.coretech.portal.compartido.service.RegistroAuditoria;
@@ -68,13 +70,28 @@ class TareasSeguimientoTest extends BaseSeguimientoPrueba {
 
     /** La tarea con el reloj fijo en {@code dia}, a las 9:00 de Colombia. */
     private TareasSeguimiento tareas(LocalDate dia) {
-        Clock reloj = Clock.fixed(dia.atTime(9, 0).atZone(COLOMBIA).toInstant(), COLOMBIA);
-        ServicioFases fases = new ServicioFases(datos, proyectos, equipos, usuarios, calendario, auditoria, sesion, eventos, reloj);
-        return new TareasSeguimiento(datos, fases, proyectos, almacen, reloj);
+        return tareas(dia, eventos);
     }
 
+    private TareasSeguimiento tareas(LocalDate dia, ApplicationEventPublisher publicador) {
+        Clock reloj = Clock.fixed(dia.atTime(9, 0).atZone(COLOMBIA).toInstant(), COLOMBIA);
+        ServicioFases fases = new ServicioFases(datos, proyectos, equipos, usuarios, calendario, auditoria, sesion, publicador, reloj);
+        return new TareasSeguimiento(datos, fases, proyectos, almacen, reloj, transaccion);
+    }
+
+    /** La tarea abre su propia transacción por cada proyecto: aquí se llama sin ninguna alrededor, como en producción. */
     private int correr(TareasSeguimiento tarea) {
-        return transaccion.execute(estado -> tarea.revisar());
+        return tarea.revisar();
+    }
+
+    /** Falla al avisar al cliente de {@code malo}: justo después de haber aprobado su fase, para ver que se deshace. */
+    private ApplicationEventPublisher fallaAlAvisarA(UUID malo) {
+        return evento -> {
+            if (evento instanceof AvisoSolicitado aviso && aviso.destinatarios().contains(malo)) {
+                throw new IllegalStateException("falla de prueba al avisar");
+            }
+            eventos.publishEvent(evento);
+        };
     }
 
     // ------------------------------------------------------------------------------------------ RN-17: fase en revisión
@@ -115,6 +132,27 @@ class TareasSeguimientoTest extends BaseSeguimientoPrueba {
         assertThat(avisos(a.proyecto().clienteId(), "FASE_APROBADA_AUTO")).isEqualTo(1);
         assertThat(avisos(a.proyecto().equipo().usuario(), "FASE_APROBADA_AUTO")).isEqualTo(1);
         assertThat(auditoriaDe(codigo, "La fase se aprobó sola por falta de respuesta")).isEqualTo(1);
+    }
+
+    @Test
+    void unProyectoQueFallaNoImpideAprobarLasFasesDeLosDemasNiDejaMediasLasCosas() throws Exception {
+        Aprobado malo = aprobado();
+        Aprobado bueno = aprobado();
+        entregarFase(malo, 1);
+        entregarFase(bueno, 1);
+        LocalDate vencido = jdbc.queryForObject("SELECT plazo_aprobacion FROM proyecto_fases WHERE id = ?", LocalDate.class,
+                faseId(bueno.proyecto().codigo(), 1)).plusDays(1);
+
+        // La tarea no se cae por uno: termina y revisa al otro
+        assertThatCode(() -> correr(tareas(vencido, fallaAlAvisarA(malo.proyecto().clienteId())))).doesNotThrowAnyException();
+
+        assertThat(estadoFase(bueno.proyecto().codigo(), 1)).as("el otro proyecto sí se revisó").isEqualTo("APROBADA");
+        assertThat(estadoFase(malo.proyecto().codigo(), 1)).as("lo que alcanzó a cambiar se deshizo").isEqualTo("EN_REVISION");
+        assertThat(auditoriaDe(malo.proyecto().codigo(), "La fase se aprobó sola por falta de respuesta")).isZero();
+
+        // Al día siguiente, sin la falla, se revisa de nuevo y ahora sí se aprueba
+        correr(tareas(vencido));
+        assertThat(estadoFase(malo.proyecto().codigo(), 1)).isEqualTo("APROBADA");
     }
 
     @Test

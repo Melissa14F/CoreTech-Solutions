@@ -12,6 +12,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import co.coretech.portal.comunicacion.AvisoSolicitado;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -61,6 +62,29 @@ class RecordatoriosCitasTest {
 
     private int recordar() {
         return transaccion.execute(estado -> recordatorios().recordar());
+    }
+
+    @Test
+    void siUnAvisoFallaLosDemasDelDiaSiSalen() {
+        Equipo malo = equipo();
+        Equipo bueno = equipo();
+        cita(null, malo.id(), "PENDIENTE", "2031-04-14T10:00-05:00", "2031-03-04T10:00-05:00");
+        cita(null, bueno.id(), "PENDIENTE", "2031-04-15T10:00-05:00", "2031-03-04T10:00-05:00");
+        ApplicationEventPublisher fallaConElMalo = evento -> {
+            if (evento instanceof AvisoSolicitado aviso && aviso.destinatarios().contains(malo.usuario())) {
+                throw new IllegalStateException("falla de prueba al avisar");
+            }
+            eventos.publishEvent(evento);
+        };
+        RecordatoriosCitas tarea = new RecordatoriosCitas(citas, cuestionarios, equipos, usuarios, calendario, fallaConElMalo,
+                Clock.fixed(HOY.toInstant(), COLOMBIA));
+
+        // Cada aviso sale el día exacto y no se repite: si uno que falla frenara a los demás, se perderían para siempre
+        int publicados = transaccion.execute(estado -> tarea.recordar());
+
+        assertThat(avisos(bueno.usuario(), "CITA_POR_CONFIRMAR")).isEqualTo(1);
+        assertThat(avisos(malo.usuario(), "CITA_POR_CONFIRMAR")).isZero();
+        assertThat(publicados).isGreaterThanOrEqualTo(1);
     }
 
     @Test
