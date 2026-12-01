@@ -89,8 +89,14 @@ class CitasTest {
         return lista;
     }
 
-    private static Instant franja() {
-        return FRANJAS.get(SIGUIENTE.getAndIncrement());
+    /** La siguiente franja sin usar, saltando los festivos (RN-01): según el día en que se corran, puede haber alguno. */
+    private Instant franja() {
+        Instant franja;
+        do {
+            franja = FRANJAS.get(SIGUIENTE.getAndIncrement());
+        } while (jdbc.queryForObject("SELECT count(*) FROM dias_no_habiles WHERE fecha = ?", Integer.class,
+                franja.atZone(COLOMBIA).toLocalDate()) > 0);
+        return franja;
     }
 
     private static String iso(Instant instante, String zona) {

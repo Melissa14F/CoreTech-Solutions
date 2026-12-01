@@ -8,7 +8,7 @@ Se ejecuta EN EL SERVIDOR, desde la carpeta del proyecto, con el sistema encendi
 Pide una contraseña para las cuentas de prueba. Los correos de esas cuentas son variantes del correo indicado
 (tucorreo+laura@gmail.com), así que todos los avisos llegan a esa bandeja y no a terceros.
 
-Las cuentas, los equipos y los festivos se insertan con SQL (una sola transacción). Las citas y los proyectos se crean
+Las cuentas y los equipos se insertan con SQL (una sola transacción). Las citas y los proyectos se crean
 por la API, con las mismas reglas que la página; solo se usa SQL para "que pase el tiempo" (una cita ya ocurrida, una
 garantía terminada). Varios registros no se pueden editar ni borrar: haz un respaldo antes (scripts/respaldo.sh).
 Al terminar escribe la guía del docente en ~/guia-profesor.md. Solo usa la biblioteca estándar de Python 3.
@@ -52,17 +52,6 @@ INTEGRANTES = {
     "camila": [("isabela", "Isabela Cáceres", "3218804361", "UX_UI"), ("oscar", "Óscar Lozano", "3049917254", "MOVIL")],
 }
 ESPECIALIDAD_PO = {"andres": "FULL_STACK", "maria": "FRONTEND", "sebastian": "BACKEND", "camila": "MOVIL"}
-
-FESTIVOS = [
-    ("2026-12-08", "Inmaculada Concepción"), ("2026-12-25", "Navidad"), ("2027-01-01", "Año Nuevo"),
-    ("2027-01-11", "Reyes Magos"), ("2027-03-22", "San José"), ("2027-03-25", "Jueves Santo"),
-    ("2027-03-26", "Viernes Santo"), ("2027-05-01", "Día del Trabajo"), ("2027-05-10", "Ascensión del Señor"),
-    ("2027-05-31", "Corpus Christi"), ("2027-06-07", "Sagrado Corazón"), ("2027-07-05", "San Pedro y San Pablo"),
-    ("2027-07-20", "Día de la Independencia"), ("2027-08-07", "Batalla de Boyacá"),
-    ("2027-08-16", "Asunción de la Virgen"), ("2027-10-18", "Día de la Raza"), ("2027-11-01", "Todos los Santos"),
-    ("2027-11-15", "Independencia de Cartagena"), ("2027-12-08", "Inmaculada Concepción"),
-    ("2027-12-25", "Navidad"),
-]
 
 NOTA = "Quedó listo y ya puedes verlo funcionando en el ambiente de pruebas."
 
@@ -123,7 +112,7 @@ class Sesion:
 
 
 def crear_cuentas(correo, clave):
-    """Cuentas, equipos y festivos en una sola transacción. Devuelve los equipos {clave del PO: id}."""
+    """Cuentas y equipos en una sola transacción. Devuelve los equipos {clave del PO: id}."""
     salida = ejecutar(["docker", "run", "--rm", "-i", "httpd:2.4-alpine", "htpasswd", "-niBC", "10", "x"], clave + "\n")
     cifrada = salida.strip().split(":", 1)[1].replace("$2y$", "$2a$", 1)
     ids = {p[0]: str(uuid.uuid4()) for p in PERSONAS}
@@ -146,9 +135,6 @@ def crear_cuentas(correo, clave):
                      f"'{especialidad}', {texto(usuario)}, true, current_date);")
             s.append("INSERT INTO integrantes_equipo (equipo_id, desarrollador_id, rol, desde) "
                      f"VALUES ('{equipos[po]}', '{dev}', '{rol}', current_date);")
-    for fecha, motivo in FESTIVOS:
-        s.append(f"INSERT INTO dias_no_habiles (fecha, motivo, actualizado_por) VALUES ('{fecha}', "
-                 f"{texto('Festivo · ' + motivo)}, '{ids['patricia']}') ON CONFLICT DO NOTHING;")
     sql("\n".join(s))
     return equipos
 
@@ -434,7 +420,7 @@ def main():
             and re.search(r"[^\w\s]", clave)):
         fallar("la contraseña necesita de 8 a 64 caracteres, con mayúscula, número y símbolo")
 
-    print("1. Cuentas, equipos y festivos…")
+    print("1. Cuentas y equipos…")
     equipos = crear_cuentas(correo, clave)
     print("   Iniciando sesiones (puede tardar un minuto)…")
     sesiones = {p[0]: Sesion(base, correo(p[0]), clave) for p in PERSONAS}

@@ -230,7 +230,7 @@ Todas con la contraseña **`Demo2026!`** (solo existen en el perfil `dev`):
 | Desarrollador (Product Owner) | Andrés Pérez | `andres.perez@coretechsolutions.co` |
 | Administradora | Patricia León | `patricia.leon@coretechsolutions.co` |
 
-También están los demás usuarios, desarrolladores y equipos de `admin/usuarios.html`, `admin/desarrolladores.html` y `admin/equipos.html`; los festivos de Colombia de 2026 y 2027; las citas C-0045, C-0051, C-0058, C-0061 y C-0062, y los proyectos de Laura **P-0031** (tienda en línea, 40 %, fase 3 en curso) y **P-0035** (inventario del salón, plan y cotización por aprobar). Los datos están en `backend/src/main/resources/db/demo/R__datos_demo.sql`.
+También están los demás usuarios, desarrolladores y equipos de `admin/usuarios.html`, `admin/desarrolladores.html` y `admin/equipos.html`; las citas C-0045, C-0051, C-0058, C-0061 y C-0062, y los proyectos de Laura **P-0031** (tienda en línea, 40 %, fase 3 en curso) y **P-0035** (inventario del salón, plan y cotización por aprobar). Los datos están en `backend/src/main/resources/db/demo/R__datos_demo.sql`. Los festivos de Colombia (2026 a 2030) no son datos de demostración: los carga la migración `V18__festivos_de_colombia.sql`, también en producción.
 
 ### Empezar desde cero
 
