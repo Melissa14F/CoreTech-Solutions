@@ -159,6 +159,21 @@ Recorrido regla por regla de `prototipo/docs/hito-1/02-reglas-negocio.md`. Todas
 
 ## Notas para la próxima sesión
 
+### Hito 3 (examen final, 2026-12-02): hecho, faltan capturas, PDF, commits y despliegue
+
+- **Hecho:** `.github/workflows/ci.yml`; `frontend/Dockerfile` y `frontend/nginx.conf`; `docker-compose.yml` con la pila completa (http://localhost:8088, perfil nuevo `docker`) y la clave de la base en `CORETECH_DB_CLAVE` (`.env`); fórmulas del CSV de auditoría neutralizadas (`CeldaCsvTest`); historias en Gherkin (`hito-1/gherkin/`), `hito-1/openapi.yaml`, C4 de componentes y diccionario al día; documento y bitácora en `docs/hito-3/`.
+- **Cambio de uso:** para desarrollar, `docker compose up -d db correo`; `.env` necesita `CORETECH_DB_CLAVE` (en una base ya creada, `coretech_dev`), también para `./mvnw spring-boot:run`.
+- **Cifras:** `./mvnw clean test` con 1176 pruebas, 0 fallos (antes hubo 1: `PortalApplicationTests` no incluía V22; corregido). Frontend: lint limpio, 408 pruebas y build. Pila de Docker: 4 contenedores `healthy`.
+- **Falta:** nombres del equipo en `entrega-final.md`, capturas en `docs/hito-3/evidencias/`, generar el PDF, commits y push (la primera corrida de CI está sin comprobar) y volver a desplegar en Azure (V22 y CSV).
+- **Sin cambiar:** HU dice «Ya existe un servicio con ese nombre» y el código «…con este nombre.»; el Word del Parcial 2 no tiene los cambios del C4 ni del diccionario. Java 17 y PostgreSQL 15 se mantienen (justificado en el documento).
+
+### Orden de la matriz de permisos (2026-12-02): corregido, falta desplegar
+
+- **Causa:** V20 puso `agenda.configurar` en el lugar 17 para dejarlo «justo después de "Editar el contenido"», pero desde V11 ese lugar era el de `sitio.contenido`, que se corrió al 18. El permiso del horario (grupo «Gestión y seguridad») quedó entre los dos de «Sitio web»; la pantalla agrupa filas seguidas, así que mostraba «Sitio web» dos veces y «Gestión y seguridad» partido, y React avisaba de la clave repetida.
+- **Arreglo:** migración `V22__orden_permiso_horario.sql` (solo datos: intercambia los lugares 17 y 18; V20 no se toca porque ya está aplicada). No cambia ningún permiso ni el frontend.
+- **Prueba:** `AdministracionTest.Permisos.cadaGrupoDeLaMatrizEsUnSoloBloque` (fallaba antes de V22; ahora pasan las 7 de `Permisos`, `InventarioEndpointsTest` y `ServicioPermisosUnitarioTest`). No se corrió el `./mvnw verify` completo.
+- **Falta desplegar** la API en Azure: Flyway aplica V22 solo al arrancar.
+
 ### gzip en Nginx (cambio 1 de `lighthouse/LEEME.md`, 2026-12-01): aplicado, desplegado y medido en Azure
 
 - **Qué:** `gzip on` (nivel 5, mínimo 1 KB, `Vary: Accept-Encoding`) para CSS, JavaScript, SVG, JSON y texto en el bloque HTTPS de `nginx/coretech.conf`. **La API queda sin comprimir (`gzip off` en `/api/v1/`) a propósito**: sus respuestas mezclan datos de la persona con texto que otra puede escribir (mensajes, nombres), y comprimirlas abre la puerta a un ataque BREACH; son pequeñas (la mayor, unos 28 KB) y la ganancia está en el JS y el CSS. Sin brotli (la imagen oficial no trae el módulo). Si algún día se quiere comprimir la API, es una decisión de seguridad, no solo de rendimiento.
@@ -230,7 +245,7 @@ Recorrido regla por regla de `prototipo/docs/hito-1/02-reglas-negocio.md`. Todas
 - **Hallazgo (importante):** la v7 aplica cada navegación dentro de una transición de React. `abrirSesion` marcaba la sesión fuera de ella: se pintaba primero, `RutaSoloAnonimos` mandaba al panel y el destino llegaba tarde. Se ve en dos pruebas de pantalla (`PaginaIngresar` «vuelve a la página que pedía» y `PaginaRegistro`). Corrección: `abrirSesion` y `cerrarSesion` hacen `setSesion` y `navegar` juntos en un `startTransition` (`ContextoSesion.tsx`). Comprobado en el navegador: iniciar sesión con `?volver=/cliente/citas` llega a «Mis citas» y cerrar sesión deja `/ingresar` sin `?volver`.
 - **Cambio visible para el usuario:** quien se registra (y quien completa el registro con Google o Microsoft) ahora llega a `/cliente/agendar`, no a `/cliente/proyectos`. Es lo que dicen el prototipo (`registro.html`: «Crear cuenta y agendar» → `agendar-servicio.html`), el código y su prueba de pantalla; la condición de carrera de antes lo mandaba al panel, y el E2E `01-registro-agendar-cancelar` se había escrito con ese comportamiento (ahora espera `/cliente/agendar`). **Decidido por la usuaria el 2026-12-01: se queda en agendar.** HU-05, paso 4, ya lo dice así.
 - **Pruebas:** frontend 408 en 48 archivos (3 corridas seguidas sin fallos); `npm run build` compila; E2E 79 de 79 (78 en la corrida completa de 13,8 min y la que falló, repetida, pasó). `PaginaCambiosPlan` seguía fallando a veces por tiempo en su primera prueba (carga en frío): su `findByRole` inicial ahora espera hasta 5 s.
-- **Encontrado, sin tocar:** el E2E avisa en la consola de React «dos hijos con la misma clave `Sitio web`» en `PaginaRolesPermisos` (la matriz de permisos agrupa por nombre y «Sitio web» aparece dos veces). No es del enrutador; conviene corregirlo aparte.
+- **Encontrado, sin tocar:** el E2E avisa en la consola de React «dos hijos con la misma clave `Sitio web`» en `PaginaRolesPermisos` (la matriz de permisos agrupa por nombre y «Sitio web» aparece dos veces). No es del enrutador; conviene corregirlo aparte. **Corregido el 2026-12-02 con V22** (ver «Orden de la matriz de permisos»).
 - **Falta desplegar** en Azure para que el portal en línea tenga estos cambios.
 
 ### Despliegue en Azure (comprobado desde fuera el 2026-12-01)
