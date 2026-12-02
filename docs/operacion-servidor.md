@@ -251,33 +251,83 @@ Hoy el portal en línea envía correos solo si el administrador conectó la cuen
 
 ---
 
-## 5. Volver a desplegar (los cambios de las fases 2 a 4)
+## 5. Volver a desplegar (procedimiento comprobado el 2026-12-01)
 
-Lo que se corrige en el código **no se ve en línea hasta volver a desplegar**. Las migraciones de Flyway corren solas al arrancar la API
-(estas fases no agregan ninguna).
+Lo que se corrige en el código **no se ve en línea hasta volver a desplegar**. Las migraciones de Flyway corren solas al arrancar la API.
+Este es el orden con el que se desplegaron las fases 2 a 5; sirve para cualquier despliegue. La idea: **construir primero, reiniciar al final**, de modo que
+si una construcción falla, producción sigue como está. Antes: haz `git push` desde tu computador (la VM solo trae lo que ya está en GitHub) y entra a la VM
+como en la sección 0.
+
+**1. Mirar qué va a llegar** (solo lectura):
+
+```bash
+cd /home/azureuser/CoreTech-Solutions
+git status -sb                       # debe estar limpio: sin cambios hechos a mano
+git fetch
+git log --oneline HEAD..origin/main  # los commits que llegarán
+git diff --stat HEAD origin/main | tail -1
+```
+
+`git fetch` también muestra ramas `dependabot/...` nuevas: son propuestas de actualización de GitHub, **no afectan** al despliegue (`git pull` solo trae `main`).
+
+**2. Respaldo** (debe terminar con «Listo en N s» y mostrar `coretech.dump`, `archivos.tar.gz` y `SHA256SUMS`; si falla, **no sigas**):
+
+```bash
+mkdir -p respaldos && chmod 700 respaldos
+COMPOSE_FILE=docker-compose.prod.yml CORETECH_ARCHIVOS_VOLUMEN=coretech-prod_archivos bash scripts/respaldo.sh
+```
+
+**3. Traer el código y construir las imágenes, sin reiniciar nada:**
 
 ```bash
 export COMPOSE_FILE=docker-compose.prod.yml
-COMPOSE_FILE=docker-compose.prod.yml CORETECH_ARCHIVOS_VOLUMEN=coretech-prod_archivos bash scripts/respaldo.sh   # respaldo ANTES de cambiar nada
-git rev-parse --short HEAD                  # anota la versión actual
-git pull
-docker compose up -d --build                # reconstruye api y nginx (varios minutos); el portal se corta ~1 minuto
-docker compose ps                           # db, api y nginx en «healthy»
-docker compose logs --tail 60 api           # sin errores; debe verse «Started PortalApplication»
+git rev-parse --short HEAD     # anota la versión actual, por si hay que volver atrás
+git pull                       # debe terminar en «Fast-forward», sin conflictos
+docker compose build api       # varios minutos: descarga dependencias de Maven
+docker compose build nginx     # compila la SPA y la sirve con la configuración nueva
+git log --oneline -1
+docker images --format 'table {{.Repository}}\t{{.Tag}}\t{{.CreatedSince}}' | grep coretech-prod
 ```
 
-**Comprobar:** `https://coretech-melissa.northcentralus.cloudapp.azure.com` abre; ingresa como administradora y abre `/admin/horario`; registra un cliente de
-prueba y verifica que, al terminar, te lleve a **agendar** (así quedó decidido; antes de la fase 2 llegaba al panel por un fallo).
+Las dos imágenes (`coretech-prod-api` y `coretech-prod-nginx`) deben decir «minutes ago». Si una sigue con la hora vieja, su construcción no se hizo: repítela antes de seguir.
+Hasta aquí el portal no cambió.
+
+**4. Aplicar** (el portal se corta aproximadamente 1 o 2 minutos: Compose reinicia la API, espera a que quede «healthy» y entonces reinicia Nginx; la base de datos no se toca):
+
+```bash
+docker compose up -d
+docker compose ps               # db, api y nginx en «healthy»
+```
+
+**5. Comprobar:**
+
+```bash
+H=https://coretech-melissa.northcentralus.cloudapp.azure.com
+docker compose logs --tail 80 api | grep -iE "started portal|flyway|migrat|schema|error"
+curl -s -o /dev/null -w 'portal: %{http_code}\n' $H/
+JS=$(curl -s $H/ | grep -o '/assets/[^"]*\.js' | head -1); echo "archivo: $JS"
+curl -sI -H 'Accept-Encoding: gzip' "$H$JS" | grep -iE '^HTTP|content-encoding|vary'
+curl -s -D - -o /dev/null -H 'Accept-Encoding: gzip' $H/api/v1/servicios | grep -iE '^HTTP|content-encoding'
+```
+
+- **Registros de la API:** «Successfully validated N migrations», «Schema "public" is up to date. No migration necessary» (si no hubo migraciones nuevas) y «Started PortalApplication».
+- **Portal:** `200`. **El `.js`:** `content-encoding: gzip` y `vary: Accept-Encoding`.
+- **La API:** `HTTP/2 200` **sin** `content-encoding` (no se comprime a propósito). **Usa `curl` sin `-I` para la API:** una petición HEAD a un endpoint público responde 401 y no prueba nada.
+
+**En el navegador** (lo que no se puede comprobar con `curl`): `https://coretech-melissa.northcentralus.cloudapp.azure.com` abre; entra como administradora y abre `/admin/horario`; inicia sesión desde
+`/ingresar?volver=/cliente/citas` con una cuenta de **cliente** y comprueba que llegue a «Mis citas»; y registra un cliente de prueba para ver que, al terminar, llegue a **agendar**
+(así quedó decidido; antes de la fase 2 llegaba al panel por un fallo). El cliente de prueba queda en la base: la administradora puede desactivarlo desde **Usuarios**.
 
 **Volver atrás si algo sale mal:**
 
 ```bash
 git checkout <la versión que anotaste>
-docker compose up -d --build
+docker compose build api && docker compose build nginx
+docker compose up -d
 ```
 
 Volver el código atrás no deshace migraciones de la base: por eso el respaldo va **antes**, y la restauración (tarea 2.6) es el camino si una migración futura sale mal.
-
+Cuando termines, `git checkout main` y `git pull` dejan la carpeta otra vez en la última versión.
 ---
 
 ## 6. Mediciones en el servidor (RNF-04 y RNF-13)
