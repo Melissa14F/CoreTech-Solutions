@@ -298,15 +298,15 @@ Volver el código atrás no deshace migraciones de la base: por eso el respaldo 
 
 | ☐ | Tarea | Cómo sabes que quedó |
 |---|---|---|
-| ☐ | Versión nueva de Nginx desplegada (1.2) | `nginx` «healthy» y el portal abre |
-| ☐ | Simulación de renovación exitosa (1.3) | «Simulación terminada: el desafío funciona» |
-| ☐ | Renovación programada (1.4) | `sudo crontab -l` y, al día siguiente, el log |
+| ☑ | Versión nueva de Nginx desplegada (1.2) | `nginx` «healthy» y el portal abre |
+| ☑ | Simulación de renovación exitosa (1.3) | «Simulación terminada: el desafío funciona» |
+| ☑ | Renovación programada (1.4) | `sudo crontab -l` y, al día siguiente, el log |
 | ☐ | Respaldo a mano exitoso (2.2) y programado (2.3) | carpeta nueva en `respaldos/` cada día |
 | ☐ | Copia del respaldo fuera de la VM (2.4) y `.env` guardado aparte (2.5) | tienes los archivos en tu equipo |
 | ☐ | Restauración probada (2.6) | `coretech_restaurada` con los mismos usuarios |
 | ☐ | SSH endurecido (3.1) o cerrado a tu IP (3.2) | `sshd -T` o la regla de Azure |
 | ☐ | Gmail conectado en producción y correos en el buzón (4) | llegan, no en spam |
-| ☐ | Despliegue de las fases 2 a 4 (5) | los tres servicios «healthy» y el registro lleva a agendar |
+| ☑ | Despliegue de las fases 2 a 4 (5) | los tres servicios «healthy» (comprobado el 2026-12-02). **Falta comprobar a mano en el navegador** que iniciar sesión desde `/ingresar?volver=/cliente/citas` lleve a «Mis citas» y que registrarse lleve a **agendar** |
 
 Cuando termines, cuéntale a Claude qué pasó en cada una (sobre todo lo que falló o lo que viste distinto a lo esperado) para anotarlo en
 `docs/hito-1/PROGRESO.md` y marcar los RNF que dependían del servidor.

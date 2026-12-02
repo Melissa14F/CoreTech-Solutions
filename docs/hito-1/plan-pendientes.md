@@ -119,7 +119,7 @@ Hecho: backend `verify` (1162 pruebas, servicios 96,2 %, SpotBugs 0), frontend (
 | Pendiente | Quién | Dónde |
 |---|---|---|
 | ~~Desplegar en Azure los cambios de las fases 2 a 5~~ | **hecho el 2026-12-01** (commit `fb3e90f`) | PROGRESO, «Despliegue en Azure» |
-| Renovación del certificado, respaldo diario, SSH, Gmail en producción | la usuaria | `docs/operacion-servidor.md`, secciones 1 a 4 |
+| Respaldo diario programado y su copia fuera de la VM, SSH (endurecer o cerrar) y Gmail en producción. **La renovación del certificado ya quedó programada (2026-12-02).** | la usuaria | `docs/operacion-servidor.md`, secciones 2 a 4 |
 | Prueba de agendar con 5 personas (RNF-03) y dispositivos reales (RNF-08) | la usuaria | PROGRESO, «Cierre» |
 | Repetir WebKit completa y limpia | Claude, cuando la usuaria lo pida | PROGRESO, fase 4 |
 | Cambios de rendimiento para el LCP: **gzip ya está desplegado** (LCP 1,9 s en `/` y `/legal`; 3,4 s en `/ingresar` y `/registro`); faltan fuentes propias, dividir JS y CSS por panel y pintar `/ingresar` sin esperar la sesión | la usuaria decide; Claude aplica | `lighthouse/LEEME.md` |
