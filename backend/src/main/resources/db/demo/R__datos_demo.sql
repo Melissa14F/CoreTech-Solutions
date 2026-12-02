@@ -3,7 +3,7 @@
 -- Coherentes con el prototipo: prototipo/admin/usuarios.html, desarrolladores.html,
 -- equipos.html, cliente/mis-proyectos.html y cliente/proyecto-tienda-en-linea.html.
 --
--- Cuentas (todas con la contraseña Demo2026!, BCrypt costo 10):
+-- Cuentas (todas con la contraseña Prueba#12345, BCrypt costo 10):
 --   Laura Gómez       laura.gomez@correo.com                cliente
 --   Andrés Pérez      andres.perez@coretechsolutions.co     desarrollador (Product Owner)
 --   Patricia León     patricia.leon@coretechsolutions.co    administradora
@@ -21,7 +21,7 @@
 -- ---------------------------------------------------------------------
 INSERT INTO usuarios (id, rol_id, nombre, email, celular, empresa, password_hash, acepta_datos_at, ultimo_acceso_at, email_verificado_at)
 SELECT u.id::uuid, r.id, u.nombre, u.email, u.celular, u.empresa,
-       '$2a$10$3J3P93uq11bdQGw.F5N.ZeyzaBwf9bYwlFtHakxE4vBtYmB0bOWYS',
+       '$2a$10$AWAr1zFVntqiHkO60a7fZ.Uj5xWMs1fqNGAuLoGZJOuSV1QRk3pom',
        CASE WHEN u.rol = 'CLIENTE' THEN timestamptz '2026-09-15 09:30-05' END,
        timestamptz '2026-11-11 08:00-05', timestamptz '2026-09-15 09:30-05'
   FROM (VALUES
@@ -41,6 +41,10 @@ SELECT u.id::uuid, r.id, u.nombre, u.email, u.celular, u.empresa,
   ) AS u(id, rol, nombre, email, celular, empresa)
   JOIN roles r ON r.codigo = u.rol
 ON CONFLICT DO NOTHING;
+
+-- Una base de desarrollo que ya existía pasa a la contraseña demo vigente (las que alguien cambió no se tocan)
+UPDATE usuarios SET password_hash = '$2a$10$AWAr1zFVntqiHkO60a7fZ.Uj5xWMs1fqNGAuLoGZJOuSV1QRk3pom'
+ WHERE password_hash = '$2a$10$3J3P93uq11bdQGw.F5N.ZeyzaBwf9bYwlFtHakxE4vBtYmB0bOWYS';
 
 -- Las cuentas demo ya tienen el correo verificado (V19), también en una base de desarrollo anterior a esa migración
 UPDATE usuarios SET email_verificado_at = timestamptz '2026-09-15 09:30-05'

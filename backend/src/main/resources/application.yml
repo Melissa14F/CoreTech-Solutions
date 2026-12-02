@@ -91,7 +91,7 @@ spring:
     username: coretech
     password: ${CORETECH_DB_CLAVE}     # de prototipo/.env o del entorno (nunca escrita aquí)
   flyway:
-    # Solo en desarrollo: datos de demostración (cuentas del prototipo con contraseña Demo2026!).
+    # Solo en desarrollo: datos de demostración (cuentas del prototipo con contraseña Prueba#12345).
     # Nunca en test ni en producción.
     locations: classpath:db/migration,classpath:db/demo
   mail:

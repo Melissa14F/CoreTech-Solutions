@@ -1,7 +1,7 @@
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
 
 /** Cuentas de los datos demo (todas con la misma contraseña). */
-export const CONTRASENA_DEMO = 'Demo2026!';
+export const CONTRASENA_DEMO = 'Prueba#12345';
 export const CUENTAS = {
   laura: 'laura.gomez@correo.com',
   andres: 'andres.perez@coretechsolutions.co',

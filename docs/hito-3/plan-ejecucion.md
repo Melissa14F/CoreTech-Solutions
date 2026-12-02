@@ -107,7 +107,7 @@ que comparó el enunciado del examen con el repositorio (`prototipo/`). Cada tar
     - `coretech.url-portal: http://localhost:8088`
     - `coretech.origenes-permitidos: http://localhost:8088`
     - `coretech.archivos.directorio: /datos/archivos`
-  - Con `dev` se cargan los datos demo, así el evaluador puede entrar con las cuentas demo (contraseña `Demo2026!`; ver `docs/hito-1/07-prototipo.md`).
+  - Con `dev` se cargan los datos demo, así el evaluador puede entrar con las cuentas demo (contraseña `Prueba#12345`; ver `docs/hito-1/07-prototipo.md`).
   - El `Dockerfile` del backend fija `SPRING_PROFILES_ACTIVE=prod`; aquí se sobrescribe con la variable de entorno.
   - Volumen `archivos:/datos/archivos`.
   - `depends_on: db: condition: service_healthy` (y `correo`).

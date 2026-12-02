@@ -55,25 +55,25 @@ describe('Iniciar sesión (HU-06)', () => {
     const fetchSimulado = apiConLogin(LAURA);
     const enrutador = abrirEn('/ingresar');
     await userEvent.click(await screen.findByLabelText('Recordarme'));
-    await ingresar('laura.gomez@correo.com', 'Demo2026!');
+    await ingresar('laura.gomez@correo.com', 'Prueba#12345');
 
     await waitFor(() => expect(enrutador.state.location.pathname).toBe('/cliente/proyectos'));
     expect(cuerpoEnviado(fetchSimulado, 'POST', '/auth/login')).toEqual({
-      email: 'laura.gomez@correo.com', password: 'Demo2026!', recordarme: true,
+      email: 'laura.gomez@correo.com', password: 'Prueba#12345', recordarme: true,
     });
   });
 
   it('vuelve a la página que pedía antes de iniciar sesión', async () => {
     apiConLogin(LAURA);
     const enrutador = abrirEn('/ingresar?volver=%2Fcliente%2Fcitas');
-    await ingresar('laura.gomez@correo.com', 'Demo2026!');
+    await ingresar('laura.gomez@correo.com', 'Prueba#12345');
     await waitFor(() => expect(enrutador.state.location.pathname).toBe('/cliente/citas'));
   });
 
   it('no sigue un "volver" hacia otro sitio', async () => {
     apiConLogin(LAURA);
     const enrutador = abrirEn('/ingresar?volver=%2F%2Fotro-sitio.com');
-    await ingresar('laura.gomez@correo.com', 'Demo2026!');
+    await ingresar('laura.gomez@correo.com', 'Prueba#12345');
     await waitFor(() => expect(enrutador.state.location.pathname).toBe('/cliente/proyectos'));
   });
 

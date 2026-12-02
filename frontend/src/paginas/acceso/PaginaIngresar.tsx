@@ -22,7 +22,7 @@ const CUENTAS_DEMO = [
   { email: 'andres.perez@coretechsolutions.co', nombre: 'Andrés Pérez', rol: 'Product Owner · registra el avance de su equipo', iniciales: 'AP', avatar: 'avatar' },
   { email: 'patricia.leon@coretechsolutions.co', nombre: 'Patricia León', rol: 'Administradora · gestiona todo el sistema', iniciales: 'PL', avatar: 'avatar avatar--gris' },
 ];
-const CLAVE_DEMO = 'Demo2026!';
+const CLAVE_DEMO = 'Prueba#12345';
 
 type Errores = Partial<Record<'email' | 'password', string>>;
 

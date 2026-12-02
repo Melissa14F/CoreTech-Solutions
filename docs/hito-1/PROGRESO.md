@@ -723,3 +723,7 @@ Recorrido regla por regla de `prototipo/docs/hito-1/02-reglas-negocio.md`. Todas
 ## Dudas abiertas
 
 Ninguna. D-48 a D-55 se resolvieron entre el 2026-11-19 y el 2026-11-20.
+
+## 2026-12-02 · Contraseña de las cuentas de demostración
+
+- A pedido de la usuaria cambió la contraseña demo (la vigente está en el README). `R__datos_demo.sql` actualiza también las bases de desarrollo existentes.

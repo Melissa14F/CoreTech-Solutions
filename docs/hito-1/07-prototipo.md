@@ -15,7 +15,7 @@ Carpeta `prototipo/`: HTML, CSS y JavaScript estáticos. Desde el 2026-11-19 tam
 
 ## Cuentas de demostración
 
-En el prototipo el login redirige según el correo. Son las mismas del backend en el perfil `dev` (`R__datos_demo.sql`), todas con la contraseña `Demo2026!`:
+En el prototipo el login redirige según el correo. Son las mismas del backend en el perfil `dev` (`R__datos_demo.sql`), todas con la contraseña `Prueba#12345`:
 
 | Rol | Persona | Correo | Panel |
 |---|---|---|---|

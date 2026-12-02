@@ -12,7 +12,7 @@ const API = process.env.API_URL ?? 'http://localhost:8090';
 const ORIGEN = process.env.ORIGEN ?? 'http://localhost:5174'; // el que acepta el perfil e2e (FiltroOrigen)
 const CLIENTES_EXTRA = Number(process.env.CLIENTES_EXTRA ?? 190);
 const PASOS_POR_PROYECTO = 12; // el máximo de un plan
-const CONTRASENA_DEMO = 'Demo2026!';
+const CONTRASENA_DEMO = 'Prueba#12345';
 const CONTRASENA_CLIENTE = 'Segura2026!';
 const prototipo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 

@@ -239,7 +239,7 @@ Antes de empezar, copia `.env.example` como `.env` y escribe `CORETECH_DB_CLAVE`
 
 ### Cuentas de demostración
 
-Todas con la contraseña **`Demo2026!`** (solo existen en el perfil `dev`):
+Todas con la contraseña **`Prueba#12345`** (solo existen en el perfil `dev`):
 
 | Rol | Persona | Correo |
 |---|---|---|

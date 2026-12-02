@@ -100,7 +100,7 @@ Para repetirlas: copiar `.env.example` a `.env`, poner un valor en `CORETECH_DB_
 
 ### Cuentas de prueba
 
-Sirven en el entorno local (`docker compose up --build -d`, http://localhost:8088). Todas usan la contraseña `Demo2026!` y solo existen en el perfil `dev`, no en el portal desplegado.
+Sirven en el entorno local (`docker compose up --build -d`, http://localhost:8088). Todas usan la contraseña `Prueba#12345` y solo existen en el perfil `dev`, no en el portal desplegado.
 
 | Rol | Persona | Correo |
 |---|---|---|
