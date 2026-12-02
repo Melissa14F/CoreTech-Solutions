@@ -102,7 +102,8 @@ spring:
 
 coretech:
   sesion:
-    secreto: ${CORETECH_SESION_SECRETO:clave-solo-para-desarrollo-local-no-usar-en-produccion}
+    # Sin la variable se genera una al azar en cada arranque (las sesiones se cierran al reiniciar). Nunca escrita aquí.
+    secreto: ${CORETECH_SESION_SECRETO:${random.uuid}}
     cookie-segura: false          # en desarrollo se usa http://localhost
   url-portal: http://localhost:5173
   # SPA de Vite (el proxy conserva el Origin) y Swagger
@@ -112,7 +113,8 @@ coretech:
     # demo: @correo.com y @coretechsolutions.co son dominios reales con dueños reales; esos van a Mailpit.
     destinos-bloqueados: ${CORETECH_CORREO_DESTINOS_BLOQUEADOS:@correo.com,@coretechsolutions.co}
   cifrado:
-    clave: ${CORETECH_CIFRADO_CLAVE:clave-de-cifrado-solo-para-desarrollo-local}
+    # Sin la variable, al azar en cada arranque: si conectas Gmail en desarrollo, defínela en prototipo/.env.
+    clave: ${CORETECH_CIFRADO_CLAVE:${random.uuid}}
 
 ---
 spring:
@@ -128,7 +130,7 @@ spring:
 
 coretech:
   sesion:
-    secreto: clave-de-pruebas-con-mas-de-32-bytes-0123456789
+    secreto: ${random.uuid}
     cookie-segura: false
   url-portal: http://localhost:5173
   origenes-permitidos: http://localhost:5173
@@ -141,12 +143,12 @@ coretech:
   # Google y Microsoft simulados en las pruebas (CorreoSistemaTest, IngresoExternoTest); nunca se sale a internet
   google:
     cliente-id: cliente-de-pruebas
-    cliente-secreto: secreto-de-pruebas
+    cliente-secreto: ${random.uuid}
   microsoft:
     cliente-id: cliente-de-pruebas
-    cliente-secreto: secreto-de-pruebas
+    cliente-secreto: ${random.uuid}
   cifrado:
-    clave: clave-de-cifrado-de-pruebas-0123456789
+    clave: ${random.uuid}
   # Las pruebas inician sesión muchas veces desde 127.0.0.1; el límite se prueba aparte (FiltroLimitePeticionesTest)
   limites:
     login-por-minuto: 100000

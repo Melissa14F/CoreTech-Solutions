@@ -9,6 +9,7 @@ import co.coretech.portal.agenda.service.ServicioCitas.CitaConServicio;
 import co.coretech.portal.agenda.service.ServicioGestionCitas;
 import co.coretech.portal.agenda.domain.CuestionarioCita;
 import co.coretech.portal.especialidad.EquipoConsultas;
+import jakarta.validation.constraints.Size;
 import co.coretech.portal.agenda.domain.Cita;
 import co.coretech.portal.agenda.domain.EstadoCita;
 
@@ -20,13 +21,24 @@ public final class DtoCitas {
     private DtoCitas() {
     }
 
-    /** Lo que envía el cliente al confirmar la cita. {@code fechaHora} es el instante que devolvió la disponibilidad. */
-    public record SolicitudCita(UUID servicioId, String fechaHora, String modalidad, String descripcionNecesidad, String pais,
-            String zonaHoraria) {
+    /**
+     * Lo que envía el cliente al confirmar la cita. {@code fechaHora} es el instante que devolvió la disponibilidad.
+     * Los {@code @Size} son un tope holgado contra textos desmesurados: se rechazan antes de llegar al servicio. Los
+     * campos obligatorios, los límites exactos (sin espacios sobrantes) y las reglas de negocio los valida el
+     * servicio, que junta los errores de todos los campos.
+     */
+    public record SolicitudCita(
+            UUID servicioId,
+            @Size(max = 64, message = "Elige el día y la hora de la cita") String fechaHora,
+            @Size(max = 20, message = "Elige si la reunión es presencial o virtual.") String modalidad,
+            @Size(max = 1000, message = "Usa máximo 500 caracteres") String descripcionNecesidad,
+            @Size(max = 60, message = "Elige el país donde vives") String pais,
+            @Size(max = 60, message = "Elige una zona horaria de la lista") String zonaHoraria) {
     }
 
-    /** Cuerpo opcional al cancelar. */
-    public record SolicitudCancelar(String motivo) {
+    /** Cuerpo opcional al cancelar. El límite exacto (15 a 300) lo valida el servicio. */
+    public record SolicitudCancelar(
+            @Size(max = 1000, message = "El motivo debe tener entre 15 y 300 caracteres") String motivo) {
     }
 
     /** 201 al agendar: la hora en la zona del cliente y en la de Colombia (RN-23). */

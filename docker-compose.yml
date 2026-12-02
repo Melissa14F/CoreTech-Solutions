@@ -45,7 +45,7 @@ services:
       # "dev" carga los datos de demostración; "docker" apunta a los servicios de esta red
       SPRING_PROFILES_ACTIVE: dev,docker
       SPRING_DATASOURCE_PASSWORD: ${CORETECH_DB_CLAVE}
-      # Sin valor: pasan solo si están definidos en .env (si no, valen los de desarrollo de application.yml)
+      # Sin valor: pasan solo si están definidos en .env (si no, la API genera claves al azar en cada arranque)
       CORETECH_SESION_SECRETO:
       CORETECH_CIFRADO_CLAVE:
       CORETECH_GOOGLE_ID:

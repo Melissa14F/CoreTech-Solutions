@@ -3219,14 +3219,24 @@ components:
           format: uuid
         fechaHora:
           type: string
+          maxLength: 64
+          minLength: 0
         modalidad:
           type: string
+          maxLength: 20
+          minLength: 0
         descripcionNecesidad:
           type: string
+          maxLength: 1000
+          minLength: 0
         pais:
           type: string
+          maxLength: 60
+          minLength: 0
         zonaHoraria:
           type: string
+          maxLength: 60
+          minLength: 0
     CitaCreada:
       type: object
       properties:
@@ -3648,6 +3658,8 @@ components:
       properties:
         motivo:
           type: string
+          maxLength: 1000
+          minLength: 0
     CitaCancelada:
       type: object
       properties:

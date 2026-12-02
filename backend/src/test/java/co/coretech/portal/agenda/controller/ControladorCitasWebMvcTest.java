@@ -137,6 +137,35 @@ class ControladorCitasWebMvcTest {
     }
 
     @Test
+    @DisplayName("textos desmesurados: @Valid los rechaza con 422 por campo, sin llegar al servicio")
+    void textosDesmesuradosDan422SinLlamarAlServicio() throws Exception {
+        // Arrange: una descripción de 1001 caracteres y un país de 61
+        String cuerpo = CUERPO_VALIDO.replace("Necesito un sistema", "x".repeat(1001)).replace("Colombia", "y".repeat(61));
+
+        // Act + Assert
+        mvc.perform(post("/api/v1/citas").contentType(MediaType.APPLICATION_JSON).content(cuerpo))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.errores", hasSize(2)))
+                .andExpect(jsonPath("$.errores[?(@.campo == 'descripcionNecesidad')].mensaje").value("Usa máximo 500 caracteres"))
+                .andExpect(jsonPath("$.errores[?(@.campo == 'pais')].mensaje").value("Elige el país donde vives"));
+        verify(servicio, never()).agendar(any(), any());
+    }
+
+    @Test
+    @DisplayName("un motivo de cancelación desmesurado se rechaza con 422, sin llegar al servicio")
+    void motivoDesmesuradoDa422SinLlamarAlServicio() throws Exception {
+        // Arrange
+        String cuerpo = "{\"motivo\":\"" + "x".repeat(1001) + "\"}";
+
+        // Act + Assert
+        mvc.perform(patch("/api/v1/citas/{id}/cancelar", UUID.randomUUID()).contentType(MediaType.APPLICATION_JSON)
+                        .content(cuerpo))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.errores[0].campo").value("motivo"));
+        verify(servicio, never()).cancelar(any(), any(), any());
+    }
+
+    @Test
     @DisplayName("un cuerpo que no es JSON se rechaza con 422 y el mensaje estándar, antes de llegar al servicio")
     void cuerpoIlegibleDa422SinLlamarAlServicio() throws Exception {
         // Act + Assert

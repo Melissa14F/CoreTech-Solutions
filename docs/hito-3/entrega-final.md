@@ -1,18 +1,11 @@
 <div class="portada" align="center">
 
-<p><b>EXAMEN FINAL<br>PROYECTO INTEGRADOR – HITO 3<br>CORETECH SOLUTIONS: PORTAL DE SEGUIMIENTO DE PROYECTOS</b></p>
-<br><br><br>
-<p><b>ELABORADO POR:</b></p>
-<p><b>MELISSA FERNANDA BELTRAN REMOLINA</b></p>
-<br><br><br>
-<p><b>DOCENTE:<br>YAN CARLOS ANGARITA</b></p>
-<br><br>
-<p><b>REPOSITORIO:</b><br><a href="https://github.com/Melissa14F/CoreTech-Solutions">https://github.com/Melissa14F/CoreTech-Solutions</a></p>
-<p><b>PORTAL DESPLEGADO:</b><br><a href="https://coretech-melissa.northcentralus.cloudapp.azure.com">https://coretech-melissa.northcentralus.cloudapp.azure.com</a></p>
-<br><br>
-<p><b>TECNOLÓGICO DE ANTIOQUIA INSTITUCIÓN UNIVERSITARIA<br>FACULTAD DE INGENIERÍA<br>INGENIERÍA DE SOFTWARE II</b></p>
-<br><br><br>
-<p><b>CÚCUTA<br>2026</b></p>
+<p style="margin:0; line-height:16pt;"><b>EXAMEN FINAL<br>PROYECTO INTEGRADOR – HITO 3<br>CORETECH SOLUTIONS: PORTAL DE SEGUIMIENTO DE PROYECTOS</b></p>
+<p style="margin:128pt 0 0; line-height:16pt;"><b>ELABORADO POR:</b></p>
+<p style="margin:6pt 0 0; line-height:16pt;"><b>MELISSA FERNANDA BELTRAN REMOLINA</b></p>
+<p style="margin:114pt 0 0; line-height:16pt;"><b>DOCENTE:<br>YAN CARLOS ANGARITA</b></p>
+<p style="margin:98pt 0 0; line-height:19pt;"><b>TECNOLÓGICO DE ANTIOQUIA INSTITUCIÓN UNIVERSITARIA<br>FACULTAD DE INGENIERÍA<br>INGENIERÍA DE SOFTWARE II</b></p>
+<p style="margin:122pt 0 0; line-height:19pt;"><b>CÚCUTA<br>2026</b></p>
 
 </div>
 
@@ -24,6 +17,9 @@ CoreTech Solutions es una empresa de software de Cúcuta que construye sistemas 
 cubre su recorrido con el cliente sin pedirle conocimientos técnicos: el cliente agenda una cita, el equipo arma un plan
 de trabajo con su cotización, el cliente lo aprueba y sigue el avance de su proyecto por fases hasta la garantía. Los
 roles son cliente, desarrollador (Product Owner) y administrador.
+
+- **Repositorio:** <https://github.com/Melissa14F/CoreTech-Solutions>
+- **Portal desplegado:** <https://coretech-melissa.northcentralus.cloudapp.azure.com>
 
 ### 1.2 Arquitectura
 
@@ -93,7 +89,7 @@ pruebas bajo `backend/src/test/java/co/coretech/portal`.
   construcción de las dos imágenes) en cada push y Pull Request hacia `main`.
 - **Contenedores:** `frontend/Dockerfile` multietapa y `docker-compose.yml` con la pila completa, red interna,
   volúmenes, healthchecks y `depends_on`; la contraseña de la base sale de `.env`.
-- **Seguridad:** auditoría OWASP asistida por IA con dos hallazgos corregidos.
+- **Seguridad:** auditoría OWASP asistida por IA con tres hallazgos corregidos.
 - **Documentación:** historias en Gherkin, `openapi.yaml`, C4 de componentes y diccionario al día.
 
 ---
@@ -101,6 +97,16 @@ pruebas bajo `backend/src/test/java/co/coretech/portal`.
 ## 2. Evidencias
 
 Para repetirlas: copiar `.env.example` a `.env`, poner un valor en `CORETECH_DB_CLAVE` y tener Docker encendido.
+
+### Cuentas de prueba
+
+Sirven en el entorno local (`docker compose up --build -d`, http://localhost:8088). Todas usan la contraseña `Demo2026!` y solo existen en el perfil `dev`, no en el portal desplegado.
+
+| Rol | Persona | Correo |
+|---|---|---|
+| Cliente | Laura Gómez | `laura.gomez@correo.com` |
+| Desarrollador (Product Owner) | Andrés Pérez | `andres.perez@coretechsolutions.co` |
+| Administradora | Patricia León | `patricia.leon@coretechsolutions.co` |
 
 ### 2.1 Pruebas automáticas
 
@@ -112,7 +118,7 @@ cd backend; .\mvnw.cmd clean test
 
 ![La misma corrida en la terminal](evidencias/1b-mvn-test-terminal.png)
 
-La corrida del 2026-12-02 ejecutó 1.176 pruebas del backend sin fallos ni omitidas (y 408 del frontend con `npm test`). Incluyen pruebas unitarias AAA con Mockito (por ejemplo `ServicioCitasUnitarioTest`), pruebas
+La corrida de la captura (2026-12-02) ejecutó 1.176 pruebas del backend sin fallos ni omitidas (y 408 del frontend con `npm test`); con las 3 pruebas que se agregaron después por la auditoría son 1.179, también sin fallos. Incluyen pruebas unitarias AAA con Mockito (por ejemplo `ServicioCitasUnitarioTest`), pruebas
 `@WebMvcTest` (`ControladorCitasWebMvcTest`) y pruebas de integración contra PostgreSQL 15 con Testcontainers.
 
 ### 2.2 Contenedores
@@ -192,10 +198,10 @@ Rutas relativas a `backend/src/`; `…` = `java/co/coretech/portal`.
 | Categoría | Resultado | Evidencia en el código | Prueba que lo cubre |
 |---|---|---|---|
 | BOLA / IDOR (A01) | Sin hallazgo | La cita se busca por id **y** dueño: `main/…/agenda/service/ServicioCitas.java:178` (`findByIdAndClienteId`); la ajena responde 404. La auditoría exige `seguridad.auditoria`: `main/…/acceso/controller/ControladorAuditoria.java:29` | `ServicioCitasUnitarioTest.cancelarUnaCitaAjenaEs404`, `AdministracionTest.Auditoria.sinElPermisoSeguridadAuditoriaDa403`, `InventarioEndpointsTest` (todo endpoint declara su permiso) |
-| Exposición de secretos (A05/A07) | **Hallazgo 2** (media) | `docker-compose.yml` y el perfil `dev` traían la contraseña de la base escrita. Quedan claves de desarrollo (ver «Riesgo conocido») | `docker compose config` sin la variable falla con un mensaje claro |
+| Exposición de secretos (A05/A07) | **Hallazgos 2 y 3** (media) | `docker-compose.yml` y `application.yml` traían escritas la contraseña de la base y claves de desarrollo; ya no queda ninguna | `ClavesFueraDelRepositorioTest`; `docker compose config` sin la clave de la base falla con un mensaje claro |
 | Inyección SQL/JPQL (A03) | Sin hallazgo | Todo valor va con `?`; el `LIKE` escapa `\`, `%` y `_`: `main/…/acceso/repository/ConsultaAuditoriaJdbc.java:114-136` | Pruebas de HU-22 en `AdministracionTest.Auditoria` |
 | Inyección de fórmulas en CSV (A03, CWE-1236) | **Hallazgo 1** (media) | `main/…/acceso/service/ServicioAuditoria.java`, método `celda()` | `CeldaCsvTest` |
-| Validación de entradas | Sin hallazgo | Texto de máximo 80 caracteres (`ServicioAuditoria.java:192`), rango de máximo un año, exportación de máximo 10 000 filas (`:41`); filtros con valores fuera de lista → 422 | `AdministracionTest.Auditoria` |
+| Validación de entradas | Sin hallazgo; **refuerzo** en las citas | Auditoría: texto de máximo 80 caracteres (`ServicioAuditoria.java:192`), rango de máximo un año, exportación de máximo 10 000 filas (`:41`); filtros con valores fuera de lista → 422. Citas: `@Valid` en `ControladorCitas` y topes `@Size` en `DtoCitas` | `AdministracionTest.Auditoria`, `ControladorCitasWebMvcTest` |
 | Fuga de stack traces (A05) | Sin hallazgo | El error inesperado responde un mensaje fijo y la traza solo va al registro: `main/…/compartido/controller/ManejadorGlobalErrores.java:186-198`; en producción `include-stacktrace: never` (`main/resources/application.yml`, perfil `prod`) | `ManejadorGlobalErroresTest.unErrorInesperadoDevuelve500SinElDetalleInterno` |
 
 ### Hallazgos corregidos
@@ -275,21 +281,45 @@ El formato del CSV (BOM, comas, `\r\n`) no cambió.
 El valor antiguo sigue en el historial de git. Solo protegía la base local de desarrollo (producción usa otra clave,
 que nunca estuvo en el repositorio), así que no se reescribió el historial.
 
-### Riesgo conocido que se mantiene: claves de desarrollo en `application.yml`
+### Hallazgo 3 · Claves de desarrollo escritas en `application.yml`
 
-**Qué es.** En `backend/src/main/resources/application.yml` siguen escritos valores por defecto para la clave que firma
-las sesiones (`CORETECH_SESION_SECRETO`) y la que cifra el permiso de correo (`CORETECH_CIFRADO_CLAVE`) en el perfil
-`dev`, y valores de prueba en los perfiles de pruebas. La pila local de `docker-compose.yml` los usa si `.env` no define
-esas variables.
+**Riesgo.** El perfil `dev` traía valores por defecto para la clave que firma las sesiones y la que cifra el permiso de
+correo, y los perfiles de pruebas traían los suyos. Eran públicos: un entorno con el perfil `dev` expuesto a la red
+permitiría falsificar sesiones. Producción (perfil `prod`) no los usaba.
 
-**Riesgo.** Son públicos: no sirven para proteger nada. Un entorno con el perfil `dev` expuesto a la red permitiría
-falsificar sesiones.
+**Antes:**
 
-**Por qué producción no está afectada.** Corre con el perfil `prod`, que no trae esos valores, y
-`docker-compose.prod.yml` no arranca si faltan las dos variables en `.env`.
+```yaml
+    secreto: ${CORETECH_SESION_SECRETO:clave-solo-para-desarrollo-local-no-usar-en-produccion}
+    clave: ${CORETECH_CIFRADO_CLAVE:clave-de-cifrado-solo-para-desarrollo-local}
+```
 
-**Corrección propuesta (pendiente).** Quitar los valores por defecto del perfil `dev`, pedirlos en `.env` y generarlos
-al vuelo en las pruebas.
+**Después:** sin la variable de entorno, cada arranque genera una clave al azar.
+
+```yaml
+    secreto: ${CORETECH_SESION_SECRETO:${random.uuid}}
+    clave: ${CORETECH_CIFRADO_CLAVE:${random.uuid}}
+```
+
+**Prueba** (`ClavesFueraDelRepositorioTest`), escrita antes del arreglo: fallaba señalando las claves escritas y ahora
+pasa. Revisa todos los perfiles de `application.yml`.
+
+**Consecuencia.** En desarrollo, sin esas variables, las sesiones se cierran al reiniciar la API y hay que definir
+`CORETECH_CIFRADO_CLAVE` en `.env` para conservar la conexión con Gmail. Los valores antiguos siguen en el historial de
+git; solo sirvieron en equipos de desarrollo. Las cuentas de demostración (perfil `dev`, nunca en producción) siguen
+documentadas a propósito.
+
+### Refuerzo · `@Valid` al agendar y cancelar una cita
+
+El servicio ya validaba cada campo, pero el controlador aceptaba textos de cualquier tamaño hasta llegar a él.
+
+**Antes:** `CitaCreada agendar(@RequestBody SolicitudCita s)`
+
+**Después:** `CitaCreada agendar(@Valid @RequestBody SolicitudCita s)`, con topes en el DTO, por ejemplo
+`@Size(max = 1000, message = "Usa máximo 500 caracteres") String descripcionNecesidad`.
+
+Los topes son holgados: los campos obligatorios, los límites exactos y las reglas siguen en el servicio, que junta los
+errores de todos los campos. El formato de error y el código 422 no cambian.
 
 ---
 

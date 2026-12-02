@@ -24,6 +24,7 @@ import co.coretech.portal.agenda.dto.DtoCitas.CitaPropia;
 import co.coretech.portal.agenda.dto.DtoCitas.SolicitudCancelar;
 import co.coretech.portal.agenda.dto.DtoCitas.SolicitudCita;
 import co.coretech.portal.compartido.service.SesionActual;
+import jakarta.validation.Valid;
 
 /**
  * Citas del cliente (HU-01, HU-08). Cada endpoint pide su permiso, no el rol: "Agendar citas" para agendar y ver
@@ -54,7 +55,7 @@ class ControladorCitas {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("@permisos.tiene('citas.agendar')")
-    CitaCreada agendar(@RequestBody SolicitudCita s) {
+    CitaCreada agendar(@Valid @RequestBody SolicitudCita s) {
         return CitaCreada.de(citas.agendar(sesion.usuario().id(),
                 new DatosCita(s.servicioId(), s.fechaHora(), s.modalidad(), s.descripcionNecesidad(), s.pais(), s.zonaHoraria()))
                 .cita());
@@ -70,7 +71,7 @@ class ControladorCitas {
     /** RN-11: solo PENDIENTE y solo la dueña o el dueño; el motivo es opcional (15 a 300 caracteres). */
     @PatchMapping("/{citaId}/cancelar")
     @PreAuthorize("@permisos.tiene('citas.cancelar_propia')")
-    CitaCancelada cancelar(@PathVariable UUID citaId, @RequestBody(required = false) SolicitudCancelar s) {
+    CitaCancelada cancelar(@PathVariable UUID citaId, @Valid @RequestBody(required = false) SolicitudCancelar s) {
         return CitaCancelada.de(citas.cancelar(sesion.usuario().id(), citaId, s == null ? null : s.motivo()));
     }
 }

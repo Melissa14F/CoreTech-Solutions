@@ -31,10 +31,10 @@ Rutas relativas a `backend/src/`; `…` = `java/co/coretech/portal`.
 | Categoría | Resultado | Evidencia en el código | Prueba que lo cubre |
 |---|---|---|---|
 | BOLA / IDOR (A01) | Sin hallazgo | La cita se busca por id **y** dueño: `main/…/agenda/service/ServicioCitas.java:178` (`findByIdAndClienteId`); la ajena responde 404. La auditoría exige `seguridad.auditoria`: `main/…/acceso/controller/ControladorAuditoria.java:29` | `ServicioCitasUnitarioTest.cancelarUnaCitaAjenaEs404`, `AdministracionTest.Auditoria.sinElPermisoSeguridadAuditoriaDa403`, `InventarioEndpointsTest` (todo endpoint declara su permiso) |
-| Exposición de secretos (A05/A07) | **Hallazgo 2** (media) | `docker-compose.yml` y el perfil `dev` traían la contraseña de la base escrita. Quedan claves de desarrollo (ver «Riesgo conocido») | `docker compose config` sin la variable falla con un mensaje claro |
+| Exposición de secretos (A05/A07) | **Hallazgos 2 y 3** (media) | `docker-compose.yml` y `application.yml` traían escritas la contraseña de la base y claves de desarrollo; ya no queda ninguna | `ClavesFueraDelRepositorioTest`; `docker compose config` sin la clave de la base falla con un mensaje claro |
 | Inyección SQL/JPQL (A03) | Sin hallazgo | Todo valor va con `?`; el `LIKE` escapa `\`, `%` y `_`: `main/…/acceso/repository/ConsultaAuditoriaJdbc.java:114-136` | Pruebas de HU-22 en `AdministracionTest.Auditoria` |
 | Inyección de fórmulas en CSV (A03, CWE-1236) | **Hallazgo 1** (media) | `main/…/acceso/service/ServicioAuditoria.java`, método `celda()` | `CeldaCsvTest` |
-| Validación de entradas | Sin hallazgo | Texto de máximo 80 caracteres (`ServicioAuditoria.java:192`), rango de máximo un año, exportación de máximo 10 000 filas (`:41`); filtros con valores fuera de lista → 422 | `AdministracionTest.Auditoria` |
+| Validación de entradas | Sin hallazgo; **refuerzo** en las citas | Auditoría: texto de máximo 80 caracteres (`ServicioAuditoria.java:192`), rango de máximo un año, exportación de máximo 10 000 filas (`:41`); filtros con valores fuera de lista → 422. Citas: `@Valid` en `ControladorCitas` y topes `@Size` en `DtoCitas` | `AdministracionTest.Auditoria`, `ControladorCitasWebMvcTest` |
 | Fuga de stack traces (A05) | Sin hallazgo | El error inesperado responde un mensaje fijo y la traza solo va al registro: `main/…/compartido/controller/ManejadorGlobalErrores.java:186-198`; en producción `include-stacktrace: never` (`main/resources/application.yml`, perfil `prod`) | `ManejadorGlobalErroresTest.unErrorInesperadoDevuelve500SinElDetalleInterno` |
 
 ## 3. Hallazgos corregidos
@@ -114,21 +114,45 @@ El formato del CSV (BOM, comas, `\r\n`) no cambió.
 El valor antiguo sigue en el historial de git. Solo protegía la base local de desarrollo (producción usa otra clave,
 que nunca estuvo en el repositorio), así que no se reescribió el historial.
 
-### Riesgo conocido que se mantiene: claves de desarrollo en `application.yml`
+### Hallazgo 3 · Claves de desarrollo escritas en `application.yml`
 
-**Qué es.** En `backend/src/main/resources/application.yml` siguen escritos valores por defecto para la clave que firma
-las sesiones (`CORETECH_SESION_SECRETO`) y la que cifra el permiso de correo (`CORETECH_CIFRADO_CLAVE`) en el perfil
-`dev`, y valores de prueba en los perfiles de pruebas. La pila local de `docker-compose.yml` los usa si `.env` no define
-esas variables.
+**Riesgo.** El perfil `dev` traía valores por defecto para la clave que firma las sesiones y la que cifra el permiso de
+correo, y los perfiles de pruebas traían los suyos. Eran públicos: un entorno con el perfil `dev` expuesto a la red
+permitiría falsificar sesiones. Producción (perfil `prod`) no los usaba.
 
-**Riesgo.** Son públicos: no sirven para proteger nada. Un entorno con el perfil `dev` expuesto a la red permitiría
-falsificar sesiones.
+**Antes:**
 
-**Por qué producción no está afectada.** Corre con el perfil `prod`, que no trae esos valores, y
-`docker-compose.prod.yml` no arranca si faltan las dos variables en `.env`.
+```yaml
+    secreto: ${CORETECH_SESION_SECRETO:clave-solo-para-desarrollo-local-no-usar-en-produccion}
+    clave: ${CORETECH_CIFRADO_CLAVE:clave-de-cifrado-solo-para-desarrollo-local}
+```
 
-**Corrección propuesta (pendiente).** Quitar los valores por defecto del perfil `dev`, pedirlos en `.env` y generarlos
-al vuelo en las pruebas.
+**Después:** sin la variable de entorno, cada arranque genera una clave al azar.
+
+```yaml
+    secreto: ${CORETECH_SESION_SECRETO:${random.uuid}}
+    clave: ${CORETECH_CIFRADO_CLAVE:${random.uuid}}
+```
+
+**Prueba** (`ClavesFueraDelRepositorioTest`), escrita antes del arreglo: fallaba señalando las claves escritas y ahora
+pasa. Revisa todos los perfiles de `application.yml`.
+
+**Consecuencia.** En desarrollo, sin esas variables, las sesiones se cierran al reiniciar la API y hay que definir
+`CORETECH_CIFRADO_CLAVE` en `.env` para conservar la conexión con Gmail. Los valores antiguos siguen en el historial de
+git; solo sirvieron en equipos de desarrollo. Las cuentas de demostración (perfil `dev`, nunca en producción) siguen
+documentadas a propósito.
+
+### Refuerzo · `@Valid` al agendar y cancelar una cita
+
+El servicio ya validaba cada campo, pero el controlador aceptaba textos de cualquier tamaño hasta llegar a él.
+
+**Antes:** `CitaCreada agendar(@RequestBody SolicitudCita s)`
+
+**Después:** `CitaCreada agendar(@Valid @RequestBody SolicitudCita s)`, con topes en el DTO, por ejemplo
+`@Size(max = 1000, message = "Usa máximo 500 caracteres") String descripcionNecesidad`.
+
+Los topes son holgados: los campos obligatorios, los límites exactos y las reglas siguen en el servicio, que junta los
+errores de todos los campos. El formato de error y el código 422 no cambian.
 
 ## 4. Hallazgos que ya se habían corregido durante el desarrollo
 
