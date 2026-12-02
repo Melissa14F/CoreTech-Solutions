@@ -319,6 +319,26 @@ class AdministracionTest {
         }
 
         @Test
+        void cadaGrupoDeLaMatrizEsUnSoloBloque() throws Exception {
+            Cookie admin = sesionDe(crearUsuario("ADMINISTRADOR"));
+
+            String cuerpo = mvc.perform(get("/api/v1/roles/permisos").cookie(admin))
+                    .andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+            java.util.List<String> grupos = com.jayway.jsonpath.JsonPath.read(cuerpo, "$.permisos[*].grupo");
+            java.util.List<String> codigos = com.jayway.jsonpath.JsonPath.read(cuerpo, "$.permisos[*].codigo");
+
+            // La pantalla agrupa filas seguidas: un grupo partido sale dos veces (y React repite la clave).
+            // V20 había metido «Cambiar el horario y los festivos» entre los dos permisos de «Sitio web» (V22 lo corrige).
+            java.util.List<String> bloques = new java.util.ArrayList<>();
+            for (String grupo : grupos) {
+                if (bloques.isEmpty() || !bloques.get(bloques.size() - 1).equals(grupo)) bloques.add(grupo);
+            }
+            assertThat(bloques).doesNotHaveDuplicates();
+            assertThat(codigos.indexOf("agenda.configurar")).isEqualTo(codigos.indexOf("sitio.contenido") + 1);
+        }
+
+        @Test
         void quitarUnPermisoBloqueadoDa422() throws Exception {
             Cookie admin = sesionDe(crearUsuario("ADMINISTRADOR"));
 

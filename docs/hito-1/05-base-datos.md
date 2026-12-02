@@ -43,6 +43,7 @@ Usa **Flyway**. La primera migración (`V1__esquema_inicial.sql`) es una copia d
 | `V19__verificacion_de_correo.sql` | Verificación del correo de quien se registra con contraseña: columna `usuarios.email_verificado_at` (personal y cuentas con Google o Microsoft quedan verificados; los clientes con contraseña, no) y tabla `tokens_verificacion_correo` (enlace de 48 horas y un solo uso, solo el hash del token). El ingreso con Google o Microsoft que se une a una cuenta con el correo sin verificar descarta su contraseña |
 | `V20__permiso_horario_y_festivos.sql` | Permiso `agenda.configurar` (cambiar el horario de atención y los festivos): solo ADMINISTRADOR, bloqueado; vetado para CLIENTE y PRODUCT_OWNER. Ocupa el lugar 17 de la matriz de Roles y permisos |
 | `V21__origen_de_dias_no_habiles.sql` | `dias_no_habiles.origen` (FESTIVO = festivo oficial de Colombia, que el sistema completa solo; EMPRESA = día sin atención que puso la administración). Las filas que ya existían quedan como FESTIVO |
+| `V22__orden_permiso_horario.sql` | Solo datos: `permisos.orden` de `sitio.contenido` (17) y `agenda.configurar` (18). V20 había metido el permiso del horario entre los dos de «Sitio web» y la matriz de Roles y permisos mostraba ese grupo dos veces |
 
 Los scripts de `db/` (`coretech_solutions.sql`, `restricciones.sql`, `datos_iniciales.sql` y `coretech_solutions_completo.sql`) quedan como estaban en V1: no se editan. Los cambios posteriores están en las migraciones de esta tabla y en el DBML.
 
