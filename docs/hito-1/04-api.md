@@ -1,5 +1,7 @@
 # API REST (contrato final)
 
+Contrato en formato OpenAPI 3.1 (113 operaciones), generado desde el código: [`openapi.yaml`](openapi.yaml). Este documento sigue siendo la referencia de reglas, códigos de error y mensajes.
+
 Fuente: tabla puente del Taller (prototipo ↔ peticiones HTTPS). Son los endpoints construidos (106, comprobados uno a uno con su permiso por `InventarioEndpointsTest`); la última sección, «Endpoints de apoyo», lista los que no tienen flujo propio. En desarrollo, Swagger UI (`/swagger-ui.html`) muestra el contrato generado por el código; en producción está apagado.
 
 ## Convenciones

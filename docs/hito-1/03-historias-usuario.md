@@ -1,5 +1,7 @@
 # Historias de usuario
 
+Las mismas historias en formato Gherkin (un archivo `.feature` por módulo) están en [`gherkin/`](gherkin/); se generaron a partir de este documento, que sigue siendo la fuente de verdad.
+
 Fuente: Parcial — CoreTech Solutions (sección 2). Cada historia trae camino feliz, validaciones y excepciones con el código HTTP esperado: úsalas como criterios de aceptación y como base de las pruebas.
 
 ## Índice

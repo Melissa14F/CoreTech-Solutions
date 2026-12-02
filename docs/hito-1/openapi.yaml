@@ -1,0 +1,4690 @@
+# Contrato OpenAPI generado con springdoc desde el backend (perfil dev, /v3/api-docs). No editar a mano.
+# Reglas, códigos de error y mensajes: 04-api.md.
+openapi: 3.1.0
+info:
+  title: API del portal CoreTech Solutions
+  description: >-
+    Contrato de la API REST (/api/v1). La sesión viaja en la cookie HttpOnly "sesion". Las reglas, los códigos de error
+    y los mensajes están en docs/hito-1/04-api.md.
+  version: '1.0'
+servers:
+  - url: http://localhost:8080
+    description: Generated server url
+paths:
+  /api/v1/usuarios/{usuarioId}:
+    get:
+      tags:
+        - controlador-usuarios
+      operationId: obtener
+      parameters:
+        - name: usuarioId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/UsuarioGestion'
+    put:
+      tags:
+        - controlador-usuarios
+      operationId: editar
+      parameters:
+        - name: usuarioId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCuenta'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/UsuarioGestion'
+  /api/v1/servicios/{servicioId}:
+    put:
+      tags:
+        - controlador-servicios
+      operationId: editar_1
+      parameters:
+        - name: servicioId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudServicio'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ServicioGestion'
+    delete:
+      tags:
+        - controlador-servicios
+      operationId: eliminar
+      parameters:
+        - name: servicioId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: No Content
+  /api/v1/servicios/{servicioId}/plantilla:
+    get:
+      tags:
+        - controlador-plantillas
+      operationId: obtener_1
+      parameters:
+        - name: servicioId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PlantillaDto'
+    put:
+      tags:
+        - controlador-plantillas
+      operationId: guardar
+      parameters:
+        - name: servicioId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlantillaDto'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PlantillaDto'
+  /api/v1/roles/permisos:
+    get:
+      tags:
+        - controlador-permisos
+      operationId: matriz
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Matriz'
+    put:
+      tags:
+        - controlador-permisos
+      operationId: cambiar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudPermisos'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Matriz'
+  /api/v1/proyectos/{codigo}/plan:
+    get:
+      tags:
+        - controlador-plan
+      operationId: obtener_2
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/VistaPlan'
+    put:
+      tags:
+        - controlador-plan
+      operationId: guardar_1
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudPlan'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/VistaPlan'
+  /api/v1/horario-laboral:
+    get:
+      tags:
+        - controlador-configuracion-agenda
+      operationId: horario
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Horario'
+    put:
+      tags:
+        - controlador-configuracion-agenda
+      operationId: guardarHorario
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudHorario'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/HorarioGuardado'
+  /api/v1/equipos/{equipoId}:
+    get:
+      tags:
+        - controlador-equipos
+      operationId: obtener_3
+      parameters:
+        - name: equipoId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/EquipoVista'
+    put:
+      tags:
+        - controlador-equipos
+      operationId: editar_2
+      parameters:
+        - name: equipoId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatosEquipo'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/EquipoVista'
+  /api/v1/desarrolladores/{desarrolladorId}:
+    put:
+      tags:
+        - controlador-desarrolladores
+      operationId: editar_3
+      parameters:
+        - name: desarrolladorId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatosDesarrollador'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/DesarrolladorVista'
+  /api/v1/contenido:
+    get:
+      tags:
+        - controlador-contenido
+      operationId: publico
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ContenidoPublico'
+    put:
+      tags:
+        - controlador-contenido
+      operationId: publicar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudPublicar'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ContenidoEdicion'
+  /api/v1/usuarios:
+    get:
+      tags:
+        - controlador-usuarios
+      operationId: listar
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UsuarioGestion'
+    post:
+      tags:
+        - controlador-usuarios
+      operationId: crear
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCuenta'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/UsuarioGestion'
+  /api/v1/usuarios/{usuarioId}/recuperacion:
+    post:
+      tags:
+        - controlador-usuarios
+      operationId: enviarRecuperacion
+      parameters:
+        - name: usuarioId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '201':
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RespuestaRecuperacionAdmin'
+  /api/v1/usuarios/{usuarioId}/desbloquear:
+    post:
+      tags:
+        - controlador-usuarios
+      operationId: desbloquear
+      parameters:
+        - name: usuarioId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/UsuarioGestion'
+  /api/v1/usuarios/{usuarioId}/anonimizar:
+    post:
+      tags:
+        - controlador-usuarios
+      operationId: anonimizar
+      parameters:
+        - name: usuarioId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/UsuarioGestion'
+  /api/v1/solicitudes-reunion/{solicitudId}/resumen:
+    post:
+      tags:
+        - controlador-reuniones
+      operationId: resumen
+      parameters:
+        - name: solicitudId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResumenReunion'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/SolicitudVista'
+  /api/v1/servicios:
+    get:
+      tags:
+        - controlador-servicios
+      operationId: visibles
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServicioPublico'
+    post:
+      tags:
+        - controlador-servicios
+      operationId: crear_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudServicio'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ServicioGestion'
+  /api/v1/servicios/imagenes:
+    post:
+      tags:
+        - controlador-servicios
+      operationId: subirImagen
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                archivo:
+                  type: string
+                  format: binary
+              required:
+                - archivo
+      responses:
+        '201':
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RespuestaImagen'
+  /api/v1/proyectos:
+    get:
+      tags:
+        - controlador-proyectos
+      operationId: listar_1
+      parameters:
+        - name: estado
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: equipoId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: pagina
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+        - name: tamano
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ListaProyectos'
+    post:
+      tags:
+        - controlador-proyectos
+      operationId: crear_2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCrear'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/CreadoDto'
+  /api/v1/proyectos/{codigo}/solicitudes-reunion:
+    get:
+      tags:
+        - controlador-reuniones
+      operationId: deProyecto
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/SolicitudesDelProyecto'
+    post:
+      tags:
+        - controlador-reuniones
+      operationId: solicitar
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudReunion'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/SolicitudVista'
+  /api/v1/proyectos/{codigo}/plan/recordar:
+    post:
+      tags:
+        - controlador-plan
+      operationId: recordar
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: No Content
+  /api/v1/proyectos/{codigo}/plan/rechazar:
+    post:
+      tags:
+        - controlador-plan
+      operationId: rechazar
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudRechazo'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Respondido'
+  /api/v1/proyectos/{codigo}/plan/enviar:
+    post:
+      tags:
+        - controlador-plan
+      operationId: enviar
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudPlan'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Enviado'
+  /api/v1/proyectos/{codigo}/plan/aprobar:
+    post:
+      tags:
+        - controlador-plan
+      operationId: aprobar
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudAprobar'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Aprobado'
+  /api/v1/proyectos/{codigo}/plan/ajustes:
+    post:
+      tags:
+        - controlador-plan
+      operationId: pedirAjustes
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudAjustes'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Respondido'
+  /api/v1/proyectos/{codigo}/mensajes:
+    get:
+      tags:
+        - controlador-mensajes
+      operationId: hilo
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Hilo'
+    post:
+      tags:
+        - controlador-mensajes
+      operationId: enviar_1
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudMensaje'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/MensajeVista'
+  /api/v1/proyectos/{codigo}/cambios-plan:
+    get:
+      tags:
+        - controlador-cambios-plan
+      operationId: deProyecto_1
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/CambiosDelProyecto'
+    post:
+      tags:
+        - controlador-cambios-plan
+      operationId: proponer
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Propuesta'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Creado'
+  /api/v1/pasos/{pasoId}/adjuntos:
+    post:
+      tags:
+        - controlador-pasos
+      operationId: adjuntar
+      parameters:
+        - name: pasoId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                archivos:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        '201':
+          description: Created
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdjuntoSubido'
+  /api/v1/fases/{faseId}/solicitudes-cambio:
+    post:
+      tags:
+        - controlador-fases
+      operationId: pedirCambio
+      parameters:
+        - name: faseId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCambio'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/CambioPedido'
+  /api/v1/fases/{faseId}/pasos:
+    post:
+      tags:
+        - controlador-fases
+      operationId: registrarCorreccion
+      parameters:
+        - name: faseId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCorreccion'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/CorreccionRegistrada'
+  /api/v1/fases/{faseId}/entregar:
+    post:
+      tags:
+        - controlador-fases
+      operationId: entregar
+      parameters:
+        - name: faseId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/EntregadaDto'
+  /api/v1/fases/{faseId}/aprobar:
+    post:
+      tags:
+        - controlador-fases
+      operationId: aprobar_1
+      parameters:
+        - name: faseId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Aprobada'
+  /api/v1/equipos:
+    get:
+      tags:
+        - controlador-equipos
+      operationId: listar_2
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EquipoVista'
+    post:
+      tags:
+        - controlador-equipos
+      operationId: crear_3
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatosEquipo'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/EquipoVista'
+  /api/v1/equipos/{equipoId}/integrantes:
+    post:
+      tags:
+        - controlador-equipos
+      operationId: agregarIntegrante
+      parameters:
+        - name: equipoId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatosIntegrante'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/EquipoVista'
+  /api/v1/dias-no-habiles:
+    get:
+      tags:
+        - controlador-configuracion-agenda
+      operationId: festivos
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FestivoVista'
+    post:
+      tags:
+        - controlador-configuracion-agenda
+      operationId: agregarFestivo
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudFestivo'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/FestivoCreado'
+  /api/v1/desarrolladores:
+    get:
+      tags:
+        - controlador-desarrolladores
+      operationId: listar_3
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DesarrolladorVista'
+    post:
+      tags:
+        - controlador-desarrolladores
+      operationId: registrar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatosDesarrollador'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/DesarrolladorVista'
+  /api/v1/correo-sistema/prueba:
+    post:
+      tags:
+        - controlador-correo-sistema
+      operationId: enviarPrueba
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudPrueba'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ResultadoPrueba'
+  /api/v1/correo-sistema/gmail/conexion:
+    post:
+      tags:
+        - controlador-correo-sistema
+      operationId: conectar
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/UrlConexion'
+  /api/v1/citas:
+    get:
+      tags:
+        - controlador-citas
+      operationId: misCitas
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CitaPropia'
+    post:
+      tags:
+        - controlador-citas
+      operationId: agendar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCita'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/CitaCreada'
+  /api/v1/citas/{citaId}/cuestionario:
+    get:
+      tags:
+        - controlador-gestion-citas
+      operationId: verCuestionario
+      parameters:
+        - name: citaId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/CuestionarioVista'
+    post:
+      tags:
+        - controlador-gestion-citas
+      operationId: llenarCuestionario
+      parameters:
+        - name: citaId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCuestionario'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/CuestionarioCreado'
+  /api/v1/auth/verificar-correo:
+    post:
+      tags:
+        - controlador-autenticacion
+      operationId: verificarCorreo
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudVerificarCorreo'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RespuestaMensaje'
+  /api/v1/auth/restablecer:
+    post:
+      tags:
+        - controlador-autenticacion
+      operationId: restablecer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudRestablecer'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RespuestaMensaje'
+  /api/v1/auth/registro:
+    post:
+      tags:
+        - controlador-autenticacion
+      operationId: registrar_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudRegistro'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RespuestaRegistro'
+  /api/v1/auth/reenviar-verificacion:
+    post:
+      tags:
+        - controlador-autenticacion
+      operationId: reenviarVerificacion
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RespuestaMensaje'
+  /api/v1/auth/recuperacion:
+    post:
+      tags:
+        - controlador-autenticacion
+      operationId: solicitarRecuperacion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudRecuperacion'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RespuestaMensaje'
+  /api/v1/auth/logout:
+    post:
+      tags:
+        - controlador-autenticacion
+      operationId: cerrarSesion
+      parameters:
+        - name: sesion
+          in: cookie
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+  /api/v1/auth/login:
+    post:
+      tags:
+        - controlador-autenticacion
+      operationId: iniciarSesion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudLogin'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RespuestaIngreso'
+  /api/v1/auth/externo/completar:
+    post:
+      tags:
+        - controlador-ingreso-externo
+      operationId: completar
+      parameters:
+        - name: registro_externo
+          in: cookie
+          required: false
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCompletar'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RespuestaCompletar'
+  /api/v1/auth/cambiar-password:
+    post:
+      tags:
+        - controlador-autenticacion
+      operationId: cambiarPassword
+      parameters:
+        - name: sesion
+          in: cookie
+          required: false
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCambioPassword'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RespuestaIngreso'
+  /api/v1/usuarios/{usuarioId}/activo:
+    patch:
+      tags:
+        - controlador-usuarios
+      operationId: cambiarActivo
+      parameters:
+        - name: usuarioId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudActivo'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/UsuarioGestion'
+  /api/v1/solicitudes-reunion/{solicitudId}:
+    patch:
+      tags:
+        - controlador-reuniones
+      operationId: responder
+      parameters:
+        - name: solicitudId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RespuestaSolicitud'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/SolicitudVista'
+  /api/v1/servicios/{servicioId}/visible:
+    patch:
+      tags:
+        - controlador-servicios
+      operationId: cambiarVisibilidad
+      parameters:
+        - name: servicioId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudVisibilidad'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ServicioGestion'
+  /api/v1/servicios/{servicioId}/orden:
+    patch:
+      tags:
+        - controlador-servicios
+      operationId: mover
+      parameters:
+        - name: servicioId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudOrden'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServicioGestion'
+  /api/v1/proyectos/{codigo}:
+    get:
+      tags:
+        - controlador-pasos
+      operationId: detalle
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/DetalleProyecto'
+    patch:
+      tags:
+        - controlador-proyectos
+      operationId: editar_4
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudEditar'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ProyectoEditado'
+  /api/v1/proyectos/{codigo}/estado:
+    patch:
+      tags:
+        - controlador-proyectos
+      operationId: cambiarEstado
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudEstado'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ProyectoDto'
+  /api/v1/pasos/{pasoId}:
+    patch:
+      tags:
+        - controlador-pasos
+      operationId: marcarHecho
+      parameters:
+        - name: pasoId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudPaso'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/PasoRegistrado'
+  /api/v1/notificaciones/{notificacionId}/leida:
+    patch:
+      tags:
+        - controlador-notificaciones
+      operationId: marcarLeida
+      parameters:
+        - name: notificacionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: No Content
+  /api/v1/notificaciones/leidas:
+    patch:
+      tags:
+        - controlador-notificaciones
+      operationId: marcarTodasLeidas
+      responses:
+        '204':
+          description: No Content
+  /api/v1/mensajes/{mensajeId}:
+    patch:
+      tags:
+        - controlador-mensajes
+      operationId: editar_5
+      parameters:
+        - name: mensajeId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudMensaje'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/MensajeVista'
+  /api/v1/desarrolladores/{desarrolladorId}/activo:
+    patch:
+      tags:
+        - controlador-desarrolladores
+      operationId: cambiarActivo_1
+      parameters:
+        - name: desarrolladorId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudActivo'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/DesarrolladorVista'
+  /api/v1/citas/{citaId}/confirmar:
+    patch:
+      tags:
+        - controlador-gestion-citas
+      operationId: confirmar
+      parameters:
+        - name: citaId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudConfirmar'
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ConfirmacionCita'
+  /api/v1/citas/{citaId}/cancelar:
+    patch:
+      tags:
+        - controlador-citas
+      operationId: cancelar
+      parameters:
+        - name: citaId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCancelar'
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/CitaCancelada'
+  /api/v1/citas/{citaId}/cancelar-admin:
+    patch:
+      tags:
+        - controlador-gestion-citas
+      operationId: cancelarComoAdministrador
+      parameters:
+        - name: citaId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCancelarAdmin'
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/CitaGestion'
+  /api/v1/citas/{citaId}/asignar:
+    patch:
+      tags:
+        - controlador-gestion-citas
+      operationId: asignar
+      parameters:
+        - name: citaId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudAsignar'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/CitaGestion'
+  /api/v1/cambios-plan/{cambioId}/rechazar:
+    patch:
+      tags:
+        - controlador-cambios-plan
+      operationId: rechazar_1
+      parameters:
+        - name: cambioId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Rechazo'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Respondido'
+  /api/v1/cambios-plan/{cambioId}/autorizar:
+    patch:
+      tags:
+        - controlador-cambios-plan
+      operationId: autorizar
+      parameters:
+        - name: cambioId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Respondido'
+  /api/v1/cambios-plan/{cambioId}/aceptar:
+    patch:
+      tags:
+        - controlador-cambios-plan
+      operationId: aceptar
+      parameters:
+        - name: cambioId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Aceptado'
+  /api/v1/solicitudes-reunion:
+    get:
+      tags:
+        - controlador-reuniones
+      operationId: listar_4
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SolicitudVista'
+  /api/v1/servicios/imagenes/{nombre}:
+    get:
+      tags:
+        - controlador-servicios
+      operationId: imagen
+      parameters:
+        - name: nombre
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+  /api/v1/servicios/gestion:
+    get:
+      tags:
+        - controlador-servicios
+      operationId: todos
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServicioGestion'
+  /api/v1/proyectos/propios:
+    get:
+      tags:
+        - controlador-proyectos
+      operationId: propios
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProyectoPropio'
+  /api/v1/proyectos/equipos:
+    get:
+      tags:
+        - controlador-proyectos
+      operationId: equipos
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EquipoDto'
+  /api/v1/proyectos/citas-atendidas:
+    get:
+      tags:
+        - controlador-proyectos
+      operationId: citasAtendidas
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CitaAtendidaDto'
+  /api/v1/notificaciones:
+    get:
+      tags:
+        - controlador-notificaciones
+      operationId: bandeja
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Bandeja'
+  /api/v1/dashboard:
+    get:
+      tags:
+        - controlador-dashboard
+      operationId: tablero
+      parameters:
+        - name: periodo
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Tablero'
+  /api/v1/correo-sistema:
+    get:
+      tags:
+        - controlador-correo-sistema
+      operationId: estado
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/EstadoCorreo'
+  /api/v1/correo-sistema/gmail/callback:
+    get:
+      tags:
+        - controlador-correo-sistema
+      operationId: regresoDeGoogle
+      parameters:
+        - name: state
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: code
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: error
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+  /api/v1/contenido/edicion:
+    get:
+      tags:
+        - controlador-contenido
+      operationId: edicion
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ContenidoEdicion'
+  /api/v1/citas/gestion:
+    get:
+      tags:
+        - controlador-gestion-citas
+      operationId: todas
+      parameters:
+        - name: estado
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: sinEquipo
+          in: query
+          required: false
+          schema:
+            type: boolean
+        - name: equipoId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: desde
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: hasta
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: pagina
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+        - name: tamano
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ListaCitas'
+  /api/v1/citas/equipos-disponibles:
+    get:
+      tags:
+        - controlador-gestion-citas
+      operationId: equiposDisponibles
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EquipoParaAsignar'
+  /api/v1/citas/equipo:
+    get:
+      tags:
+        - controlador-gestion-citas
+      operationId: deMiEquipo
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CitaGestion'
+  /api/v1/citas/disponibilidad:
+    get:
+      tags:
+        - controlador-citas
+      operationId: disponibilidad
+      parameters:
+        - name: servicioId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: mes
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: zona
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Franja'
+  /api/v1/cambios-plan:
+    get:
+      tags:
+        - controlador-cambios-plan
+      operationId: porAutorizar
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CambioVista'
+  /api/v1/auth/yo:
+    get:
+      tags:
+        - controlador-autenticacion
+      operationId: yo
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RespuestaYo'
+  /api/v1/auth/proveedores:
+    get:
+      tags:
+        - controlador-ingreso-externo
+      operationId: proveedores
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Proveedor'
+  /api/v1/auth/externo/{proveedor}:
+    get:
+      tags:
+        - controlador-ingreso-externo
+      operationId: ir
+      parameters:
+        - name: proveedor
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+  /api/v1/auth/externo/pendiente:
+    get:
+      tags:
+        - controlador-ingreso-externo
+      operationId: pendiente
+      parameters:
+        - name: registro_externo
+          in: cookie
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/DatosPendientes'
+  /api/v1/auth/externo/callback/{proveedor}:
+    get:
+      tags:
+        - controlador-ingreso-externo
+      operationId: regreso
+      parameters:
+        - name: proveedor
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: state
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: ingreso_externo
+          in: cookie
+          required: false
+          schema:
+            type: string
+        - name: code
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: error
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+  /api/v1/auditoria:
+    get:
+      tags:
+        - controlador-auditoria
+      operationId: consultar
+      parameters:
+        - name: categoria
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: usuarioId
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: desde
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: hasta
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: pagina
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+        - name: tamano
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Pagina'
+  /api/v1/auditoria/resumen:
+    get:
+      tags:
+        - controlador-auditoria
+      operationId: resumen_1
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Resumen'
+  /api/v1/auditoria/exportar:
+    get:
+      tags:
+        - controlador-auditoria
+      operationId: exportar
+      parameters:
+        - name: categoria
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: usuarioId
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: desde
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: hasta
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+  /api/v1/adjuntos/{adjuntoId}:
+    get:
+      tags:
+        - controlador-pasos
+      operationId: descargar
+      parameters:
+        - name: adjuntoId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+  /api/v1/equipos/{equipoId}/integrantes/{desarrolladorId}:
+    delete:
+      tags:
+        - controlador-equipos
+      operationId: quitarIntegrante
+      parameters:
+        - name: equipoId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: desarrolladorId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/EquipoVista'
+  /api/v1/dias-no-habiles/{fecha}:
+    delete:
+      tags:
+        - controlador-configuracion-agenda
+      operationId: quitarFestivo
+      parameters:
+        - name: fecha
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: No Content
+  /api/v1/correo-sistema/gmail:
+    delete:
+      tags:
+        - controlador-correo-sistema
+      operationId: desconectar
+      responses:
+        '204':
+          description: No Content
+components:
+  schemas:
+    SolicitudCuenta:
+      type: object
+      properties:
+        nombre:
+          type: string
+        celular:
+          type: string
+        email:
+          type: string
+    Actividad:
+      type: object
+      properties:
+        equipo:
+          $ref: '#/components/schemas/Equipo'
+        proyectosEnCurso:
+          type: integer
+          format: int32
+        proyectosFinalizados:
+          type: integer
+          format: int32
+        citasPendientes:
+          type: integer
+          format: int32
+        citasConfirmadas:
+          type: integer
+          format: int32
+        citasAtendidas:
+          type: integer
+          format: int32
+        citasCanceladas:
+          type: integer
+          format: int32
+    Equipo:
+      type: object
+      properties:
+        equipoId:
+          type: string
+          format: uuid
+        proyectosActivos:
+          type: integer
+          format: int32
+        maxProyectos:
+          type: integer
+          format: int32
+    UsuarioGestion:
+      type: object
+      properties:
+        usuarioId:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+        email:
+          type: string
+        celular:
+          type: string
+        empresa:
+          type: string
+        rol:
+          type: string
+        activo:
+          type: boolean
+        bloqueadaHasta:
+          type: string
+          format: date-time
+        debeCambiarPassword:
+          type: boolean
+        ultimoAcceso:
+          type: string
+          format: date-time
+        anonimizada:
+          type: boolean
+        creadaEn:
+          type: string
+          format: date-time
+        actividad:
+          $ref: '#/components/schemas/Actividad'
+    SolicitudServicio:
+      type: object
+      properties:
+        nombre:
+          type: string
+        descripcionCorta:
+          type: string
+        imagenUrl:
+          type: string
+        imagenAlt:
+          type: string
+        visible:
+          type: boolean
+    ServicioGestion:
+      type: object
+      properties:
+        servicioId:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+        slug:
+          type: string
+        descripcionCorta:
+          type: string
+        imagenUrl:
+          type: string
+        imagenAlt:
+          type: string
+        orden:
+          type: integer
+          format: int32
+        visible:
+          type: boolean
+        citasUltimos6Meses:
+          type: integer
+          format: int64
+        fasesPlantilla:
+          type: integer
+          format: int32
+    FaseDto:
+      type: object
+      properties:
+        orden:
+          type: integer
+          format: int32
+        nombre:
+          type: string
+        queEs:
+          type: string
+        apruebaCliente:
+          type: boolean
+        pasos:
+          type: array
+          items:
+            $ref: '#/components/schemas/PasoDto'
+    PasoDto:
+      type: object
+      properties:
+        orden:
+          type: integer
+          format: int32
+        titulo:
+          type: string
+        explicacion:
+          type: string
+    PlantillaDto:
+      type: object
+      properties:
+        fases:
+          type: array
+          items:
+            $ref: '#/components/schemas/FaseDto'
+    CambioPermiso:
+      type: object
+      properties:
+        rol:
+          type: string
+          minLength: 1
+        permiso:
+          type: string
+          minLength: 1
+        permitido:
+          type: boolean
+      required:
+        - permiso
+        - permitido
+        - rol
+    SolicitudPermisos:
+      type: object
+      properties:
+        cambios:
+          type: array
+          items:
+            $ref: '#/components/schemas/CambioPermiso'
+      required:
+        - cambios
+    Celda:
+      type: object
+      properties:
+        rol:
+          type: string
+        permitido:
+          type: boolean
+        fijo:
+          type: boolean
+        motivo:
+          type: string
+    FilaPermiso:
+      type: object
+      properties:
+        codigo:
+          type: string
+        nombre:
+          type: string
+        ayuda:
+          type: string
+        regla:
+          type: string
+        grupo:
+          type: string
+        celdas:
+          type: array
+          items:
+            $ref: '#/components/schemas/Celda'
+    Matriz:
+      type: object
+      properties:
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/RolResumen'
+        permisos:
+          type: array
+          items:
+            $ref: '#/components/schemas/FilaPermiso'
+    RolResumen:
+      type: object
+      properties:
+        codigo:
+          type: string
+        nombre:
+          type: string
+        usuarios:
+          type: integer
+          format: int32
+        permisos:
+          type: integer
+          format: int32
+    SolicitudPlan:
+      type: object
+      properties:
+        fases:
+          type: array
+          items:
+            $ref: '#/components/schemas/FaseDto'
+        valorCotizado:
+          type: number
+        condicionesCotizacion:
+          type: string
+        fechaEstimadaEntrega:
+          type: string
+    Comentario:
+      type: object
+      properties:
+        texto:
+          type: string
+        fecha:
+          type: string
+          format: date-time
+    FasePlantilla:
+      type: object
+      properties:
+        orden:
+          type: integer
+          format: int32
+        nombre:
+          type: string
+        queEs:
+          type: string
+        apruebaCliente:
+          type: boolean
+        pasos:
+          type: array
+          items:
+            $ref: '#/components/schemas/PasoPlantilla'
+    PasoPlantilla:
+      type: object
+      properties:
+        orden:
+          type: integer
+          format: int32
+        titulo:
+          type: string
+        explicacion:
+          type: string
+    VistaPlan:
+      type: object
+      properties:
+        codigo:
+          type: string
+        nombre:
+          type: string
+        estado:
+          type: string
+        estadoPlan:
+          type: string
+        cliente:
+          type: string
+        productOwner:
+          type: string
+        servicio:
+          type: string
+        citaCodigo:
+          type: string
+        citaFecha:
+          type: string
+          format: date-time
+        fechaInicio:
+          type: string
+          format: date
+        fechaEstimadaEntrega:
+          type: string
+          format: date
+        valorCotizado:
+          type: number
+        condicionesCotizacion:
+          type: string
+        creadoAt:
+          type: string
+          format: date-time
+        enviadoAt:
+          type: string
+          format: date-time
+        aprobadoAt:
+          type: string
+          format: date-time
+        plazoRespuesta:
+          type: string
+          format: date
+        venceEl:
+          type: string
+          format: date
+        fases:
+          type: array
+          items:
+            $ref: '#/components/schemas/FasePlantilla'
+        porcentajePorFase:
+          type: number
+        ajustesPedidos:
+          $ref: '#/components/schemas/Comentario'
+        rechazo:
+          $ref: '#/components/schemas/Comentario'
+        editable:
+          type: boolean
+    DiaHorario:
+      type: object
+      properties:
+        dia:
+          type: integer
+          format: int32
+        nombre:
+          type: string
+        tramos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tramo'
+    SolicitudHorario:
+      type: object
+      properties:
+        dias:
+          type: array
+          items:
+            $ref: '#/components/schemas/DiaHorario'
+    Tramo:
+      type: object
+      properties:
+        inicio:
+          type: string
+        fin:
+          type: string
+    Horario:
+      type: object
+      properties:
+        dias:
+          type: array
+          items:
+            $ref: '#/components/schemas/DiaHorario'
+    HorarioGuardado:
+      type: object
+      properties:
+        horario:
+          $ref: '#/components/schemas/Horario'
+        citasFueraDelHorario:
+          type: integer
+          format: int32
+    DatosEquipo:
+      type: object
+      properties:
+        productOwnerId:
+          type: string
+          format: uuid
+        integrantes:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatosIntegrante'
+        maxProyectos:
+          type: integer
+          format: int32
+    DatosIntegrante:
+      type: object
+      properties:
+        desarrolladorId:
+          type: string
+          format: uuid
+        rol:
+          type: string
+    EquipoVista:
+      type: object
+      properties:
+        equipoId:
+          type: string
+          format: uuid
+        productOwner:
+          $ref: '#/components/schemas/MiembroVista'
+        integrantes:
+          type: array
+          items:
+            $ref: '#/components/schemas/MiembroVista'
+        proyectosActivos:
+          type: integer
+          format: int32
+        maxProyectos:
+          type: integer
+          format: int32
+    MiembroVista:
+      type: object
+      properties:
+        desarrolladorId:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+        correo:
+          type: string
+        especialidad:
+          type: string
+          enum:
+            - FRONTEND
+            - BACKEND
+            - FULL_STACK
+            - MOVIL
+            - QA
+            - UX_UI
+        activo:
+          type: boolean
+        rol:
+          type: string
+          enum:
+            - PRODUCT_OWNER
+            - FRONTEND
+            - BACKEND
+            - FULL_STACK
+            - MOVIL
+            - QA
+            - UX_UI
+    DatosDesarrollador:
+      type: object
+      properties:
+        nombre:
+          type: string
+        celular:
+          type: string
+        correo:
+          type: string
+        especialidad:
+          type: string
+    DesarrolladorVista:
+      type: object
+      properties:
+        desarrolladorId:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+        correo:
+          type: string
+        celular:
+          type: string
+        especialidad:
+          type: string
+          enum:
+            - FRONTEND
+            - BACKEND
+            - FULL_STACK
+            - MOVIL
+            - QA
+            - UX_UI
+        activo:
+          type: boolean
+        fechaIngreso:
+          type: string
+          format: date
+        tieneCuenta:
+          type: boolean
+        equipo:
+          $ref: '#/components/schemas/EquipoResumen'
+        rol:
+          type: string
+          enum:
+            - PRODUCT_OWNER
+            - FRONTEND
+            - BACKEND
+            - FULL_STACK
+            - MOVIL
+            - QA
+            - UX_UI
+    EquipoResumen:
+      type: object
+      properties:
+        equipoId:
+          type: string
+          format: uuid
+        productOwner:
+          type: string
+    SolicitudPublicar:
+      type: object
+      properties:
+        textos:
+          type: object
+          additionalProperties:
+            type: string
+    ContenidoEdicion:
+      type: object
+      properties:
+        textos:
+          type: array
+          items:
+            $ref: '#/components/schemas/TextoEditable'
+        ultimaPublicacion:
+          $ref: '#/components/schemas/UltimaPublicacion'
+    TextoEditable:
+      type: object
+      properties:
+        clave:
+          type: string
+        seccion:
+          type: string
+        valor:
+          type: string
+        minLongitud:
+          type: integer
+          format: int32
+        maxLongitud:
+          type: integer
+          format: int32
+    UltimaPublicacion:
+      type: object
+      properties:
+        fecha:
+          type: string
+          format: date-time
+        nombre:
+          type: string
+    RespuestaRecuperacionAdmin:
+      type: object
+      properties:
+        enviadoA:
+          type: string
+        expiraEnMinutos:
+          type: integer
+          format: int64
+    ResumenReunion:
+      type: object
+      properties:
+        resumen:
+          type: string
+        quePidio:
+          type: string
+        siguientePaso:
+          type: string
+    ResumenVista:
+      type: object
+      properties:
+        resumen:
+          type: string
+        quePidio:
+          type: string
+        siguientePaso:
+          type: string
+        registradoAt:
+          type: string
+          format: date-time
+    SolicitudVista:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        proyectoCodigo:
+          type: string
+        proyecto:
+          type: string
+        cliente:
+          type: string
+        responsable:
+          type: string
+        fase:
+          type: string
+        motivo:
+          type: string
+        razon:
+          type: string
+        modalidad:
+          type: string
+        opciones:
+          type: array
+          items:
+            type: string
+            format: date-time
+        estado:
+          type: string
+        fechaProgramada:
+          type: string
+          format: date-time
+        enlace:
+          type: string
+        motivoRechazo:
+          type: string
+        enviadaAt:
+          type: string
+          format: date-time
+        resumen:
+          $ref: '#/components/schemas/ResumenVista'
+        puedeCerrar:
+          type: boolean
+    RespuestaImagen:
+      type: object
+      properties:
+        imagenUrl:
+          type: string
+    SolicitudCrear:
+      type: object
+      properties:
+        citaId:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+        alcance:
+          type: string
+        fechaInicio:
+          type: string
+        fechaEstimadaEntrega:
+          type: string
+        equipoId:
+          type: string
+          format: uuid
+    CreadoDto:
+      type: object
+      properties:
+        proyectoId:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        estadoPlan:
+          type: string
+        fases:
+          type: integer
+          format: int32
+    SolicitudReunion:
+      type: object
+      properties:
+        motivo:
+          type: string
+        razon:
+          type: string
+        modalidad:
+          type: string
+        opcion1:
+          type: string
+          format: date-time
+        opcion2:
+          type: string
+          format: date-time
+    SolicitudRechazo:
+      type: object
+      properties:
+        motivo:
+          type: string
+    Respondido:
+      type: object
+      properties:
+        estadoPlan:
+          type: string
+        estado:
+          type: string
+        respuestaId:
+          type: string
+          format: uuid
+    Enviado:
+      type: object
+      properties:
+        estadoPlan:
+          type: string
+        porcentajePorFase:
+          type: number
+        plazoRespuesta:
+          type: string
+          format: date
+        venceEl:
+          type: string
+          format: date
+    SolicitudAprobar:
+      type: object
+      properties:
+        aceptaPlanYCotizacion:
+          type: boolean
+    Aprobado:
+      type: object
+      properties:
+        estadoPlan:
+          type: string
+        estado:
+          type: string
+        planAprobadoAt:
+          type: string
+          format: date-time
+    SolicitudAjustes:
+      type: object
+      properties:
+        comentario:
+          type: string
+    SolicitudMensaje:
+      type: object
+      properties:
+        tema:
+          type: string
+        contenido:
+          type: string
+    MensajeVista:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        autor:
+          type: string
+        rol:
+          type: string
+        esMio:
+          type: boolean
+        tema:
+          type: string
+        contenido:
+          type: string
+        creadoAt:
+          type: string
+          format: date-time
+        editadoAt:
+          type: string
+          format: date-time
+        puedeEditar:
+          type: boolean
+    PasoNuevo:
+      type: object
+      properties:
+        titulo:
+          type: string
+        explicacion:
+          type: string
+    Propuesta:
+      type: object
+      properties:
+        tipo:
+          type: string
+        nombreFase:
+          type: string
+        posicion:
+          type: integer
+          format: int32
+        apruebaCliente:
+          type: boolean
+        pasos:
+          type: array
+          items:
+            $ref: '#/components/schemas/PasoNuevo'
+        faseId:
+          type: string
+          format: uuid
+        pasoId:
+          type: string
+          format: uuid
+        solicitudCambioId:
+          type: string
+          format: uuid
+        tituloPaso:
+          type: string
+        explicacionPaso:
+          type: string
+        motivo:
+          type: string
+        nuevaEntrega:
+          type: string
+        valorAdicional:
+          type: number
+    Creado:
+      type: object
+      properties:
+        cambioId:
+          type: string
+          format: uuid
+        estado:
+          type: string
+        fasesAntes:
+          type: integer
+          format: int32
+        fasesDespues:
+          type: integer
+          format: int32
+        avanceDespues:
+          type: number
+    AdjuntoSubido:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        titulo:
+          type: string
+        tipoMime:
+          type: string
+        tamanoBytes:
+          type: integer
+          format: int32
+        url:
+          type: string
+    SolicitudCambio:
+      type: object
+      properties:
+        tipo:
+          type: string
+        descripcion:
+          type: string
+    CambioPedido:
+      type: object
+      properties:
+        solicitudId:
+          type: string
+          format: uuid
+        tipo:
+          type: string
+        estado:
+          type: string
+        rondasUsadas:
+          type: integer
+          format: int32
+        estadoFase:
+          type: string
+        pasoId:
+          type: string
+          format: uuid
+    SolicitudCorreccion:
+      type: object
+      properties:
+        origen:
+          type: string
+        titulo:
+          type: string
+        explicacion:
+          type: string
+    CorreccionRegistrada:
+      type: object
+      properties:
+        pasoId:
+          type: string
+          format: uuid
+        estadoFase:
+          type: string
+        avancePorcentaje:
+          type: number
+    EntregadaDto:
+      type: object
+      properties:
+        estado:
+          type: string
+        plazoAprobacion:
+          type: string
+          format: date
+        avancePorcentaje:
+          type: number
+        estadoProyecto:
+          type: string
+        garantiaHasta:
+          type: string
+          format: date
+    Aprobada:
+      type: object
+      properties:
+        estado:
+          type: string
+        avancePorcentaje:
+          type: number
+        estadoProyecto:
+          type: string
+        garantiaHasta:
+          type: string
+          format: date
+    SolicitudFestivo:
+      type: object
+      properties:
+        fecha:
+          type: string
+        motivo:
+          type: string
+    CitaAfectada:
+      type: object
+      properties:
+        codigo:
+          type: string
+        hora:
+          type: string
+        estado:
+          type: string
+    FestivoCreado:
+      type: object
+      properties:
+        fecha:
+          type: string
+        motivo:
+          type: string
+        citasAfectadas:
+          type: array
+          items:
+            $ref: '#/components/schemas/CitaAfectada'
+    SolicitudPrueba:
+      type: object
+      properties:
+        para:
+          type: string
+    ResultadoPrueba:
+      type: object
+      properties:
+        canal:
+          type: string
+        mensaje:
+          type: string
+    UrlConexion:
+      type: object
+      properties:
+        url:
+          type: string
+    SolicitudCita:
+      type: object
+      properties:
+        servicioId:
+          type: string
+          format: uuid
+        fechaHora:
+          type: string
+        modalidad:
+          type: string
+        descripcionNecesidad:
+          type: string
+        pais:
+          type: string
+        zonaHoraria:
+          type: string
+    CitaCreada:
+      type: object
+      properties:
+        citaId:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        estado:
+          type: string
+          enum:
+            - PENDIENTE
+            - CONFIRMADA
+            - ATENDIDA
+            - CANCELADA
+        fechaHoraLocal:
+          type: string
+        fechaHoraColombia:
+          type: string
+    SolicitudCuestionario:
+      type: object
+      properties:
+        resumen:
+          type: string
+        descripcionCliente:
+          type: string
+        presupuesto:
+          type: string
+        fechaDeseada:
+          type: string
+        idioma:
+          type: string
+        urgencia:
+          type: string
+    CuestionarioCreado:
+      type: object
+      properties:
+        cuestionarioId:
+          type: string
+          format: uuid
+        citaEstado:
+          type: string
+          enum:
+            - PENDIENTE
+            - CONFIRMADA
+            - ATENDIDA
+            - CANCELADA
+    SolicitudVerificarCorreo:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+      required:
+        - token
+    RespuestaMensaje:
+      type: object
+      properties:
+        mensaje:
+          type: string
+    SolicitudRestablecer:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+        passwordNueva:
+          type: string
+          minLength: 1
+        confirmacion:
+          type: string
+          minLength: 1
+      required:
+        - confirmacion
+        - passwordNueva
+        - token
+    SolicitudRegistro:
+      type: object
+      properties:
+        nombre:
+          type: string
+          maxLength: 60
+          minLength: 3
+          pattern: ^[\p{L} ]+$
+        email:
+          type: string
+          format: email
+          maxLength: 120
+          minLength: 0
+        celular:
+          type: string
+          minLength: 1
+          pattern: ^3\d{9}$
+        empresa:
+          type: string
+          maxLength: 80
+          minLength: 0
+        password:
+          type: string
+          minLength: 1
+        confirmacion:
+          type: string
+          minLength: 1
+        aceptaDatos:
+          type: boolean
+      required:
+        - aceptaDatos
+        - celular
+        - confirmacion
+        - email
+        - nombre
+        - password
+    RespuestaRegistro:
+      type: object
+      properties:
+        usuarioId:
+          type: string
+          format: uuid
+        rol:
+          type: string
+        nombre:
+          type: string
+    SolicitudRecuperacion:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+      required:
+        - email
+    SolicitudLogin:
+      type: object
+      properties:
+        email:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          minLength: 1
+        recordarme:
+          type: boolean
+      required:
+        - email
+        - password
+    RespuestaIngreso:
+      type: object
+      properties:
+        rol:
+          type: string
+        nombre:
+          type: string
+        debeCambiarPassword:
+          type: boolean
+    SolicitudCompletar:
+      type: object
+      properties:
+        nombre:
+          type: string
+          maxLength: 60
+          minLength: 3
+          pattern: ^[\p{L} ]+$
+        celular:
+          type: string
+          minLength: 1
+          pattern: ^3\d{9}$
+        empresa:
+          type: string
+          maxLength: 80
+          minLength: 0
+        aceptaDatos:
+          type: boolean
+      required:
+        - celular
+        - nombre
+    RespuestaCompletar:
+      type: object
+      properties:
+        usuarioId:
+          type: string
+          format: uuid
+        rol:
+          type: string
+        nombre:
+          type: string
+    SolicitudCambioPassword:
+      type: object
+      properties:
+        passwordActual:
+          type: string
+          minLength: 1
+        passwordNueva:
+          type: string
+          minLength: 1
+        confirmacion:
+          type: string
+          minLength: 1
+      required:
+        - confirmacion
+        - passwordActual
+        - passwordNueva
+    SolicitudActivo:
+      type: object
+      properties:
+        activo:
+          type: boolean
+      required:
+        - activo
+    RespuestaSolicitud:
+      type: object
+      properties:
+        accion:
+          type: string
+        opcion:
+          type: integer
+          format: int32
+        enlace:
+          type: string
+        motivo:
+          type: string
+    SolicitudVisibilidad:
+      type: object
+      properties:
+        visible:
+          type: boolean
+    SolicitudOrden:
+      type: object
+      properties:
+        direccion:
+          type: integer
+          format: int32
+    SolicitudEditar:
+      type: object
+      properties:
+        nombre:
+          type: string
+        alcance:
+          type: string
+        fechaEstimadaEntrega:
+          type: string
+        equipoId:
+          type: string
+          format: uuid
+        motivo:
+          type: string
+    CambioFechaDto:
+      type: object
+      properties:
+        cambioId:
+          type: string
+          format: uuid
+        estado:
+          type: string
+        nuevaFecha:
+          type: string
+          format: date
+    ClienteDto:
+      type: object
+      properties:
+        clienteId:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+        correo:
+          type: string
+    EquipoProyectoDto:
+      type: object
+      properties:
+        equipoId:
+          type: string
+          format: uuid
+        productOwner:
+          type: string
+        proyectosActivos:
+          type: integer
+          format: int32
+        maxProyectos:
+          type: integer
+          format: int32
+    FaseActualDto:
+      type: object
+      properties:
+        orden:
+          type: integer
+          format: int32
+        nombre:
+          type: string
+    ProyectoDto:
+      type: object
+      properties:
+        proyectoId:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        nombre:
+          type: string
+        alcance:
+          type: string
+        citaId:
+          type: string
+          format: uuid
+        cliente:
+          $ref: '#/components/schemas/ClienteDto'
+        servicioId:
+          type: string
+          format: uuid
+        servicio:
+          type: string
+        equipo:
+          $ref: '#/components/schemas/EquipoProyectoDto'
+        fechaInicio:
+          type: string
+          format: date
+        fechaEstimadaEntrega:
+          type: string
+          format: date
+        estado:
+          type: string
+        estadoPlan:
+          type: string
+        valorCotizado:
+          type: number
+        planPlazoRespuesta:
+          type: string
+          format: date
+        planVenceEl:
+          type: string
+          format: date
+        avancePorcentaje:
+          type: number
+        fases:
+          type: integer
+          format: int32
+        faseActual:
+          $ref: '#/components/schemas/FaseActualDto'
+        motivoEstado:
+          type: string
+        garantiaHasta:
+          type: string
+          format: date
+        finalizadoAt:
+          type: string
+          format: date-time
+        creadoAt:
+          type: string
+          format: date-time
+        actualizadoAt:
+          type: string
+          format: date-time
+        ultimoAvance:
+          type: string
+          format: date
+        riesgo:
+          type: string
+        enRiesgo:
+          type: boolean
+    ProyectoEditado:
+      type: object
+      properties:
+        proyecto:
+          $ref: '#/components/schemas/ProyectoDto'
+        cambioFecha:
+          $ref: '#/components/schemas/CambioFechaDto'
+    SolicitudEstado:
+      type: object
+      properties:
+        estado:
+          type: string
+        motivo:
+          type: string
+        equipoId:
+          type: string
+          format: uuid
+    SolicitudPaso:
+      type: object
+      properties:
+        estado:
+          type: string
+        nota:
+          type: string
+    PasoRegistrado:
+      type: object
+      properties:
+        pasoId:
+          type: string
+          format: uuid
+        hechoAt:
+          type: string
+          format: date-time
+        pasosHechos:
+          type: string
+    SolicitudConfirmar:
+      type: object
+      properties:
+        enlaceReunion:
+          type: string
+        nota:
+          type: string
+    ConfirmacionCita:
+      type: object
+      properties:
+        citaId:
+          type: string
+          format: uuid
+        estado:
+          type: string
+          enum:
+            - PENDIENTE
+            - CONFIRMADA
+            - ATENDIDA
+            - CANCELADA
+        confirmadaAt:
+          type: string
+          format: date-time
+    SolicitudCancelar:
+      type: object
+      properties:
+        motivo:
+          type: string
+    CitaCancelada:
+      type: object
+      properties:
+        citaId:
+          type: string
+          format: uuid
+        estado:
+          type: string
+          enum:
+            - PENDIENTE
+            - CONFIRMADA
+            - ATENDIDA
+            - CANCELADA
+        canceladaAt:
+          type: string
+          format: date-time
+    SolicitudCancelarAdmin:
+      type: object
+      properties:
+        motivo:
+          type: string
+    CitaGestion:
+      type: object
+      properties:
+        citaId:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        servicioId:
+          type: string
+          format: uuid
+        servicio:
+          type: string
+        estado:
+          type: string
+          enum:
+            - PENDIENTE
+            - CONFIRMADA
+            - ATENDIDA
+            - CANCELADA
+        modalidad:
+          type: string
+        fechaHoraLocal:
+          type: string
+        fechaHoraColombia:
+          type: string
+        pais:
+          type: string
+        zonaHoraria:
+          type: string
+        descripcionNecesidad:
+          type: string
+        enlaceReunion:
+          type: string
+        notaCliente:
+          type: string
+        notaAsignacion:
+          type: string
+        motivoCancelacion:
+          type: string
+        cliente:
+          $ref: '#/components/schemas/Persona'
+        equipo:
+          $ref: '#/components/schemas/EquipoCita'
+        tieneCuestionario:
+          type: boolean
+        confirmadaAt:
+          type: string
+          format: date-time
+        atendidaAt:
+          type: string
+          format: date-time
+        canceladaAt:
+          type: string
+          format: date-time
+        canceladaPor:
+          type: string
+    EquipoCita:
+      type: object
+      properties:
+        equipoId:
+          type: string
+          format: uuid
+        productOwner:
+          type: string
+        emailProductOwner:
+          type: string
+        integrantes:
+          type: integer
+          format: int32
+        proyectosActivos:
+          type: integer
+          format: int32
+        maxProyectos:
+          type: integer
+          format: int32
+    Persona:
+      type: object
+      properties:
+        nombre:
+          type: string
+        email:
+          type: string
+    SolicitudAsignar:
+      type: object
+      properties:
+        equipoId:
+          type: string
+          format: uuid
+        nota:
+          type: string
+    Rechazo:
+      type: object
+      properties:
+        motivo:
+          type: string
+    Aceptado:
+      type: object
+      properties:
+        estado:
+          type: string
+        fases:
+          type: integer
+          format: int32
+        avancePorcentaje:
+          type: number
+        fechaEstimadaEntrega:
+          type: string
+          format: date
+        valorTotal:
+          type: number
+    ServicioPublico:
+      type: object
+      properties:
+        servicioId:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+        slug:
+          type: string
+        descripcionCorta:
+          type: string
+        imagenUrl:
+          type: string
+        imagenAlt:
+          type: string
+    ListaProyectos:
+      type: object
+      properties:
+        proyectos:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProyectoDto'
+        porFiltro:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int32
+        pagina:
+          type: integer
+          format: int32
+        tamano:
+          type: integer
+          format: int32
+        totalFiltrados:
+          type: integer
+          format: int32
+        totalPaginas:
+          type: integer
+          format: int32
+    AdjuntoVista:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        titulo:
+          type: string
+        tipoMime:
+          type: string
+        tamanoBytes:
+          type: integer
+          format: int32
+        url:
+          type: string
+    CambioVista:
+      type: object
+      properties:
+        tipo:
+          type: string
+        descripcion:
+          type: string
+        estado:
+          type: string
+        creadoAt:
+          type: string
+          format: date-time
+    DetalleProyecto:
+      type: object
+      properties:
+        codigo:
+          type: string
+        nombre:
+          type: string
+        servicio:
+          type: string
+        citaCodigo:
+          type: string
+        estado:
+          type: string
+        estadoPlan:
+          type: string
+        avancePorcentaje:
+          type: number
+        fechaInicio:
+          type: string
+          format: date
+        fechaEstimadaEntrega:
+          type: string
+          format: date
+        garantiaHasta:
+          type: string
+          format: date
+        faseActual:
+          $ref: '#/components/schemas/FaseActual'
+        pasosHechos:
+          type: integer
+          format: int32
+        ultimoPaso:
+          $ref: '#/components/schemas/UltimoPaso'
+        cliente:
+          type: string
+        clienteCorreo:
+          type: string
+        productOwner:
+          type: string
+        productOwnerCorreo:
+          type: string
+        equipo:
+          type: array
+          items:
+            $ref: '#/components/schemas/Persona'
+        puedeRegistrar:
+          type: boolean
+        fases:
+          type: array
+          items:
+            $ref: '#/components/schemas/FaseVista'
+    FaseActual:
+      type: object
+      properties:
+        orden:
+          type: integer
+          format: int32
+        nombre:
+          type: string
+    FaseVista:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        orden:
+          type: integer
+          format: int32
+        nombre:
+          type: string
+        queEs:
+          type: string
+        apruebaCliente:
+          type: boolean
+        estado:
+          type: string
+        porcentaje:
+          type: number
+        iniciadaAt:
+          type: string
+          format: date-time
+        entregadaAt:
+          type: string
+          format: date-time
+        aprobadaAt:
+          type: string
+          format: date-time
+        rondasAjusteUsadas:
+          type: integer
+          format: int32
+        aprobacionAutomatica:
+          type: boolean
+        plazoAprobacion:
+          type: string
+          format: date
+        pasosHechos:
+          type: integer
+          format: int32
+        pasosTotal:
+          type: integer
+          format: int32
+        pasos:
+          type: array
+          items:
+            $ref: '#/components/schemas/PasoVista'
+        cambios:
+          type: array
+          items:
+            $ref: '#/components/schemas/CambioVista'
+    PasoVista:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        orden:
+          type: integer
+          format: int32
+        tipo:
+          type: string
+        titulo:
+          type: string
+        explicacion:
+          type: string
+        origen:
+          type: string
+        estado:
+          type: string
+        nota:
+          type: string
+        hechoAt:
+          type: string
+          format: date-time
+        adjuntos:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdjuntoVista'
+    UltimoPaso:
+      type: object
+      properties:
+        fecha:
+          type: string
+          format: date-time
+        titulo:
+          type: string
+    SolicitudesDelProyecto:
+      type: object
+      properties:
+        puedeSolicitar:
+          type: boolean
+        motivos:
+          type: array
+          items:
+            type: string
+        solicitudes:
+          type: array
+          items:
+            $ref: '#/components/schemas/SolicitudVista'
+    Hilo:
+      type: object
+      properties:
+        proyecto:
+          type: string
+        puedeEscribir:
+          type: boolean
+        escribeConTema:
+          type: boolean
+        temas:
+          type: array
+          items:
+            type: string
+        mensajes:
+          type: array
+          items:
+            $ref: '#/components/schemas/MensajeVista'
+    AlcancePorCotizar:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        fase:
+          type: string
+        descripcion:
+          type: string
+        creadaAt:
+          type: string
+          format: date-time
+    CambiosDelProyecto:
+      type: object
+      properties:
+        puedeProponer:
+          type: boolean
+        hayCambioAbierto:
+          type: boolean
+        alcancesPorCotizar:
+          type: array
+          items:
+            $ref: '#/components/schemas/AlcancePorCotizar'
+        cambios:
+          type: array
+          items:
+            $ref: '#/components/schemas/CambioVista'
+        valorCotizado:
+          type: number
+        valorAdicionalAceptado:
+          type: number
+        valorTotal:
+          type: number
+    ProyectoPropio:
+      type: object
+      properties:
+        codigo:
+          type: string
+        nombre:
+          type: string
+        servicio:
+          type: string
+        estado:
+          type: string
+        estadoPlan:
+          type: string
+        cliente:
+          type: string
+        productOwner:
+          type: string
+        fechaEstimadaEntrega:
+          type: string
+          format: date
+        valorCotizado:
+          type: number
+        avancePorcentaje:
+          type: number
+        fases:
+          type: integer
+          format: int32
+        faseActualOrden:
+          type: integer
+          format: int32
+        faseActualNombre:
+          type: string
+        plazoRespuesta:
+          type: string
+          format: date
+        venceEl:
+          type: string
+          format: date
+        porHacer:
+          type: string
+    EquipoDto:
+      type: object
+      properties:
+        equipoId:
+          type: string
+          format: uuid
+        productOwner:
+          type: string
+        integrantes:
+          type: integer
+          format: int32
+        proyectosActivos:
+          type: integer
+          format: int32
+        maxProyectos:
+          type: integer
+          format: int32
+        cupoLibre:
+          type: integer
+          format: int32
+    CitaAtendidaDto:
+      type: object
+      properties:
+        citaId:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        cliente:
+          type: string
+        correoCliente:
+          type: string
+        servicioId:
+          type: string
+          format: uuid
+        servicio:
+          type: string
+        fechaHora:
+          type: string
+          format: date-time
+        equipoId:
+          type: string
+          format: uuid
+        productOwner:
+          type: string
+        proyecto:
+          type: string
+    Bandeja:
+      type: object
+      properties:
+        noLeidas:
+          type: integer
+          format: int64
+        notificaciones:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotificacionVista'
+    NotificacionVista:
+      type: object
+      properties:
+        notificacionId:
+          type: string
+          format: uuid
+        tipo:
+          type: string
+        titulo:
+          type: string
+        mensaje:
+          type: string
+        enlace:
+          type: string
+        leida:
+          type: boolean
+        fecha:
+          type: string
+          format: date-time
+    FestivoVista:
+      type: object
+      properties:
+        fecha:
+          type: string
+        motivo:
+          type: string
+        pasado:
+          type: boolean
+    ActividadVista:
+      type: object
+      properties:
+        fecha:
+          type: string
+          format: date-time
+        usuario:
+          type: string
+        categoria:
+          type: string
+        accion:
+          type: string
+        entidad:
+          type: string
+        entidadId:
+          type: string
+    Alerta:
+      type: object
+      properties:
+        id:
+          type: string
+        nivel:
+          type: string
+        titulo:
+          type: string
+        texto:
+          type: string
+        enlace:
+          type: string
+        accion:
+          type: string
+    Conteos:
+      type: object
+      properties:
+        citasSemana:
+          type: integer
+          format: int32
+        citasSinAsignar:
+          type: integer
+          format: int32
+        planesPorAprobar:
+          type: integer
+          format: int32
+        cambiosPorAutorizar:
+          type: integer
+          format: int32
+        fasesPorAprobar:
+          type: integer
+          format: int32
+        fasesVencidas:
+          type: integer
+          format: int32
+        proyectosEnGarantia:
+          type: integer
+          format: int32
+        garantiasCumplidas:
+          type: integer
+          format: int32
+        solicitudesPendientes:
+          type: integer
+          format: int32
+        proyectosActivos:
+          type: integer
+          format: int32
+        capacidad:
+          type: integer
+          format: int32
+    EstadosVista:
+      type: object
+      properties:
+        pendientes:
+          type: integer
+          format: int32
+        confirmadas:
+          type: integer
+          format: int32
+        atendidas:
+          type: integer
+          format: int32
+        canceladas:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int32
+        promedioDiasParaConfirmar:
+          type: number
+          format: double
+    IndicadorCitas:
+      type: object
+      properties:
+        etiqueta:
+          type: string
+        total:
+          type: integer
+          format: int32
+        anterior:
+          type: integer
+          format: int32
+        variacion:
+          type: integer
+          format: int32
+        etiquetaAnterior:
+          type: string
+    IndicadorConversion:
+      type: object
+      properties:
+        proyectos:
+          type: integer
+          format: int32
+        citas:
+          type: integer
+          format: int32
+        porcentaje:
+          type: integer
+          format: int32
+    IndicadorEntregas:
+      type: object
+      properties:
+        aTiempo:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int32
+        porcentaje:
+          type: integer
+          format: int32
+        anio:
+          type: integer
+          format: int32
+    IndicadorProyectos:
+      type: object
+      properties:
+        activos:
+          type: integer
+          format: int32
+        capacidad:
+          type: integer
+          format: int32
+        porcentaje:
+          type: integer
+          format: int32
+        planesPorAprobar:
+          type: integer
+          format: int32
+    Indicadores:
+      type: object
+      properties:
+        citas:
+          $ref: '#/components/schemas/IndicadorCitas'
+        conversion:
+          $ref: '#/components/schemas/IndicadorConversion'
+        proyectos:
+          $ref: '#/components/schemas/IndicadorProyectos'
+        entregas:
+          $ref: '#/components/schemas/IndicadorEntregas'
+    MesVista:
+      type: object
+      properties:
+        mes:
+          type: string
+        etiqueta:
+          type: string
+        citas:
+          type: integer
+          format: int32
+        parcial:
+          type: boolean
+    ServicioVista:
+      type: object
+      properties:
+        servicio:
+          type: string
+        citas:
+          type: integer
+          format: int32
+    Tablero:
+      type: object
+      properties:
+        generadoAt:
+          type: string
+          format: date-time
+        corte:
+          type: string
+          format: date
+        periodo:
+          type: string
+        etiquetaPeriodo:
+          type: string
+        sinDatos:
+          type: boolean
+        indicadores:
+          $ref: '#/components/schemas/Indicadores'
+        conteos:
+          $ref: '#/components/schemas/Conteos'
+        alertas:
+          type: array
+          items:
+            $ref: '#/components/schemas/Alerta'
+        citasPorMes:
+          type: array
+          items:
+            $ref: '#/components/schemas/MesVista'
+        carga:
+          type: array
+          items:
+            $ref: '#/components/schemas/EquipoVista'
+        proyectosPorFase:
+          type: array
+          items:
+            $ref: '#/components/schemas/FaseVista'
+        servicios:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServicioVista'
+        citasPorEstado:
+          $ref: '#/components/schemas/EstadosVista'
+        actividad:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActividadVista'
+    EstadoCorreo:
+      type: object
+      properties:
+        configurado:
+          type: boolean
+        conectado:
+          type: boolean
+        cuenta:
+          type: string
+        estado:
+          type: string
+        conectadoEn:
+          type: string
+          format: date-time
+        ultimoError:
+          type: string
+        ultimoErrorEn:
+          type: string
+          format: date-time
+    ContenidoPublico:
+      type: object
+      properties:
+        textos:
+          type: object
+          additionalProperties:
+            type: string
+    CitaPropia:
+      type: object
+      properties:
+        citaId:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        servicioId:
+          type: string
+          format: uuid
+        servicio:
+          type: string
+        estado:
+          type: string
+          enum:
+            - PENDIENTE
+            - CONFIRMADA
+            - ATENDIDA
+            - CANCELADA
+        modalidad:
+          type: string
+        fechaHoraLocal:
+          type: string
+        fechaHoraColombia:
+          type: string
+        pais:
+          type: string
+        zonaHoraria:
+          type: string
+        descripcionNecesidad:
+          type: string
+        enlaceReunion:
+          type: string
+        motivoCancelacion:
+          type: string
+        puedeCancelar:
+          type: boolean
+    CuestionarioVista:
+      type: object
+      properties:
+        cuestionarioId:
+          type: string
+          format: uuid
+        citaId:
+          type: string
+          format: uuid
+        resumen:
+          type: string
+        descripcionCliente:
+          type: string
+        presupuesto:
+          type: string
+        fechaDeseada:
+          type: string
+        idioma:
+          type: string
+        urgencia:
+          type: string
+        registradoAt:
+          type: string
+          format: date-time
+    ListaCitas:
+      type: object
+      properties:
+        citas:
+          type: array
+          items:
+            $ref: '#/components/schemas/CitaGestion'
+        porEstado:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int32
+        sinEquipo:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int32
+        pagina:
+          type: integer
+          format: int32
+        tamano:
+          type: integer
+          format: int32
+        totalFiltradas:
+          type: integer
+          format: int32
+        totalPaginas:
+          type: integer
+          format: int32
+    EquipoParaAsignar:
+      type: object
+      properties:
+        equipoId:
+          type: string
+          format: uuid
+        productOwner:
+          type: string
+        integrantes:
+          type: integer
+          format: int32
+        proyectosActivos:
+          type: integer
+          format: int32
+        maxProyectos:
+          type: integer
+          format: int32
+        citasProximas:
+          type: integer
+          format: int32
+    Franja:
+      type: object
+      properties:
+        fecha:
+          type: string
+          format: date
+        hora:
+          type: string
+        fechaHora:
+          type: string
+        horaColombia:
+          type: string
+        estado:
+          type: string
+          enum:
+            - LIBRE
+            - OCUPADO
+            - NO_HABIL
+        tuya:
+          type: boolean
+    RespuestaYo:
+      type: object
+      properties:
+        usuarioId:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+        email:
+          type: string
+        rol:
+          type: string
+        permisos:
+          type: array
+          items:
+            type: string
+        debeCambiarPassword:
+          type: boolean
+        emailVerificado:
+          type: boolean
+    Proveedor:
+      type: object
+      properties:
+        codigo:
+          type: string
+        nombre:
+          type: string
+        url:
+          type: string
+    DatosPendientes:
+      type: object
+      properties:
+        proveedor:
+          type: string
+        nombre:
+          type: string
+        email:
+          type: string
+    Cambio:
+      type: object
+      properties:
+        campo:
+          type: string
+        anterior: {}
+        nuevo: {}
+    Pagina:
+      type: object
+      properties:
+        registros:
+          type: array
+          items:
+            $ref: '#/components/schemas/Registro'
+        pagina:
+          type: integer
+          format: int32
+        tamano:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+        totalPaginas:
+          type: integer
+          format: int32
+        porCategoria:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int64
+    Registro:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        fecha:
+          type: string
+          format: date-time
+        usuario:
+          $ref: '#/components/schemas/Persona'
+        categoria:
+          type: string
+        accion:
+          type: string
+        entidad:
+          type: string
+        entidadId:
+          type: string
+        elemento:
+          type: string
+        cambios:
+          type: array
+          items:
+            $ref: '#/components/schemas/Cambio'
+        ip:
+          type: string
+        agente:
+          type: string
+        alerta:
+          type: boolean
+    CategoriaVisible:
+      type: object
+      properties:
+        valor:
+          type: string
+        nombre:
+          type: string
+    Resumen:
+      type: object
+      properties:
+        eventosHoy:
+          type: integer
+          format: int64
+        alertasSemana:
+          type: integer
+          format: int64
+        cambiosPermisosMes:
+          type: integer
+          format: int64
+        usuarios:
+          type: array
+          items:
+            $ref: '#/components/schemas/Persona'
+        categorias:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoriaVisible'
