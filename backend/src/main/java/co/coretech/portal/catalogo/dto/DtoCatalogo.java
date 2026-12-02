@@ -19,7 +19,7 @@ public final class DtoCatalogo {
     private DtoCatalogo() {
     }
 
-    /** Tarjeta del catálogo público (flujo 1 de docs/04-api.md). */
+    /** Tarjeta del catálogo público (flujo 1 de prototipo/docs/hito-1/04-api.md). */
     public record ServicioPublico(UUID servicioId, String nombre, String slug, String descripcionCorta, String imagenUrl, String imagenAlt) {
 
         public static ServicioPublico de(Servicio s) {

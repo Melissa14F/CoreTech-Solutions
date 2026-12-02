@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Convierte un error de PostgreSQL (restricción o disparador) en la respuesta HTTP de la tabla de
- * docs/04-api.md. Busca el {@link PSQLException} en la cadena de causas, porque llega envuelto por
+ * prototipo/docs/hito-1/04-api.md. Busca el {@link PSQLException} en la cadena de causas, porque llega envuelto por
  * Spring, Hibernate o la transacción (los disparadores diferidos fallan al confirmar).
  * <p>
  * La restricción se identifica por su nombre; el disparador, por la función que hizo el RAISE, que

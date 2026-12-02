@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Tabla "Errores de la base de datos → respuesta HTTP" de docs/04-api.md (decisión D-25).
+ * Tabla "Errores de la base de datos → respuesta HTTP" de prototipo/docs/hito-1/04-api.md (decisión D-25).
  * <p>
  * El servicio valida cada regla antes de guardar; esta tabla se usa cuando la base es la que la
  * detecta (por ejemplo, dos peticiones a la vez). Si cambia una restricción o un disparador,

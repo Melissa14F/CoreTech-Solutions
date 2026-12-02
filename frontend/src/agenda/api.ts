@@ -4,7 +4,7 @@ export type EstadoFranja = 'LIBRE' | 'OCUPADO' | 'NO_HABIL';
 export type EstadoCita = 'PENDIENTE' | 'CONFIRMADA' | 'ATENDIDA' | 'CANCELADA';
 export type Modalidad = 'PRESENCIAL' | 'VIRTUAL';
 
-/** Una franja de una hora de GET /citas/disponibilidad (docs/04-api.md, flujo 1). */
+/** Una franja de una hora de GET /citas/disponibilidad (prototipo/docs/hito-1/04-api.md, flujo 1). */
 export interface Franja {
   /** Día en la zona del cliente (AAAA-MM-DD). */
   fecha: string;

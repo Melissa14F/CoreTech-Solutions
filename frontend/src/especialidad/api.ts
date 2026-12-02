@@ -1,6 +1,6 @@
 import { api } from '../api/cliente';
 
-/** Peticiones de Desarrolladores (HU-25) y Equipos (HU-26). Contrato: docs/04-api.md, flujo "Especialidad". */
+/** Peticiones de Desarrolladores (HU-25) y Equipos (HU-26). Contrato: prototipo/docs/hito-1/04-api.md, flujo "Especialidad". */
 
 export type Especialidad = 'FRONTEND' | 'BACKEND' | 'FULL_STACK' | 'MOVIL' | 'QA' | 'UX_UI';
 export type RolEquipo = Especialidad | 'PRODUCT_OWNER';

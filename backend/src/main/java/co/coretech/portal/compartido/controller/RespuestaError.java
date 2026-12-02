@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * Cuerpo de toda respuesta de error de la API: {@code { "errores": [{ "campo", "mensaje" }] }}
- * (docs/04-api.md). Los mensajes son los mismos que muestra el prototipo bajo cada campo.
+ * (prototipo/docs/hito-1/04-api.md). Los mensajes son los mismos que muestra el prototipo bajo cada campo.
  */
 public record RespuestaError(List<ErrorCampo> errores) {
 

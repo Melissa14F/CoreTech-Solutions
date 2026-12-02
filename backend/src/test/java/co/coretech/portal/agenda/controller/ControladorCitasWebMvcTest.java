@@ -48,7 +48,7 @@ import co.coretech.portal.compartido.controller.ConfiguracionErroresPrueba;
  * {@code { "errores": [{ "campo", "mensaje" }] }}). El servicio es simulado (@MockitoBean): aquí no hay reglas ni base de datos.
  * <p>
  * Nota sobre el 400 de la guía: en este proyecto TODA validación de entrada responde <b>422</b> con el esquema estándar
- * (docs/04-api.md: «Validación (datos inválidos o regla fija) → 422»), también un cuerpo que ni siquiera es JSON. Un 400 solo lo
+ * (prototipo/docs/hito-1/04-api.md: «Validación (datos inválidos o regla fija) → 422»), también un cuerpo que ni siquiera es JSON. Un 400 solo lo
  * daría un parámetro de ruta mal formado. Por eso las pruebas de validación esperan 422, no 400.
  * Los permisos ({@code @PreAuthorize}) se prueban con la seguridad real en AccesoTest e InventarioEndpointsTest.
  */

@@ -13,7 +13,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
- * Cuerpos de las peticiones y respuestas de /api/v1/auth y /api/v1/usuarios (docs/04-api.md, flujo 2).
+ * Cuerpos de las peticiones y respuestas de /api/v1/auth y /api/v1/usuarios (prototipo/docs/hito-1/04-api.md, flujo 2).
  * Los mensajes son los del prototipo (registro.html, login.html, cambiar-contrasena.html).
  * La política de contraseña (RN-22) la valida el servicio, no estas anotaciones.
  */

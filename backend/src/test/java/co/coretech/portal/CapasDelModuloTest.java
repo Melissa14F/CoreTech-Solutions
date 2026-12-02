@@ -15,7 +15,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
- * Las capas DENTRO de cada módulo (docs/06-arquitectura.md, reglas de dependencia). {@link ModularidadTest} vigila los límites
+ * Las capas DENTRO de cada módulo (prototipo/docs/hito-1/06-arquitectura.md, reglas de dependencia). {@link ModularidadTest} vigila los límites
  * ENTRE módulos; esta vigila que dentro de uno se respete el sentido: controller → service → repository, y todas pueden usar domain.
  * <ul>
  *   <li>{@code controller} no importa {@code repository}: un controlador o un DTO nunca toca un repositorio ni sus tipos.</li>

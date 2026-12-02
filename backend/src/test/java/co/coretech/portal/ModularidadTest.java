@@ -6,7 +6,7 @@ import org.springframework.modulith.docs.Documenter;
 
 /**
  * Falla si un módulo usa clases internas de otro (subpaquetes web, aplicacion, dominio, datos)
- * o si hay ciclos entre módulos. Ver reglas de dependencia en docs/06-arquitectura.md.
+ * o si hay ciclos entre módulos. Ver reglas de dependencia en prototipo/docs/hito-1/06-arquitectura.md.
  */
 class ModularidadTest {
 

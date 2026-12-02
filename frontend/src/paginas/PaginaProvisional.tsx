@@ -5,7 +5,7 @@ import type { Pantalla } from '../rutas/mapa';
 
 /**
  * Página provisional de P04: dice qué pantalla es, qué HU la construyen y cuál es su referencia en el
- * prototipo. Cada una se reemplaza por la pantalla real en el paso de su HU (docs/09-prompts-desarrollo.md).
+ * prototipo. Cada una se reemplaza por la pantalla real en el paso de su HU (prototipo/docs/hito-1/09-prompts-desarrollo.md).
  */
 export function PaginaProvisional({ pantalla }: { pantalla: Pantalla }) {
   useTituloDocumento(pantalla.titulo);

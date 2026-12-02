@@ -70,7 +70,7 @@ public class ServicioRecuperacion {
                 .ifPresent(u -> emitir(u, "Pidió un enlace para restablecer su contraseña", true));
     }
 
-    /** El administrador envía el enlace a una cuenta (HU-20, flujo 2 de docs/04-api.md). */
+    /** El administrador envía el enlace a una cuenta (HU-20, flujo 2 de prototipo/docs/hito-1/04-api.md). */
     @Transactional
     public String solicitarPorAdministrador(UUID usuarioId) {
         Usuario usuario = usuarios.findById(usuarioId).orElseThrow(() -> new NoEncontradoException("Usuario no encontrado"));

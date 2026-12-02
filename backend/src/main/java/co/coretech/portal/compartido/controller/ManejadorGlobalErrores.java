@@ -36,11 +36,11 @@ import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Path;
 
 /**
- * Convierte cualquier error en la respuesta de docs/04-api.md: {@code { "errores": [{ "campo", "mensaje" }] }}.
+ * Convierte cualquier error en la respuesta de prototipo/docs/hito-1/04-api.md: {@code { "errores": [{ "campo", "mensaje" }] }}.
  * <ul>
  *   <li>Validación de datos → 422 con un error por campo.</li>
  *   <li>Excepciones de negocio → 404, 403, 409, 422 o 423 según su tipo.</li>
- *   <li>Restricciones y disparadores de PostgreSQL → la tabla de docs/04-api.md ({@link TraductorErroresBaseDatos}).</li>
+ *   <li>Restricciones y disparadores de PostgreSQL → la tabla de prototipo/docs/hito-1/04-api.md ({@link TraductorErroresBaseDatos}).</li>
  *   <li>Cualquier otro error → 500 con un mensaje genérico; el detalle va solo al log.</li>
  * </ul>
  * Nunca se devuelve 500 por una regla de negocio ni se muestra al usuario el texto técnico de la base.

@@ -66,5 +66,5 @@ export function abrirEn(ruta: string) {
   return enrutador;
 }
 
-/** Error de la API con el formato de docs/04-api.md. */
+/** Error de la API con el formato de prototipo/docs/hito-1/04-api.md. */
 export const errores = (...lista: { campo?: string; mensaje: string }[]) => ({ errores: lista });

@@ -3,14 +3,14 @@ import {
   aEnvio, aEnvioPlan, type CotizacionEditable, type FaseApi, type FaseEditable, type PlanProyecto,
 } from './plan';
 
-/** Peticiones de la plantilla de fases de un servicio (HU-27). Contrato: docs/04-api.md, flujo "Crear proyecto". */
+/** Peticiones de la plantilla de fases de un servicio (HU-27). Contrato: prototipo/docs/hito-1/04-api.md, flujo "Crear proyecto". */
 export const plantillas = {
   obtener: (servicioId: string) => api.obtener<{ fases: FaseApi[] }>(`/servicios/${servicioId}/plantilla`),
   guardar: (servicioId: string, fases: FaseEditable[]) =>
     api.reemplazar<{ fases: FaseApi[] }>(`/servicios/${servicioId}/plantilla`, aEnvio(fases)),
 };
 
-/** Peticiones del plan de trabajo y la cotización de un proyecto (HU-28, HU-29). Contrato: docs/04-api.md, flujo 4. */
+/** Peticiones del plan de trabajo y la cotización de un proyecto (HU-28, HU-29). Contrato: prototipo/docs/hito-1/04-api.md, flujo 4. */
 export interface PlanEnviado {
   estadoPlan: 'ENVIADO';
   porcentajePorFase: number;

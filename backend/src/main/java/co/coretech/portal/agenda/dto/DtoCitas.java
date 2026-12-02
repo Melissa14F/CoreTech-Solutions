@@ -12,7 +12,7 @@ import co.coretech.portal.especialidad.EquipoConsultas;
 import co.coretech.portal.agenda.domain.Cita;
 import co.coretech.portal.agenda.domain.EstadoCita;
 
-/** Cuerpos de /api/v1/citas (flujo 1 de docs/04-api.md, HU-01 y HU-08). */
+/** Cuerpos de /api/v1/citas (flujo 1 de prototipo/docs/hito-1/04-api.md, HU-01 y HU-08). */
 public final class DtoCitas {
 
     private static final ZoneId COLOMBIA = ZoneId.of("America/Bogota");

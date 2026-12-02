@@ -8,7 +8,7 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 /**
  * Punto de entrada de la API del portal de CoreTech Solutions.
  * Monolito modular: cada paquete directo de {@code co.coretech.portal} es un módulo
- * (ver {@code docs/06-arquitectura.md}).
+ * (ver {@code prototipo/docs/hito-1/06-arquitectura.md}).
  */
 @SpringBootApplication(exclude = UserDetailsServiceAutoConfiguration.class) // la sesión es el JWT de la cookie, no hay usuario en memoria
 @ConfigurationPropertiesScan

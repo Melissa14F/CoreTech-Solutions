@@ -1,5 +1,5 @@
 /**
- * Cliente HTTP de la API (/api/v1). Reglas de docs/04-api.md:
+ * Cliente HTTP de la API (/api/v1). Reglas de prototipo/docs/hito-1/04-api.md:
  * - La sesión viaja en una cookie HttpOnly: se envía con credentials 'include' y el JavaScript nunca la lee.
  * - Los errores llegan como { "errores": [{ "campo", "mensaje" }] }.
  * - 422 → errores por campo para mostrarlos bajo cada control; 401 → a iniciar sesión;

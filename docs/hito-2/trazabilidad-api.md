@@ -15,6 +15,8 @@ Este documento enlaza los requisitos con las decisiones, el código y las prueba
 | RNF-02 Integridad; RN-20 Auditoría | ADR-002 | Restricciones y disparadores en Flyway; `RegistroAuditoria` dentro de la transacción | `InmutabilidadTest` |
 | RNF-13 Correos con reintentos | ADR-001 | Evento `AvisoSolicitado` y envío asíncrono (`EnvioInmediato`, `TareaEnvioCorreos`) | `NotificacionesTest`, `AvisosConcurrentesTest` |
 | Mantenibilidad | ADR-001 | Módulos y capas con reglas de dependencia | `ModularidadTest`, `CapasDelModuloTest` |
+| RN-01 y RNF-06 Horario de atención y días sin atención desde el panel (2026-12-01) | — | `ServicioConfiguracionAgenda`, `ControladorConfiguracionAgenda`; festivos calculados por `FestivosColombia` y cargados por `TareaFestivosOficiales` (V18, V21) | `ConfiguracionAgendaTest`, `FestivosColombiaTest` |
+| HU-05 y RF-50 Verificar el correo del cliente (2026-12-01) | ADR-003 | `ServicioVerificacionCorreo` (enlace de 48 h y un solo uso; solo el hash en la base, V19); `ServicioIngresoExterno` descarta la contraseña de una cuenta sin verificar | `VerificacionCorreoTest`, `IngresoExternoTest` |
 
 ## 2. Coherencia de campos: contrato → DTO → base de datos
 
@@ -29,8 +31,11 @@ Se contrastaron las rutas siguientes de `../hito-1/04-api.md` con los `record` d
 | `PATCH /api/v1/proyectos/{codigo}` | `nombre?, alcance?, fechaEstimadaEntrega?, equipoId?, motivo` | `DtoProyectos.SolicitudEditar` | las mismas columnas de `proyectos`; `motivo` (10–300) se guarda en la auditoría | Sí |
 | `PATCH /api/v1/proyectos/{codigo}/estado` | `estado, motivo, equipoId?` | `DtoProyectos.SolicitudEstado` | `proyectos.estado`, `motivo_estado` (CHECK 10–300), `equipo_id` | Sí |
 | `PATCH /api/v1/pasos/{id}` | `estado` (solo `HECHO`), `nota` | `DtoPasos.SolicitudPaso` | `pasos.estado`, `nota` (CHECK `ck_pasos_nota`); `ck_pasos_hecho` exige nota, fecha y autor | Sí |
+| `GET` y `PUT /api/v1/horario-laboral` | `dias: [{ dia, nombre, tramos: [{ inicio, fin }] }]`; respuesta del PUT `{ horario, citasFueraDelHorario }` | `DtoConfiguracionAgenda.SolicitudHorario`, `Horario`, `HorarioGuardado` | `horario_laboral`: una fila por tramo (`dia_semana` con `ck_horario_dia` 1–5, `hora_inicio` y `hora_fin` con `ck_horario_rango` fin > inicio). Horas en punto, tramos sin cruzarse y máximo 4 por día los valida solo el servicio | Sí |
+| `POST /api/v1/dias-no-habiles` | `fecha, motivo`; respuesta `{ fecha, motivo, citasAfectadas: [{ codigo, hora, estado }] }` | `DtoConfiguracionAgenda.SolicitudFestivo`, `FestivoCreado`, `CitaAfectada` | `dias_no_habiles`: `fecha` (PK: la misma fecha dos veces da 409), `motivo` `varchar(80)` (el mínimo de 3 lo valida solo el servicio), `origen` (`ck_dias_no_habiles_origen`: `FESTIVO` o `EMPRESA`) | Sí |
+| `POST /api/v1/auth/verificar-correo` | `token` | `DtoAcceso.SolicitudVerificarCorreo` | `tokens_verificacion_correo`: `token_hash` (UNIQUE; se guarda el hash, nunca el token), `usado_at` (un solo uso); `usuarios.email_verificado_at` | Sí |
 
-**Alcance de esta comprobación.** Son las rutas de los casos de uso centrales (agendar, crear y gestionar el proyecto, registrar un paso). Las demás rutas del contrato (mensajes, reuniones, usuarios, dashboard) no se contrastaron campo por campo en este documento.
+**Alcance de esta comprobación.** Son las rutas de los casos de uso centrales (agendar, crear y gestionar el proyecto, registrar un paso) y las del 2026-12-01 (horario, días sin atención y verificación del correo). Las demás rutas del contrato (mensajes, reuniones, usuarios, dashboard) no se contrastaron campo por campo en este documento.
 
 ## 3. Validaciones que aparecen en los tres niveles
 

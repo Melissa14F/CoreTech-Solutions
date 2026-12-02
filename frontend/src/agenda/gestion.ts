@@ -1,7 +1,7 @@
 import { api } from '../api/cliente';
 import type { EstadoCita, Modalidad } from './api';
 
-/** Una cita para el administrador o el desarrollador (Product Owner): GET /citas/gestion y GET /citas/equipo (docs/04-api.md). */
+/** Una cita para el administrador o el desarrollador (Product Owner): GET /citas/gestion y GET /citas/equipo (prototipo/docs/hito-1/04-api.md). */
 export interface CitaGestion {
   citaId: string;
   codigo: string;

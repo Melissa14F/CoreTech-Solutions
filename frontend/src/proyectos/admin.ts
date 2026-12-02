@@ -1,7 +1,7 @@
 import { diaColombia } from '../administracion/formato';
 import { api } from '../api/cliente';
 
-/** Proyectos del administrador (HU-02, HU-17). Contrato: docs/04-api.md, flujos "Crear proyecto" y "Proyectos". */
+/** Proyectos del administrador (HU-02, HU-17). Contrato: prototipo/docs/hito-1/04-api.md, flujos "Crear proyecto" y "Proyectos". */
 
 export type EstadoProyecto = 'ACTIVO' | 'PAUSADO' | 'EN_GARANTIA' | 'FINALIZADO' | 'CANCELADO';
 export type EstadoPlan = 'BORRADOR' | 'ENVIADO' | 'AJUSTES_PEDIDOS' | 'APROBADO' | 'VENCIDO' | 'RECHAZADO';

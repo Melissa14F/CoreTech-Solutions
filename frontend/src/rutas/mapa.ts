@@ -1,7 +1,7 @@
 import type { NombreIcono } from '../componentes/Icono';
 
 /**
- * Mapa de pantallas de la SPA (docs/07-prototipo.md, "Pantallas → rutas de la SPA").
+ * Mapa de pantallas de la SPA (prototipo/docs/hito-1/07-prototipo.md, "Pantallas → rutas de la SPA").
  * Una sola fuente para el enrutador, el menú lateral, la ruta de navegación y el título de la pestaña.
  */
 export interface Pantalla {

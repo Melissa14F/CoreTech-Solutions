@@ -1,6 +1,6 @@
 import { PREFIJO_API, api } from '../api/cliente';
 
-/** Peticiones de Usuarios (HU-20), Roles y permisos (HU-21) y Auditoría (HU-22). Contrato: docs/04-api.md, flujo 8. */
+/** Peticiones de Usuarios (HU-20), Roles y permisos (HU-21) y Auditoría (HU-22). Contrato: prototipo/docs/hito-1/04-api.md, flujo 8. */
 
 export type CodigoRol = 'CLIENTE' | 'PRODUCT_OWNER' | 'ADMINISTRADOR';
 

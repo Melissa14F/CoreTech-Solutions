@@ -51,7 +51,7 @@ function Raiz() {
         <Outlet />
         {/*
           Cada vista nueva se abre desde arriba; si la URL trae un ancla (#servicios) va a esa sección,
-          y al volver atrás recupera la posición que tenía (docs/07-prototipo.md, "Desplazamiento").
+          y al volver atrás recupera la posición que tenía (prototipo/docs/hito-1/07-prototipo.md, "Desplazamiento").
         */}
         <ScrollRestoration />
         <PanelAccesibilidad />

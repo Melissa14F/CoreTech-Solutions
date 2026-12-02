@@ -175,7 +175,7 @@ class ManejadorGlobalErroresTest {
                 .andExpect(jsonPath("$.errores[0].mensaje").value("No encontramos lo que buscas"));
     }
 
-    // ---- Errores de la base de datos: tabla de docs/04-api.md
+    // ---- Errores de la base de datos: tabla de prototipo/docs/hito-1/04-api.md
 
     @Test
     void franjaOcupadaDevuelve409() throws Exception {
