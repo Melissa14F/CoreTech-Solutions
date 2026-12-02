@@ -69,7 +69,8 @@ class DisponibilidadTest {
 
     @AfterEach
     void limpiar() {
-        jdbc.update("DELETE FROM citas WHERE fecha_hora >= '2031-01-01'");
+        // Solo las citas de los clientes que crea esta clase: la base es compartida y algunas citas ajenas no se pueden borrar
+        jdbc.update("DELETE FROM citas WHERE cliente_id IN (SELECT id FROM usuarios WHERE email LIKE 'disp-%@correo.com')");
         jdbc.update("DELETE FROM dias_no_habiles WHERE fecha = '2031-03-17'");
     }
 
