@@ -89,7 +89,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/coretech
     username: coretech
-    password: coretech_dev
+    password: ${CORETECH_DB_CLAVE}     # de prototipo/.env o del entorno (nunca escrita aquí)
   flyway:
     # Solo en desarrollo: datos de demostración (cuentas del prototipo con contraseña Demo2026!).
     # Nunca en test ni en producción.
@@ -179,6 +179,21 @@ coretech:
     recuperacion-por-15-minutos: 100000
     restablecer-por-15-minutos: 100000
     registro-por-hora: 100000
+
+---
+# Pila completa con docker-compose.yml: se activa JUNTO con dev (dev,docker). Cambia solo las direcciones.
+spring:
+  config:
+    activate:
+      on-profile: docker
+  datasource:
+    url: jdbc:postgresql://db:5432/coretech
+  mail:
+    host: correo
+
+coretech:
+  url-portal: http://localhost:8088
+  origenes-permitidos: http://localhost:8088
 
 ---
 # Producción (Docker, P25): se activa con SPRING_PROFILES_ACTIVE=prod. La conexión a la base y los secretos llegan por

@@ -192,7 +192,7 @@ Las pantallas `.html`, `css/`, `js/` e `img/` siguen siendo la referencia visual
 | Backend (JUnit + Testcontainers), cobertura y análisis estático | `cd backend && ./mvnw verify` | Necesita Docker Desktop abierto. Corre las pruebas con JaCoCo, **falla si la capa de servicios baja del 70 % de líneas** (RNF-06; informe en `backend/target/site/jacoco/index.html`) y corre SpotBugs (**falla con hallazgos de prioridad alta**; las excepciones justificadas están en `backend/spotbugs-exclude.xml`). |
 | Solo el análisis estático del backend | `cd backend && ./mvnw compile com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0:check` | Sin correr las pruebas. Con `-Dspotbugs.threshold=Medium` muestra también los de prioridad media. |
 | Frontend (Vitest) | `cd frontend && npm test` | En Windows, desde PowerShell. |
-| Punta a punta y accesibilidad (Playwright + axe) | `cd frontend && npx playwright test --project=chromium` | Necesita `docker compose up -d`; crea su propia base `coretech_e2e`. Chromium tarda unos 17 minutos. **Un navegador por corrida**: `--project=firefox`, `webkit`, `edge` (el Edge instalado) o `movil` (Pixel 7); cada corrida crea su base, porque los flujos gastan cupos de equipos. Una sola vez, `npx playwright install firefox webkit`. |
+| Punta a punta y accesibilidad (Playwright + axe) | `cd frontend && npx playwright test --project=chromium` | Necesita `docker compose up -d db correo`; crea su propia base `coretech_e2e`. Chromium tarda unos 17 minutos. **Un navegador por corrida**: `--project=firefox`, `webkit`, `edge` (el Edge instalado) o `movil` (Pixel 7); cada corrida crea su base, porque los flujos gastan cupos de equipos. Una sola vez, `npx playwright install firefox webkit`. |
 | Lighthouse | ver `docs/hito-1/lighthouse/LEEME.md` | Informes y cómo repetirlos. |
 | Carga (k6) | ver `carga/README.md` | La API se prueba desde el jar, no con `spring-boot:run`. |
 | Análisis estático del frontend (ESLint) | `cd frontend && npm run lint` | TypeScript, hooks de React y accesibilidad de JSX (`eslint.config.js`). |
@@ -206,10 +206,14 @@ Las reglas, los requerimientos no funcionales y su resultado están en `docs/hit
 
 Necesitas JDK 17, Node.js 24 y Docker Desktop abierto. Todos los comandos se ejecutan desde esta carpeta (`prototipo/`).
 
+Antes de empezar, copia `.env.example` como `.env` y escribe `CORETECH_DB_CLAVE` (la contraseña de PostgreSQL).
+
+**Toda la pila en contenedores** (portal en http://localhost:8088, con las cuentas demo): `docker compose up --build -d` y `docker compose ps` (los servicios deben decir "healthy"). No la tengas encendida junto con la API de desarrollo: las tareas programadas se repetirían.
+
 1. **Base de datos y correo** (PostgreSQL 15 y Mailpit):
 
    ```
-   docker compose up -d
+   docker compose up -d db correo
    ```
 
 2. **API** (Spring Boot, perfil `dev`, puerto 8080). Al arrancar, Flyway crea el esquema y carga los datos de demostración:
@@ -251,7 +255,7 @@ Para borrar la base y volver a cargar todo (por ejemplo, después de cambiar los
 
 ```
 docker compose down -v
-docker compose up -d
+docker compose up -d db correo
 ```
 
 y vuelve a arrancar la API.
@@ -303,7 +307,7 @@ Abre https://localhost (el navegador avisará que el certificado no es de confia
 En un servidor real, copia tu certificado a `nginx/certs/fullchain.pem` y `nginx/certs/privkey.pem` (por ejemplo
 con Let's Encrypt) y reinicia Nginx. Let's Encrypt vence cada 90 días: `scripts/renovar-certificado.sh` lo renueva y recarga Nginx sin cortar
 el portal (paso a paso, y el resto de la operación del servidor, en `docs/operacion-servidor.md`). Nginx acepta TLS 1.2 y 1.3, redirige HTTP a HTTPS y manda los encabezados de
-seguridad (HSTS, CSP…). `nginx/certs/` está en `.gitignore`.
+seguridad (HSTS, CSP…); comprime con gzip los archivos de la SPA y, a propósito, **no** la API (BREACH). `nginx/certs/` está en `.gitignore`.
 
 Para detener: `docker compose -f docker-compose.prod.yml down` (los volúmenes se conservan; con `-v` se borra todo).
 

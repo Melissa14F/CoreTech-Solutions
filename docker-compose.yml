@@ -1,5 +1,8 @@
-# Base de datos y buzón de correo para desarrollo local. La API corre aparte (cd backend && ./mvnw spring-boot:run);
-# la API y Nginx se agregan a este archivo en P25 (ver docs/08-plan-desarrollo.md).
+# Pila completa en un equipo (por HTTP): base, correo de pruebas, API y SPA con Nginx.
+#   docker compose up --build -d      → portal en http://localhost:8088 (cuentas demo, ver docs/hito-1/07-prototipo.md)
+# Para DESARROLLAR se levantan solo la base y el correo (la API y la SPA corren aparte):
+#   docker compose up -d db correo
+# Necesita CORETECH_DB_CLAVE en prototipo/.env (plantilla: .env.example). Producción usa docker-compose.prod.yml.
 # Nombre fijo del proyecto: los contenedores y el volumen no dependen del nombre de la carpeta.
 name: coretech
 
@@ -9,18 +12,74 @@ services:
     environment:
       POSTGRES_DB: coretech
       POSTGRES_USER: coretech
-      POSTGRES_PASSWORD: coretech_dev
+      POSTGRES_PASSWORD: ${CORETECH_DB_CLAVE:?Falta CORETECH_DB_CLAVE en .env (ver .env.example)}
       TZ: America/Bogota
     ports:
       - "5432:5432"
     # La base nace vacía: el esquema lo crea Flyway al arrancar la API (backend/src/main/resources/db/migration).
     volumes:
       - datos_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U coretech -d coretech"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    networks: [interna]
+
   correo:
     # Mailpit: recibe los correos que envía la API en desarrollo. Bandeja en http://localhost:8025
     image: axllent/mailpit
     ports:
-      - "1025:1025"   # SMTP (spring.mail.host=localhost, port=1025)
+      - "1025:1025"   # SMTP
       - "8025:8025"   # bandeja web
+    networks: [interna]
+
+  api:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+      correo:
+        condition: service_started
+    environment:
+      # "dev" carga los datos de demostración; "docker" apunta a los servicios de esta red
+      SPRING_PROFILES_ACTIVE: dev,docker
+      SPRING_DATASOURCE_PASSWORD: ${CORETECH_DB_CLAVE}
+      # Sin valor: pasan solo si están definidos en .env (si no, valen los de desarrollo de application.yml)
+      CORETECH_SESION_SECRETO:
+      CORETECH_CIFRADO_CLAVE:
+      CORETECH_GOOGLE_ID:
+      CORETECH_GOOGLE_SECRETO:
+      TZ: America/Bogota
+    volumes:
+      - archivos:/datos/archivos
+    healthcheck:
+      # GET, no HEAD: un HEAD a un endpoint público responde 401
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080/api/v1/servicios || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    # Sin "ports": solo Nginx habla con la API (así tampoco choca con la API de desarrollo en el 8080).
+    networks: [interna]
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "8088:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/salud || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [interna]
+
+networks:
+  interna: {}
+
 volumes:
   datos_pg:
+  archivos:

@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * Pruebas de punta a punta (P23). Levantan SOLAS la API (puerto 8090, base `coretech_e2e` nueva con los datos demo)
- * y la SPA (puerto 5174). Solo hace falta tener encendido `docker compose up -d` (PostgreSQL y Mailpit) en prototipo/.
+ * y la SPA (puerto 5174). Solo hace falta tener encendido `docker compose up -d db correo` en prototipo/ (y CORETECH_DB_CLAVE en .env).
  * Correr: `npx playwright test` (desde prototipo/frontend).
  */
 export default defineConfig({
