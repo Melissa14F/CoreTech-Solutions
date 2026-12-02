@@ -269,10 +269,16 @@ public class ServicioAuditoria {
         };
     }
 
-    /** Celda CSV entre comillas; una fórmula (=, +, -, @) se antepone con ' para que Excel no la ejecute. */
+    /**
+     * Inicios que una hoja de cálculo puede tratar como fórmula, según la guía «CSV Injection» de OWASP: = + - @,
+     * tabulador, retorno de carro y los signos de ancho completo (U+FF1D, U+FF0B, U+FF0D y U+FF20).
+     */
+    private static final String INICIOS_DE_FORMULA = "=+-@\t\r＝＋－＠";
+
+    /** Celda CSV entre comillas; si podría ser una fórmula se antepone ' para que no se ejecute (CWE-1236). */
     static String celda(String valor) {
         String v = valor == null ? "" : valor;
-        if (!v.isEmpty() && "=+-@".indexOf(v.charAt(0)) >= 0) {
+        if (!v.isEmpty() && INICIOS_DE_FORMULA.indexOf(v.charAt(0)) >= 0) {
             v = "'" + v;
         }
         return "\"" + v.replace("\"", "\"\"") + "\"";
