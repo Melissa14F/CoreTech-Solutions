@@ -1,0 +1,74 @@
+# Integración continua: en cada push o Pull Request hacia main se compila el proyecto y se corren las pruebas.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Si llega un commit nuevo a la misma rama, se cancela la corrida anterior
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # API (Java 17): compila y corre mvn clean test. Las pruebas levantan PostgreSQL 15 con Testcontainers (Docker ya
+  # viene en ubuntu-latest). Las mediciones de correo contra Mailpit se omiten solas si no está encendido.
+  backend:
+    name: Backend (mvn clean test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      # mvnw se llama con bash porque en el repositorio no tiene el permiso de ejecución (se sube desde Windows)
+      - name: Compilar y probar
+        run: bash ./mvnw -B clean test
+      - name: Guardar los informes de las pruebas que fallaron
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: backend/target/surefire-reports
+
+  # SPA (React + Vite): análisis estático, pruebas unitarias y build de producción
+  frontend:
+    name: Frontend (lint, pruebas y build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  # Las dos imágenes de Docker se construyen (sin publicarlas) para que un Dockerfile roto no llegue a main
+  docker:
+    name: Imágenes de Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t coretech-api backend
+      - run: docker build -t coretech-frontend frontend
