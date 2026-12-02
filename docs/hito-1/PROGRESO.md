@@ -159,12 +159,12 @@ Recorrido regla por regla de `prototipo/docs/hito-1/02-reglas-negocio.md`. Todas
 
 ## Notas para la próxima sesión
 
-### Hito 3 (examen final, 2026-12-02): hecho, faltan capturas, PDF, commits y despliegue
+### Hito 3 (examen final, 2026-12-02): entregables completos, falta desplegar
 
 - **Hecho:** `.github/workflows/ci.yml`; `frontend/Dockerfile` y `frontend/nginx.conf`; `docker-compose.yml` con la pila completa (http://localhost:8088, perfil nuevo `docker`) y la clave de la base en `CORETECH_DB_CLAVE` (`.env`); fórmulas del CSV de auditoría neutralizadas (`CeldaCsvTest`); historias en Gherkin (`hito-1/gherkin/`), `hito-1/openapi.yaml`, C4 de componentes y diccionario al día; documento y bitácora en `docs/hito-3/`.
 - **Cambio de uso:** para desarrollar, `docker compose up -d db correo`; `.env` necesita `CORETECH_DB_CLAVE` (en una base ya creada, `coretech_dev`), también para `./mvnw spring-boot:run`.
 - **Cifras:** `./mvnw clean test` con 1176 pruebas, 0 fallos (antes hubo 1: `PortalApplicationTests` no incluía V22; corregido). Frontend: lint limpio, 408 pruebas y build. Pila de Docker: 4 contenedores `healthy`. La primera corrida de CI falló con 15 errores: `DisponibilidadTest` borraba citas ajenas que `RecordatoriosCitasTest` dejaba con cuestionario (en Linux las clases corren en otro orden). Corregido y probado con las 1176 en orden invertido y aleatorio.
-- **Falta:** nombres del equipo en `entrega-final.md`, capturas en `docs/hito-3/evidencias/`, generar el PDF, commits y push (la primera corrida de CI está sin comprobar) y volver a desplegar en Azure (V22 y CSV).
+- **Después:** evidencias y PDF en `docs/hito-3/`, CI en verde. Revisión del 2026-12-02: un clon limpio levanta con solo `CORETECH_DB_CLAVE` y la API arranca en modo producción. Falta desplegar en Azure (V22 y CSV). Riesgo conocido: claves de desarrollo por defecto en `application.yml` (anotado en la auditoría).
 - **Sin cambiar:** HU dice «Ya existe un servicio con ese nombre» y el código «…con este nombre.»; el Word del Parcial 2 no tiene los cambios del C4 ni del diccionario. Java 17 y PostgreSQL 15 se mantienen (justificado en el documento).
 
 ### Orden de la matriz de permisos (2026-12-02): corregido, falta desplegar

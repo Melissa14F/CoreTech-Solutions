@@ -192,7 +192,7 @@ Rutas relativas a `backend/src/`; `…` = `java/co/coretech/portal`.
 | Categoría | Resultado | Evidencia en el código | Prueba que lo cubre |
 |---|---|---|---|
 | BOLA / IDOR (A01) | Sin hallazgo | La cita se busca por id **y** dueño: `main/…/agenda/service/ServicioCitas.java:178` (`findByIdAndClienteId`); la ajena responde 404. La auditoría exige `seguridad.auditoria`: `main/…/acceso/controller/ControladorAuditoria.java:29` | `ServicioCitasUnitarioTest.cancelarUnaCitaAjenaEs404`, `AdministracionTest.Auditoria.sinElPermisoSeguridadAuditoriaDa403`, `InventarioEndpointsTest` (todo endpoint declara su permiso) |
-| Exposición de secretos (A05/A07) | **Hallazgo 2** (media) | `docker-compose.yml` y el perfil `dev` traían la contraseña de la base escrita | `docker compose config` sin la variable falla con un mensaje claro |
+| Exposición de secretos (A05/A07) | **Hallazgo 2** (media) | `docker-compose.yml` y el perfil `dev` traían la contraseña de la base escrita. Quedan claves de desarrollo (ver «Riesgo conocido») | `docker compose config` sin la variable falla con un mensaje claro |
 | Inyección SQL/JPQL (A03) | Sin hallazgo | Todo valor va con `?`; el `LIKE` escapa `\`, `%` y `_`: `main/…/acceso/repository/ConsultaAuditoriaJdbc.java:114-136` | Pruebas de HU-22 en `AdministracionTest.Auditoria` |
 | Inyección de fórmulas en CSV (A03, CWE-1236) | **Hallazgo 1** (media) | `main/…/acceso/service/ServicioAuditoria.java`, método `celda()` | `CeldaCsvTest` |
 | Validación de entradas | Sin hallazgo | Texto de máximo 80 caracteres (`ServicioAuditoria.java:192`), rango de máximo un año, exportación de máximo 10 000 filas (`:41`); filtros con valores fuera de lista → 422 | `AdministracionTest.Auditoria` |
@@ -274,6 +274,22 @@ El formato del CSV (BOM, comas, `\r\n`) no cambió.
 
 El valor antiguo sigue en el historial de git. Solo protegía la base local de desarrollo (producción usa otra clave,
 que nunca estuvo en el repositorio), así que no se reescribió el historial.
+
+### Riesgo conocido que se mantiene: claves de desarrollo en `application.yml`
+
+**Qué es.** En `backend/src/main/resources/application.yml` siguen escritos valores por defecto para la clave que firma
+las sesiones (`CORETECH_SESION_SECRETO`) y la que cifra el permiso de correo (`CORETECH_CIFRADO_CLAVE`) en el perfil
+`dev`, y valores de prueba en los perfiles de pruebas. La pila local de `docker-compose.yml` los usa si `.env` no define
+esas variables.
+
+**Riesgo.** Son públicos: no sirven para proteger nada. Un entorno con el perfil `dev` expuesto a la red permitiría
+falsificar sesiones.
+
+**Por qué producción no está afectada.** Corre con el perfil `prod`, que no trae esos valores, y
+`docker-compose.prod.yml` no arranca si faltan las dos variables en `.env`.
+
+**Corrección propuesta (pendiente).** Quitar los valores por defecto del perfil `dev`, pedirlos en `.env` y generarlos
+al vuelo en las pruebas.
 
 ---
 
