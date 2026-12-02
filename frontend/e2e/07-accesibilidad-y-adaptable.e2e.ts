@@ -27,7 +27,8 @@ const RUTAS: Record<Rol, string[]> = {
 const CUENTA: Record<Exclude<Rol, 'anonimo'>, string> = { laura: CUENTAS.laura, andres: CUENTAS.andres, patricia: CUENTAS.patricia };
 
 const ANCHOS_AXE = [375, 1440];
-const ANCHOS_DESBORDE = [375, 768, 1024, 1280, 1440];
+// 320 px es el teléfono más angosto que se sigue usando (WCAG 1.4.10, reflujo); 2560 px, un monitor grande.
+const ANCHOS_DESBORDE = [320, 375, 768, 1024, 1280, 1440, 2560];
 const ETIQUETAS_WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
 const personas = new Map<string, Persona>();
@@ -67,7 +68,7 @@ for (const rol of Object.keys(RUTAS) as Rol[]) {
       }
     });
 
-    test(`${rol} · ${ruta} · no se desborda (375, 768, 1024, 1280 y 1440 px)`, async ({ browser, playwright }) => {
+    test(`${rol} · ${ruta} · no se desborda (320, 375, 768, 1024, 1280, 1440 y 2560 px)`, async ({ browser, playwright }) => {
       for (const ancho of ANCHOS_DESBORDE) {
         const page = await abrir(browser, playwright, rol, ancho);
         await page.goto(ruta);

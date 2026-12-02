@@ -21,6 +21,7 @@ export function panelDeRol(rol: Rol): string {
  */
 export function destinoSeguro(volver: string | null): string | null {
   if (!volver || !volver.startsWith('/') || volver.startsWith('//')) return null;
+  // eslint-disable-next-line no-control-regex -- rechazar los caracteres de control es justo el propósito de esta expresión
   if (/[\\\s\u0000-\u001F\u007F]/.test(volver)) return null;
   return volver;
 }

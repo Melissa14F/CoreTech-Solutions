@@ -58,7 +58,7 @@ public class ServicioConfiguracionAgenda {
     static final String FESTIVO_OFICIAL_NO_SE_CAMBIA = "Es un festivo oficial de Colombia y no se cambia desde aquí";
     static final String DIA_PASADO = "Ese día ya pasó y no se puede cambiar";
     static final String DIA_NO_EXISTE = "Ese día no está en la lista";
-    public static final String[] NOMBRES_DIAS = { "Lunes", "Martes", "Miércoles", "Jueves", "Viernes" };
+    public static final List<String> NOMBRES_DIAS = List.of("Lunes", "Martes", "Miércoles", "Jueves", "Viernes");
 
     /** Un tramo como llega de la pantalla: horas escritas "08:00". */
     public record DatosTramo(String inicio, String fin) {
@@ -123,7 +123,7 @@ public class ServicioConfiguracionAgenda {
                     errores.agregar(CAMPO_HORARIO, "El horario es de lunes a viernes.");
                     continue;
                 }
-                String nombre = NOMBRES_DIAS[d.dia() - 1];
+                String nombre = NOMBRES_DIAS.get(d.dia() - 1);
                 if (!vistos.add(d.dia())) {
                     errores.agregar(CAMPO_HORARIO, nombre + ": el día viene repetido.");
                     continue;
@@ -188,7 +188,7 @@ public class ServicioConfiguracionAgenda {
             porDia.computeIfAbsent(f.dia(), d -> new ArrayList<>()).add(f.inicio() + "-" + f.fin());
         }
         List<String> partes = new ArrayList<>();
-        porDia.forEach((dia, tramos) -> partes.add(NOMBRES_DIAS[dia - 1].substring(0, 3) + " " + String.join(", ", tramos)));
+        porDia.forEach((dia, tramos) -> partes.add(NOMBRES_DIAS.get(dia - 1).substring(0, 3) + " " + String.join(", ", tramos)));
         return partes.isEmpty() ? "sin horario" : String.join("; ", partes);
     }
 

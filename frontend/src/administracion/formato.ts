@@ -13,7 +13,7 @@ export function diaColombia(fecha: Date): string {
 
 /** "11:20 a. m." (con espacios normales, para que se lea y se pruebe igual en todos los navegadores). */
 export function horaColombia(fecha: Date): string {
-  return hora.format(fecha).replace(/[  ]/g, ' ');
+  return hora.format(fecha).replace(/[\u00A0\u202F]/g, ' ');
 }
 
 function diasEntre(desde: string, hasta: string): number {

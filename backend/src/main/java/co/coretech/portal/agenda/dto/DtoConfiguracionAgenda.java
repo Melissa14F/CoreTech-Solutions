@@ -37,7 +37,7 @@ public final class DtoConfiguracionAgenda {
                 int dia = d;
                 List<Tramo> tramos = filas.stream().filter(f -> f.dia() == dia)
                         .map(f -> new Tramo(f.inicio().format(HORA), f.fin().format(HORA))).toList();
-                dias.add(new DiaHorario(dia, ServicioConfiguracionAgenda.NOMBRES_DIAS[dia - 1], tramos));
+                dias.add(new DiaHorario(dia, ServicioConfiguracionAgenda.NOMBRES_DIAS.get(dia - 1), tramos));
             }
             return new Horario(dias);
         }

@@ -293,6 +293,7 @@ function EditorServicio({ servicio, alCerrar, alGuardar }: {
             <div className="galeria">
               {GALERIA.map((g) => (
                 <label key={g.url} className="galeria__opcion">
+                  {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props -- useEnfocarError busca [aria-invalid="true"] para llevar el foco al primer campo con error, también en grupos de radios */}
                   <input type="radio" name="imagen" value={g.url} checked={datos.imagenUrl === g.url}
                          aria-invalid={errores.imagenUrl ? true : undefined}
                          onChange={() => cambiar('imagenUrl', g.url)} />
@@ -300,6 +301,7 @@ function EditorServicio({ servicio, alCerrar, alGuardar }: {
                 </label>
               ))}
               <label className={['galeria__opcion', 'galeria__opcion--subir', propia && 'tiene-imagen'].filter(Boolean).join(' ')}>
+                {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props -- useEnfocarError busca [aria-invalid="true"] para llevar el foco al primer campo con error, también en grupos de radios */}
                 <input type="radio" name="imagen" value="propia" checked={propia !== null && datos.imagenUrl === propia}
                        aria-invalid={errores.imagenUrl ? true : undefined}
                        onChange={() => propia && cambiar('imagenUrl', propia)}

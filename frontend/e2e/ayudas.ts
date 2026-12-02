@@ -28,6 +28,7 @@ export async function sesionPorApi(request: APIRequestContext, email: string, co
 }
 
 /** Lee el cuerpo JSON de una respuesta que debe ser correcta. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- ayuda de pruebas: devuelve el JSON de cualquier endpoint sin tipar, y cada prueba lee los campos que necesita
 export async function json<T = any>(respuesta: import('@playwright/test').APIResponse): Promise<T> {
   expect(respuesta.ok(), `${respuesta.url()} → ${respuesta.status()} ${await respuesta.text()}`).toBeTruthy();
   return (await respuesta.json()) as T;

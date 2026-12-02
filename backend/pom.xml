@@ -21,6 +21,10 @@
         <java.version>17</java.version>
         <spring-modulith.version>1.4.14</spring-modulith.version>
         <springdoc.version>2.8.17</springdoc.version>
+        <jacoco.version>0.8.13</jacoco.version>
+        <spotbugs-maven.version>4.10.5.0</spotbugs-maven.version>
+        <!-- Mínimo de líneas cubiertas en la capa de servicios (RNF-06: 70 %) -->
+        <cobertura.minima.servicios>0.70</cobertura.minima.servicios>
     </properties>
 
     <dependencyManagement>
@@ -145,6 +149,85 @@
                     </annotationProcessorPaths>
                 </configuration>
             </plugin>
+            <!--
+              Cobertura (RNF-06). `./mvnw verify` corre las pruebas con el agente, escribe el informe en
+              target/site/jacoco/index.html y FALLA si la capa de servicios (paquetes `service`) baja del 70 % de líneas.
+              Se dejan fuera los dos clientes HTTP de Google y Microsoft: hablan con internet y las pruebas los
+              simulan a propósito (@MockitoBean ClienteGoogle / ClienteIdentidadExterna), así que medirlos solo daría
+              un número bajo sin decir nada.
+            -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.version}</version>
+                <executions>
+                    <execution>
+                        <id>agente</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>informe</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>minimo-servicios</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                        <configuration>
+                            <includes>
+                                <include>co/coretech/portal/**/service/**</include>
+                            </includes>
+                            <excludes>
+                                <exclude>**/ClienteGoogleHttp*</exclude>
+                                <exclude>**/ClienteIdentidadExternaHttp*</exclude>
+                            </excludes>
+                            <rules>
+                                <rule>
+                                    <element>BUNDLE</element>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>${cobertura.minima.servicios}</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!--
+              Análisis estático (RNF-06: «0 problemas críticos»). Corre en `verify` y falla con hallazgos de
+              prioridad ALTA. Los falsos positivos se justifican uno por uno en spotbugs-exclude.xml.
+            -->
+            <plugin>
+                <groupId>com.github.spotbugs</groupId>
+                <artifactId>spotbugs-maven-plugin</artifactId>
+                <version>${spotbugs-maven.version}</version>
+                <configuration>
+                    <effort>Max</effort>
+                    <threshold>High</threshold>
+                    <failOnError>true</failOnError>
+                    <excludeFilterFile>spotbugs-exclude.xml</excludeFilterFile>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>analisis-estatico</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
@@ -159,4 +242,38 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!--
+          Vulnerabilidades en las dependencias (RNF-06). NO corre con `verify`: baja la base de datos de la NVD
+          (la primera vez tarda y necesita una clave gratuita de API: https://nvd.nist.gov/developers/request-an-api-key).
+            $env:NVD_API_KEY = "..."      (PowerShell)
+            ./mvnw -Pdependencias verify -DskipTests
+          Informe en target/dependency-check-report.html. Falla con cualquier vulnerabilidad de severidad 7 (CVSS) o más.
+        -->
+        <profile>
+            <id>dependencias</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.owasp</groupId>
+                        <artifactId>dependency-check-maven</artifactId>
+                        <version>13.0.0</version>
+                        <configuration>
+                            <nvdApiKeyEnvironmentVariable>NVD_API_KEY</nvdApiKeyEnvironmentVariable>
+                            <failBuildOnCVSS>7</failBuildOnCVSS>
+                            <skipTestScope>true</skipTestScope>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <goals>
+                                    <goal>check</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

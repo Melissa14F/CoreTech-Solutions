@@ -36,6 +36,7 @@ export function MenuAcciones({ etiqueta, opciones }: { etiqueta: string; opcione
   const clase = (o: OpcionMenu) => ['menu-acciones__opcion', o.peligro && 'menu-acciones__opcion--peligro'].filter(Boolean).join(' ');
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Escape cierra el menú desde cualquier opción: el manejador va en el <details> que las contiene
     <details
       ref={referencia}
       className="menu-acciones"

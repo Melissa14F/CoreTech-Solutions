@@ -77,7 +77,7 @@ endpoints nuevos. Queda el `CNAME` (decisión de la usuaria).
    puede explotar, porque `destinoAlIngresar` exige el prefijo del panel, pero cierra la puerta del aviso nuevo.
 8. Correr `npm test`, `npm run build` y los E2E; `npm audit` debe quedar sin avisos altos.
 
-### Fase 3 · Calidad medible (RNF-06)
+### Fase 3 · Calidad medible (RNF-06) — hecha el 2026-12-01 (ver «Calidad medible» en PROGRESO)
 
 9. Dejar JaCoCo en el `pom.xml`, para que `./mvnw verify` genere la cobertura sin el comando largo.
 10. Agregar **SpotBugs** (o PMD) al `pom.xml` y corregir lo crítico; agregar **ESLint** con TypeScript y las reglas
@@ -86,7 +86,10 @@ endpoints nuevos. Queda el `CNAME` (decisión de la usuaria).
     usuaria) o activar Dependabot en GitHub.
 12. Opcional: sacar más validaciones de `ServicioCambiosPlan` y `ServicioProyectos` a sus clases `Reglas`.
 
-### Fase 4 · Navegadores, tamaños y Lighthouse (RNF-03, RNF-04, RNF-07, RNF-08)
+### Fase 4 · Navegadores, tamaños y Lighthouse (RNF-03, RNF-04, RNF-07, RNF-08) — PARCIAL (2026-12-01)
+
+Hecho: proyectos de Playwright (`firefox`, `webkit`, `edge`, `movil`), anchos de 320 y 2560 px (Chromium 79/79, móvil y Edge 13/13), y Lighthouse con sus causas en `docs/hito-1/lighthouse/LEEME.md`.
+Falta: repetir **WebKit** completa y limpia (se interrumpió en la prueba 43 de 79 con 4 fallos sin analizar), decidir los cambios de rendimiento y probar dispositivos reales. Firefox: 78 de 79 y el fallo era la espera de una prueba, ya corregida (24 de 24). Detalle en PROGRESO.
 
 13. Agregar a Playwright los proyectos `firefox`, `webkit` (motor de Safari) y `Pixel 7` (Chrome en Android emulado);
     Edge es Chromium.
@@ -94,7 +97,10 @@ endpoints nuevos. Queda el `CNAME` (decisión de la usuaria).
 15. Correr Lighthouse (móvil, con 4G simulado) sobre el portal en Azure en las pantallas principales y guardar los
     informes en `docs/hito-1/imagenes-pruebas/`.
 
-### Fase 5 · Operación en la VM (la hace la usuaria; yo preparo las instrucciones)
+### Fase 5 · Operación en la VM (la hace la usuaria; yo preparo las instrucciones) — PREPARADA (2026-12-01)
+
+Hecho: `docs/operacion-servidor.md`, `scripts/renovar-certificado.sh`, ruta del desafío en Nginx y `nginx/acme/` en el compose (probado en local).
+Falta: que la usuaria la ejecute en la VM y cuente los resultados (lista de la sección 7 de la guía).
 
 16. Comprobar o programar la renovación de Let's Encrypt (certbot con cron o timer, y recargar Nginx).
 17. Programar el respaldo diario (`scripts/respaldo.sh`, instrucciones en su cabecera) y copiar los respaldos fuera de la VM.

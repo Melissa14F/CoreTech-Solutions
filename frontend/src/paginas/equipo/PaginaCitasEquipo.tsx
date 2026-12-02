@@ -430,6 +430,7 @@ function DialogoCuestionario({ cita, alCerrar, alTerminar }: {
           <div className="urgencias">
             {URGENCIAS.map(([valor, texto, detalle]) => (
               <label className="urgencia" key={valor}>
+                {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props -- useEnfocarError busca [aria-invalid="true"] para llevar el foco al primer campo con error, también en grupos de radios */}
                 <input type="radio" name="urgencia" value={valor} checked={datos.urgencia === valor}
                        onChange={() => cambiar('urgencia', valor)} aria-invalid={errores.urgencia ? true : undefined} />
                 <span className="urgencia__texto"><strong>{texto}</strong><small>{detalle}</small></span>

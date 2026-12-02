@@ -71,6 +71,8 @@ services:
       - "443:443"
     volumes:
       - ./nginx/certs:/etc/nginx/certs:ro
+      # Desafío de Let's Encrypt para renovar el certificado sin parar Nginx (scripts/renovar-certificado.sh)
+      - ./nginx/acme:/var/www/certbot:ro
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/salud || exit 1"]
       interval: 15s

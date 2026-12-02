@@ -93,6 +93,7 @@ export function Carrusel({ etiqueta, diapositivas }: PropiedadesCarrusel) {
   }
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- el carrusel pausa con ratón y foco y se maneja con flechas (onKeyDown); los eventos son de contenedor, no de un control falso
     <div
       className="carrusel"
       role="region"

@@ -1,0 +1,43 @@
+# Avisos y propuestas de actualización de dependencias (RNF-06). Dependabot abre un pull request cuando una
+# dependencia tiene una versión nueva o una vulnerabilidad conocida; no cambia nada por su cuenta.
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /backend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      spring:
+        patterns: ["org.springframework*"]
+    ignore:
+      # Java 17 es una restricción del proyecto (RNF-11): no subir de versión mayor de Java ni de Spring Boot sin decisión.
+      - dependency-name: "org.springframework.boot:spring-boot-starter-parent"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    ignore:
+      # React 18 es una restricción del proyecto: react-router 8 exige React 19.
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react-dom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-router"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: docker
+    directory: /backend
+    schedule:
+      interval: weekly
+    ignore:
+      # La imagen de ejecución debe seguir en Java 17.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

@@ -19,6 +19,25 @@ async function abrirInicio(page: Page, ancho: number) {
 const enfocado = () => page_.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.tagName ?? '');
 let page_: Page;
 
+/**
+ * Espera a que terminen las transiciones CSS. Se mide en fotogramas, no en milisegundos: con los ajustes de contraste y
+ * daltonismo (un filtro sobre toda la página) Firefox pinta unos 2 fotogramas por segundo, y una transición de color de
+ * 150 ms solo avanza cuando se pinta un fotograma, así que puede seguir en el color viejo pasados 700 ms de reloj.
+ * axe mide el color del momento: con el color a medias da un contraste falso (diagnóstico del 2026-12-01).
+ */
+async function esperarTransiciones(page: Page) {
+  await page.waitForFunction(
+    () => {
+      document.body.getBoundingClientRect(); // fuerza el cálculo de estilos: así existen las transiciones recién iniciadas
+      return document.getAnimations().every((a) => !(a instanceof CSSTransition) || a.playState === 'finished');
+    },
+    undefined,
+    { polling: 'raf', timeout: 15_000 },
+  );
+  // Un fotograma más, para que lo pintado ya sea el color final
+  await page.evaluate(() => new Promise<void>((listo) => requestAnimationFrame(() => requestAnimationFrame(() => listo()))));
+}
+
 async function violaciones(page: Page): Promise<string[]> {
   const r = await new AxeBuilder({ page }).withTags(ETIQUETAS_WCAG).analyze();
   return r.violations.map((v) => `[${v.impact}] ${v.id}: ${v.help}\n    ${v.nodes.slice(0, 4).map((n) => n.target.join(' ')).join('\n    ')}`);
@@ -43,7 +62,7 @@ for (const ancho of ANCHOS) {
     await panel.getByRole('switch', { name: /Resaltar enlaces/ }).click();
     await page.keyboard.press('Escape');
     await expect(page.locator('html')).toHaveClass(/modo-texto-3/);
-    await page.waitForTimeout(700); // que terminen las transiciones de color y del panel: axe mide los colores del momento
+    await esperarTransiciones(page); // que terminen las transiciones de color y del panel: axe mide los colores del momento
     expect(await violaciones(page)).toEqual([]);
     // Ninguno de esos ajustes debe provocar desplazamiento horizontal
     const { ancho: visible, scroll } = await page.evaluate(() => ({ ancho: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));

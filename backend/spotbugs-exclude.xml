@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Falsos positivos de SpotBugs que se aceptan a propósito (ver el plugin en pom.xml).
+  Regla de este archivo: cada exclusión es por CLASE y PATRÓN, con un comentario que explica por qué no es un error.
+  Nunca se excluye un paquete entero ni se apaga un patrón para todo el proyecto.
+-->
+<FindBugsFilter>
+</FindBugsFilter>

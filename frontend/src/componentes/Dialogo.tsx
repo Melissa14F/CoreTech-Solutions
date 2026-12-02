@@ -44,6 +44,7 @@ export function Dialogo({ abierto, alCerrar, titulo, texto, icono, tono = 'acent
   }, [abierto]);
 
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- el clic en el fondo del <dialog> es un atajo para el ratón; con teclado se cierra con Escape (onCancel) y con el botón de cerrar
     <dialog
       ref={referencia}
       className={['dialogo', ancho && 'dialogo--ancho', clase].filter(Boolean).join(' ')}

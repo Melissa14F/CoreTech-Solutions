@@ -13,3 +13,4 @@ carga/resultado*.json
 
 # Certificados y llaves de Nginx (scripts/certificado-local.sh): nunca al repositorio
 nginx/certs/
+nginx/acme/.well-known/

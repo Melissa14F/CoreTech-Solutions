@@ -46,6 +46,7 @@ export function PasoServicio({ servicios, elegido, alElegir, alContinuar }: Prop
           <div className="opciones-servicio">
             {servicios.map((s) => (
               <label className="opcion-servicio" key={s.servicioId}>
+                {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props -- useEnfocarError busca [aria-invalid="true"] para llevar el foco al primer campo con error, también en grupos de radios */}
                 <input
                   className="opcion-servicio__control"
                   type="radio"

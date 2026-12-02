@@ -205,6 +205,7 @@ export function PaginaDashboard() {
                 {tablero.citasPorMes.map((m) => (
                   <li key={m.mes} className="barras-mes__columna">
                     <span className={['barras-mes__barra', m.parcial && 'barras-mes__barra--parcial'].filter(Boolean).join(' ')} style={{ ['--alto' as string]: `${(m.citas / maxMes) * 100}%` }}
+                          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- cada barra del gráfico recibe foco para que el teclado vea su valor (globo) y el lector lo lea por su aria-label
                           tabIndex={0} aria-label={`${m.etiqueta}: ${m.citas} ${m.citas === 1 ? 'cita' : 'citas'}${m.parcial ? ' (mes en curso)' : ''}`}>
                       <span className="globo" role="presentation">{m.citas} {m.citas === 1 ? 'cita' : 'citas'}</span>
                     </span>

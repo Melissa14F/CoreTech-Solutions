@@ -186,6 +186,7 @@ export function PanelAccesibilidad() {
         <Trazo nombre="persona" />
         <span className="accesibilidad-boton__texto">Accesibilidad</span>
       </button>
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- el fondo es solo un atajo para el ratón; con teclado se cierra con Escape o con el botón del panel (probado en E2E 08) */}
       <div className="accesibilidad-fondo" onClick={cerrar} />
 
       {/* Cerrado, el panel no existe para el teclado ni para el lector de pantalla (el CSS ya lo oculta; esto lo dice también en el HTML) */}

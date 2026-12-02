@@ -189,12 +189,16 @@ Las pantallas `.html`, `css/`, `js/` e `img/` siguen siendo la referencia visual
 
 | Qué | Comando (desde `prototipo/`) | Notas |
 |---|---|---|
-| Backend (JUnit + Testcontainers) | `cd backend && ./mvnw verify` | Necesita Docker Desktop abierto. |
-| Cobertura del backend | `cd backend && ./mvnw org.jacoco:jacoco-maven-plugin:0.8.13:prepare-agent test org.jacoco:jacoco-maven-plugin:0.8.13:report` | Informe en `backend/target/site/jacoco`. |
+| Backend (JUnit + Testcontainers), cobertura y análisis estático | `cd backend && ./mvnw verify` | Necesita Docker Desktop abierto. Corre las pruebas con JaCoCo, **falla si la capa de servicios baja del 70 % de líneas** (RNF-06; informe en `backend/target/site/jacoco/index.html`) y corre SpotBugs (**falla con hallazgos de prioridad alta**; las excepciones justificadas están en `backend/spotbugs-exclude.xml`). |
+| Solo el análisis estático del backend | `cd backend && ./mvnw compile com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0:check` | Sin correr las pruebas. Con `-Dspotbugs.threshold=Medium` muestra también los de prioridad media. |
 | Frontend (Vitest) | `cd frontend && npm test` | En Windows, desde PowerShell. |
-| Punta a punta y accesibilidad (Playwright + axe) | `cd frontend && npx playwright test` | Necesita `docker compose up -d`; crea su propia base `coretech_e2e`. Tarda unos 10 minutos. |
+| Punta a punta y accesibilidad (Playwright + axe) | `cd frontend && npx playwright test --project=chromium` | Necesita `docker compose up -d`; crea su propia base `coretech_e2e`. Chromium tarda unos 17 minutos. **Un navegador por corrida**: `--project=firefox`, `webkit`, `edge` (el Edge instalado) o `movil` (Pixel 7); cada corrida crea su base, porque los flujos gastan cupos de equipos. Una sola vez, `npx playwright install firefox webkit`. |
+| Lighthouse | ver `docs/hito-1/lighthouse/LEEME.md` | Informes y cómo repetirlos. |
 | Carga (k6) | ver `carga/README.md` | La API se prueba desde el jar, no con `spring-boot:run`. |
+| Análisis estático del frontend (ESLint) | `cd frontend && npm run lint` | TypeScript, hooks de React y accesibilidad de JSX (`eslint.config.js`). |
 | Dependencias del frontend | `cd frontend && npm audit` | |
+| Dependencias del backend | `$env:NVD_API_KEY = "<tu clave>"; cd backend; ./mvnw -Pdependencias verify -DskipTests` | OWASP dependency-check; **no corre con `verify`** porque baja la base de la NVD. La clave es gratuita: https://nvd.nist.gov/developers/request-an-api-key. Informe en `backend/target/dependency-check-report.html`. |
+| Avisos automáticos de dependencias | `.github/dependabot.yml` | GitHub abre un pull request, cada semana, con las versiones nuevas y las vulnerables de Maven, npm y Docker. Ignora los saltos de versión mayor de Java, React y Spring Boot (restricciones del proyecto). |
 
 Las reglas, los requerimientos no funcionales y su resultado están en `docs/hito-1/PROGRESO.md`; los entregables del Parcial 2 (C4, UML, diccionario de datos, SOLID y ADR), en `docs/hito-2/`.
 
@@ -297,7 +301,8 @@ docker compose -f docker-compose.prod.yml ps  # los tres servicios deben decir "
 
 Abre https://localhost (el navegador avisará que el certificado no es de confianza: es normal con el autofirmado).
 En un servidor real, copia tu certificado a `nginx/certs/fullchain.pem` y `nginx/certs/privkey.pem` (por ejemplo
-con Let's Encrypt) y reinicia Nginx. Nginx acepta TLS 1.2 y 1.3, redirige HTTP a HTTPS y manda los encabezados de
+con Let's Encrypt) y reinicia Nginx. Let's Encrypt vence cada 90 días: `scripts/renovar-certificado.sh` lo renueva y recarga Nginx sin cortar
+el portal (paso a paso, y el resto de la operación del servidor, en `docs/operacion-servidor.md`). Nginx acepta TLS 1.2 y 1.3, redirige HTTP a HTTPS y manda los encabezados de
 seguridad (HSTS, CSP…). `nginx/certs/` está en `.gitignore`.
 
 Para detener: `docker compose -f docker-compose.prod.yml down` (los volúmenes se conservan; con `-v` se borra todo).

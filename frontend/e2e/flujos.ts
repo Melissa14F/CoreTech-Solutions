@@ -70,6 +70,7 @@ export async function abrirComo(browser: Browser, persona: Persona, ancho = 1280
 }
 
 /** Comprueba la respuesta (con el estado esperado, si se da) y devuelve su JSON. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- ayuda de pruebas: devuelve el JSON de cualquier endpoint sin tipar, y cada prueba lee los campos que necesita
 export async function ok<T = any>(r: APIResponse, esperado?: number): Promise<T> {
   const cuerpo = await r.text();
   if (esperado) expect(r.status(), `${r.url()} → ${cuerpo}`).toBe(esperado);
