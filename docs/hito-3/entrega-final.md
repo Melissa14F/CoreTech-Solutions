@@ -1,15 +1,20 @@
-# CoreTech Solutions — Portal de seguimiento de proyectos
+<div class="portada" align="center">
 
-**Examen final · Proyecto Integrador, Hito 3 · Ingeniería de Software II**
+<p><b>EXAMEN FINAL<br>PROYECTO INTEGRADOR – HITO 3<br>CORETECH SOLUTIONS: PORTAL DE SEGUIMIENTO DE PROYECTOS</b></p>
+<br><br><br>
+<p><b>ELABORADO POR:</b></p>
+<p><b>MELISSA FERNANDA BELTRAN REMOLINA</b></p>
+<br><br><br>
+<p><b>DOCENTE:<br>YAN CARLOS ANGARITA</b></p>
+<br><br>
+<p><b>REPOSITORIO:</b><br><a href="https://github.com/Melissa14F/CoreTech-Solutions">https://github.com/Melissa14F/CoreTech-Solutions</a></p>
+<p><b>PORTAL DESPLEGADO:</b><br><a href="https://coretech-melissa.northcentralus.cloudapp.azure.com">https://coretech-melissa.northcentralus.cloudapp.azure.com</a></p>
+<br><br>
+<p><b>TECNOLÓGICO DE ANTIOQUIA INSTITUCIÓN UNIVERSITARIA<br>FACULTAD DE INGENIERÍA<br>INGENIERÍA DE SOFTWARE II</b></p>
+<br><br><br>
+<p><b>CÚCUTA<br>2026</b></p>
 
-| | |
-|---|---|
-| Integrantes | _Pendiente: nombres completos del equipo_ |
-| Repositorio | <https://github.com/Melissa14F/CoreTech-Solutions> (público, rama `main`) |
-| Portal desplegado | <https://coretech-melissa.northcentralus.cloudapp.azure.com> |
-| Fecha | Diciembre de 2026 |
-
----
+</div>
 
 ## 1. Trazabilidad Hito 1 → Hito 2 → Hito 3
 
@@ -105,6 +110,8 @@ cd backend; .\mvnw.cmd clean test
 
 ![mvn test con BUILD SUCCESS](evidencias/1-mvn-test.png)
 
+![La misma corrida en la terminal](evidencias/1b-mvn-test-terminal.png)
+
 La corrida del 2026-12-02 ejecutó 1.176 pruebas del backend sin fallos ni omitidas (y 408 del frontend con `npm test`). Incluyen pruebas unitarias AAA con Mockito (por ejemplo `ServicioCitasUnitarioTest`), pruebas
 `@WebMvcTest` (`ControladorCitasWebMvcTest`) y pruebas de integración contra PostgreSQL 15 con Testcontainers.
 
@@ -118,9 +125,11 @@ docker compose up --build -d
 docker ps
 ```
 
+![docker compose up construye las imágenes y levanta los servicios](evidencias/2a-docker-compose-up.png)
+
 ![docker ps con los cuatro contenedores healthy](evidencias/2-docker-ps.png)
 
-Un solo comando levanta la base, el correo de pruebas, la API y la SPA. La base, la API y la SPA se reportan
+Un solo comando levanta la base, el correo de pruebas, la API y la SPA. Los cuatro contenedores se reportan
 `healthy`. La API no publica puerto: solo se llega a ella a través de Nginx (<http://localhost:8088>).
 
 ### 2.3 Flujo de punta a punta
@@ -140,10 +149,13 @@ La cita que muestra la pantalla es la que quedó guardada: el recorrido pasa por
 
 ### 2.4 Pipeline de CI
 
-![Pestaña Actions en verde](evidencias/4-actions.png)
+![Pestaña Actions con la ejecución CI #2 en verde](evidencias/4-actions.png)
 
-Los tres trabajos (backend, frontend e imágenes de Docker) se ejecutan en GitHub Actions: el resultado de cada cambio
-queda comprobado en un equipo limpio.
+![Los tres trabajos de la ejecución CI #2 en verde](evidencias/4b-actions-ejecucion.png)
+
+Los tres trabajos (backend, frontend e imágenes de Docker) terminan en verde en un equipo limpio. La primera ejecución
+(CI #1) falló: dos clases de prueba compartían datos y en Linux corren en otro orden. Se aislaron y la CI #2 pasó; en la
+lista, la #1 aparece en cola por una falla de GitHub Actions de ese día.
 
 ---
 
@@ -305,7 +317,7 @@ Le dieron límites verificables, no solo texto:
 
 ## 5. Decisión de versiones: Java 17 y PostgreSQL 15
 
-El enunciado pide JDK 21 y PostgreSQL 16. El equipo mantiene Java 17 y PostgreSQL 15 por estas razones:
+El enunciado pide JDK 21 y PostgreSQL 16. En este proyecto se mantienen Java 17 y PostgreSQL 15 por estas razones:
 
 1. **Es un requisito del propio proyecto:** RNF-11 (`docs/hito-1/01-requerimientos.md`) fija Java 17 y PostgreSQL 15.
    El cambio de versión de Java ya se había evaluado y descartado (decisión D-28).

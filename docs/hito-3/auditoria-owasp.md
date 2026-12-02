@@ -1,6 +1,6 @@
 # Bitácora de auditoría OWASP asistida por IA (Hito 3)
 
-Fecha: 2026-12-02. Herramienta: Claude (Claude Code), con revisión del equipo. Las líneas citadas son las de esa fecha.
+Fecha: 2026-12-02. Herramienta: Claude (Claude Code), con revisión de la autora. Las líneas citadas son las de esa fecha.
 
 ## 1. Prompt estructurado
 
