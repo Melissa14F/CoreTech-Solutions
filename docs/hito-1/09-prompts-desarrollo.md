@@ -1,5 +1,7 @@
 # Guía de desarrollo paso a paso con Claude Code (VS Code)
 
+> **Nota del 2026-12-01:** este documento es el guion **original** (P01 a P26) y se conserva tal cual. Sus rutas `docs/…` son las de antes de mover la documentación: hoy son `prototipo/docs/hito-1/…` (y `prototipo/docs/hito-2/`). Donde dice `backend/` o `frontend/` se entiende `prototipo/backend` y `prototipo/frontend`, y donde dice «React Router 6», hoy es la 7 (ver `PROGRESO.md`). Lo que falta por hacer está en `plan-pendientes.md`.
+
 Esta guía lleva a CoreTech Solutions de cero a desplegado en **26 prompts**. Cada prompt es una sesión de trabajo: lo copias completo, lo pegas en Claude Code y no pasas al siguiente hasta que la verificación del final esté en verde.
 
 ## Antes de empezar (lo haces tú, una sola vez)

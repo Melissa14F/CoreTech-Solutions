@@ -20,12 +20,15 @@ Datos del despliegue (comprobados desde fuera el 2026-12-01):
 Entra a la VM y ve a la carpeta del proyecto (la que tiene `docker-compose.prod.yml`):
 
 ```bash
-ssh <tu-usuario>@coretech-melissa.northcentralus.cloudapp.azure.com
+ssh -i ~/Downloads/coretech-mv_key.pem azureuser@20.80.33.88     # en PowerShell: ssh -i $HOME\Downloads\coretech-mv_key.pem azureuser@20.80.33.88
 
 # Si no recuerdas dónde está la carpeta, Docker la sabe:
 docker inspect coretech-prod-nginx-1 --format '{{ index .Config.Labels "com.docker.compose.project.working_dir" }}'
 cd <esa carpeta>
 ```
+
+La llave `.pem` es tuya y **no se sube a ningún repositorio**. Si `ssh` dice «UNPROTECTED PRIVATE KEY FILE» (en Linux, WSL o Git Bash): `chmod 600 ~/Downloads/coretech-mv_key.pem`; en
+Windows con PowerShell, el archivo debe poder leerlo solo tu usuario.
 
 Todos los comandos de abajo se ejecutan **desde esa carpeta** (`prototipo/`). Los scripts del repositorio no tienen permiso de ejecución:
 llámalos con `bash scripts/…`.
@@ -169,7 +172,7 @@ Se conservan 14 días (`CORETECH_RETENCION_DIAS`). **Comprobar:** al día siguie
 Un respaldo que vive en el mismo disco se pierde con el disco. La opción sencilla, **desde tu computador** (PowerShell):
 
 ```powershell
-scp -i <tu-llave.pem> -r <tu-usuario>@coretech-melissa.northcentralus.cloudapp.azure.com:/ruta/a/prototipo/respaldos/<carpeta> .\respaldos-coretech\
+scp -i $HOME\Downloads\coretech-mv_key.pem -r azureuser@20.80.33.88:/ruta/a/prototipo/respaldos/<carpeta> .\respaldos-coretech\
 ```
 
 Cada semana basta con el último. Guárdalo donde solo tú entres (lleva datos personales: Ley 1581 de 2012). Si prefieres Azure Storage

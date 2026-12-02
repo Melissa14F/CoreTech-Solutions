@@ -110,10 +110,21 @@ Falta: que la usuaria la ejecute en la VM y cuente los resultados (lista de la s
 21. Hacer la prueba con 5 personas (RNF-03) y abrir el portal en un iPhone y un Android reales.
 22. Volver a desplegar después de las fases 2 y 3.
 
-### Fase 6 · Cierre
+### Fase 6 · Cierre — hecha el 2026-12-01 (ver «Cierre» en PROGRESO)
 
-23. Correr toda la suite (`./mvnw verify`, `npm test` y E2E) y anotar las cifras nuevas en `PROGRESO.md`.
-24. Marcar en la tabla de RNF lo que quedó en **Cumple**.
+Hecho: backend `verify` (1162 pruebas, servicios 96,2 %, SpotBugs 0), frontend (408 pruebas, lint, build, `npm audit` 0), cifras y estado final de los RNF (10 en **Cumple** y 4 en **Parcial**: 03, 04, 05 y 08) y la lista de lo que hay que desplegar.
+
+**Qué queda abierto en todo el plan (cada cosa con su dueña):**
+
+| Pendiente | Quién | Dónde |
+|---|---|---|
+| Desplegar en Azure los cambios de las fases 2 a 5 | la usuaria | `docs/operacion-servidor.md`, sección 5 |
+| Renovación del certificado, respaldo diario, SSH, Gmail en producción | la usuaria | `docs/operacion-servidor.md`, secciones 1 a 4 |
+| Prueba de agendar con 5 personas (RNF-03) y dispositivos reales (RNF-08) | la usuaria | PROGRESO, «Cierre» |
+| Repetir WebKit completa y limpia | Claude, cuando la usuaria lo pida | PROGRESO, fase 4 |
+| Cambios de rendimiento para el LCP: **gzip ya está en el código** (falta desplegarlo); faltan fuentes propias, dividir JS y CSS por panel y pintar `/ingresar` sin esperar la sesión | la usuaria decide; Claude aplica | `lighthouse/LEEME.md` |
+| OWASP `dependency-check` (necesita la clave de la NVD) | la usuaria | README, «Pruebas y revisiones» |
+| `prototipo/CNAME` (dominio que ya no existe) | la usuaria | PROGRESO, «Despliegue en Azure» |
 
 ## 3. Preguntas para la usuaria
 
