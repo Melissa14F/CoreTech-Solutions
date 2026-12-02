@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 
 import { permisos as apiPermisos, type CambioPermiso, type CodigoRol, type MatrizPermisos } from '../../administracion/api';
 import { plural } from '../../administracion/formato';

@@ -33,7 +33,7 @@ resueltos y solo la documentación seguía diciendo que faltaban.
 
 | Pendiente | Prueba de que falta |
 |---|---|
-| React Router 7 | `package-lock.json`: 6.30.6, la última 6.x; el arreglo solo está en la 7. |
+| ~~React Router 7~~ (hecho en la fase 2) | Era `package-lock.json`: 6.30.6, la última 6.x. |
 | Análisis estático (RNF-06) | No hay SpotBugs, PMD, Checkstyle ni Sonar en el `pom.xml`, ni ESLint en el frontend. JaCoCo tampoco está en el `pom.xml`. |
 | Análisis de dependencias del backend | No hay `dependency-check` en el `pom.xml`. |
 | Firefox, Edge, Safari y Android (RNF-08) | `playwright.config.ts` solo tiene el proyecto `chromium`. |
@@ -69,7 +69,7 @@ endpoints nuevos. Queda el `CNAME` (decisión de la usuaria).
 4. `hito-2/trazabilidad-api.md`: agregar horario y cierres y la verificación del correo.
 5. `CNAME`: quitarlo o apuntarlo a un dominio que exista (lo decide la usuaria; ver la pregunta 4).
 
-### Fase 2 · Dependencias y seguridad del frontend
+### Fase 2 · Dependencias y seguridad del frontend — hecha el 2026-12-01 (ver «React Router 7» en PROGRESO)
 
 6. Subir a **React Router 7** en modo librería (la API de `createBrowserRouter` casi no cambia). Revisar `matchPath` en
    `LayoutPanel.tsx` y los imports de `react-router-dom` (en la v7 se importa de `react-router`).

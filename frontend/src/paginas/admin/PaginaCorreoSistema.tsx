@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router';
 
 import { correoSistemaApi, navegador, type EstadoCorreo } from '../../administracion/correoSistema';
 import { fechaEvento } from '../../administracion/formato';

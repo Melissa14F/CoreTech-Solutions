@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 
 import { ErrorApi, api } from '../../api/cliente';
 import { Alerta } from '../../componentes/Alerta';

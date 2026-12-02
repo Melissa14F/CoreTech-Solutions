@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router';
 
 import { api } from '../../api/cliente';
 import { Alerta } from '../../componentes/Alerta';

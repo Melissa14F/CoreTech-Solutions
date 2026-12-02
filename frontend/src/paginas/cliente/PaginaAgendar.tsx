@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router';
 
 import { citas, type CitaCreada } from '../../agenda/api';
 import { BORRADOR_INICIAL, ResumenCita, SERVICIO_OCULTO, type Borrador, type ErroresPaso2 } from '../../agenda/borrador';

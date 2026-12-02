@@ -16,8 +16,8 @@ test('registro → agendar → cancelar', async ({ page }) => {
   await page.getByRole('checkbox', { name: /política de tratamiento de datos/ }).check();
   await page.getByRole('button', { name: 'Crear cuenta y agendar' }).click();
 
-  // Queda con sesión de cliente, en su panel (sin un servicio elegido no se manda directo al agendamiento)
-  await expect(page).toHaveURL(/\/cliente\/proyectos/);
+  // Queda con sesión de cliente y pasa a agendar su cita, como en el prototipo («Crear cuenta y agendar» → agendar-servicio.html)
+  await expect(page).toHaveURL(/\/cliente\/agendar/);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
   // Agenda la cita (la sesión del navegador es la misma que usa `page.request`)

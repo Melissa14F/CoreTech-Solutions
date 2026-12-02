@@ -200,7 +200,7 @@ Fuente: Parcial — CoreTech Solutions (sección 2). Cada historia trae camino f
 1. El visitante abre "Crear cuenta".
 2. Diligencia nombre, correo, celular, empresa (opcional), contraseña y confirmación.
 3. Acepta la política de tratamiento de datos.
-4. El sistema crea la cuenta con rol Cliente, guarda la fecha de aceptación y abre su inicio.
+4. El sistema crea la cuenta con rol Cliente, guarda la fecha de aceptación y lo lleva a agendar su cita (`/cliente/agendar`, con el servicio elegido si venía de una tarjeta del catálogo).
 5. El sistema le da la bienvenida en la campana y por correo, a la dirección con la que se registró: «Te damos la bienvenida a CoreTech Solutions» (D-52).
 
 **Validaciones**

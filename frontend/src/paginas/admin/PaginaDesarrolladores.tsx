@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 
 import { iniciales, resultados } from '../../administracion/formato';
 import { Alerta } from '../../componentes/Alerta';

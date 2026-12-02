@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useState, type FormEvent } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router';
 
 import type { EstadoCita } from '../../agenda/api';
 import { gestionCitas, type CitaGestion, type EquipoParaAsignar, type ListaCitas } from '../../agenda/gestion';

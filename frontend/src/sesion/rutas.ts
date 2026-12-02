@@ -16,9 +16,12 @@ export function panelDeRol(rol: Rol): string {
 /**
  * El destino de ?volver=…, solo si es una ruta de esta aplicación. Rechaza direcciones de otro sitio
  * ("https://…", "//otro.com") para que nadie use el enlace de inicio de sesión para llevar al usuario fuera.
+ * También rechaza barras invertidas, espacios y caracteres de control (tabulador, salto de línea…): el navegador los
+ * quita al seguir una dirección, y "/\t/otro.com" terminaría siendo "//otro.com" (avisos de React Router 6).
  */
 export function destinoSeguro(volver: string | null): string | null {
-  if (!volver || !volver.startsWith('/') || volver.startsWith('//') || volver.startsWith('/\\')) return null;
+  if (!volver || !volver.startsWith('/') || volver.startsWith('//')) return null;
+  if (/[\\\s\u0000-\u001F\u007F]/.test(volver)) return null;
   return volver;
 }
 

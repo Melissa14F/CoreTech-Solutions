@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 
 import { api, configurarSesionVencida } from '../api/cliente';
 
@@ -107,8 +107,13 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   }, []);
 
   const abrirSesion = useCallback((usuario: Usuario, destino: string) => {
-    setSesion({ estado: 'conectado', usuario });
-    navegar(destino, { replace: true });
+    // React Router 7 aplica cada navegación dentro de una transición. Si la sesión se marcara fuera de ella, se
+    // pintaría primero (con /ingresar todavía en pantalla) y RutaSoloAnonimos mandaría al usuario a su panel antes
+    // de llegar al destino. En la misma transición, la sesión y la ruta nueva se pintan juntas.
+    startTransition(() => {
+      setSesion({ estado: 'conectado', usuario });
+      navegar(destino, { replace: true });
+    });
   }, [navegar]);
 
   const cerrarSesion = useCallback(async () => {
@@ -117,8 +122,11 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     } catch {
       // Aunque falle la red, en este navegador la sesión se da por cerrada.
     }
-    setSesion({ estado: 'anonimo' });
-    navegar('/ingresar', { replace: true });
+    // Igual que en abrirSesion: en la misma transición, para que RutaProtegida no mande a /ingresar?volver=… primero.
+    startTransition(() => {
+      setSesion({ estado: 'anonimo' });
+      navegar('/ingresar', { replace: true });
+    });
   }, [navegar]);
 
   const valor = useMemo(

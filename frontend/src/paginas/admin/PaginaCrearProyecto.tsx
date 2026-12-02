@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 
 import { VerCuestionario } from '../../agenda/VerCuestionario';
 import { IDIOMAS, PRESUPUESTOS, URGENCIAS, gestionCitas, type Cuestionario } from '../../agenda/gestion';

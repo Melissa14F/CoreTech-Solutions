@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 
 import { ErrorApi } from '../../api/cliente';
 import { GALERIA, catalogo, srcImagen, type DatosServicio, type ServicioGestion } from '../../catalogo/api';

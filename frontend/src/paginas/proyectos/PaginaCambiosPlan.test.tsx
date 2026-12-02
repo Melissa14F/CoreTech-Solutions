@@ -61,7 +61,8 @@ function abrirEquipo(cambios: CambiosDelProyecto, extra: Extra = {}) {
 }
 
 async function abrirDialogo() {
-  await userEvent.click(await screen.findByRole('button', { name: 'Proponer cambio de plan' }));
+  // La primera prueba del archivo carga la pantalla en frío: con toda la suite en marcha, 1 s (lo normal) no alcanza.
+  await userEvent.click(await screen.findByRole('button', { name: 'Proponer cambio de plan' }, { timeout: 5000 }));
   return screen.findByRole('dialog', { name: 'Proponer cambio de plan' });
 }
 

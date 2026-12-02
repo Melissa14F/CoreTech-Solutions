@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 
 import { contenidoSitio, type ContenidoEdicion, type TextoEditable } from '../../catalogo/api';
 import { Alerta } from '../../componentes/Alerta';

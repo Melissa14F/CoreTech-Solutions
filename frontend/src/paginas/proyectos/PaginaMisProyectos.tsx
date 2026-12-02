@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 
 import { Alerta } from '../../componentes/Alerta';
 import { EnlaceBoton } from '../../componentes/Boton';

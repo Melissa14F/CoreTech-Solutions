@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState, type FormEvent, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 
 import { usuarios as apiUsuarios, type DatosCuenta, type UsuarioGestion } from '../../administracion/api';
 import { iniciales, plural, resultados, ultimoAcceso } from '../../administracion/formato';

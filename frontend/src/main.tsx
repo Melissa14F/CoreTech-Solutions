@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { RouterProvider } from 'react-router-dom';
+import { RouterProvider } from 'react-router/dom';
 
 import { aplicarConfiguracion, leerConfiguracion } from './accesibilidad/configuracion';
 import { crearEnrutador } from './rutas/enrutador';
@@ -14,6 +14,6 @@ aplicarConfiguracion(leerConfiguracion());
 
 createRoot(raiz).render(
   <StrictMode>
-    <RouterProvider router={crearEnrutador()} future={{ v7_startTransition: true }} />
+    <RouterProvider router={crearEnrutador()} />
   </StrictMode>,
 );

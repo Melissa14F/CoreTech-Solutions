@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 
 /** Logo y nombre de CoreTech; lleva al sitio público. */
 export function Marca({ etiqueta = 'CoreTech Solutions, ir al inicio' }: { etiqueta?: string }) {

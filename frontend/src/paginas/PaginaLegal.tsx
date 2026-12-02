@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 
 import { useContenido } from '../catalogo/ContenidoSitio';
 import { Icono } from '../componentes/Icono';

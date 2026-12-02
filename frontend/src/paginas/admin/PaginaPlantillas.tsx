@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useBlocker, useSearchParams } from 'react-router-dom';
+import { useBlocker, useSearchParams } from 'react-router';
 
 import { ErrorApi } from '../../api/cliente';
 import { srcImagen, catalogo, type ServicioGestion } from '../../catalogo/api';

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 
 import { fechaEvento } from '../administracion/formato';
 import { Icono } from '../componentes/Icono';

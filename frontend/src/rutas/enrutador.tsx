@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { Outlet, ScrollRestoration, createBrowserRouter, type RouteObject } from 'react-router-dom';
+import { Outlet, ScrollRestoration, createBrowserRouter, type RouteObject } from 'react-router';
 
 import { PanelAccesibilidad } from '../componentes/PanelAccesibilidad';
 import { LayoutPanel } from '../layouts/LayoutPanel';
@@ -131,13 +131,4 @@ export const rutas: RouteObject[] = [
   },
 ];
 
-export const crearEnrutador = () =>
-  createBrowserRouter(rutas, {
-    future: {
-      v7_relativeSplatPath: true,
-      v7_fetcherPersist: true,
-      v7_normalizeFormMethod: true,
-      v7_partialHydration: true,
-      v7_skipActionErrorRevalidation: true,
-    },
-  });
+export const crearEnrutador = () => createBrowserRouter(rutas);

@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router';
 
 import { Alerta } from '../../componentes/Alerta';
 import { EnlaceBoton } from '../../componentes/Boton';
