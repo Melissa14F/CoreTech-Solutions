@@ -40,7 +40,7 @@ Lighthouse 13 en Chrome (headless), **modo móvil** con la simulación de 4G y C
 
 | # | Cambio | Esfuerzo | Efecto esperado |
 |---|---|---|---|
-| 1 | **Aplicado en el código (2026-12-01), falta desplegar y medir en Azure.** `gzip` en `nginx/coretech.conf` para los archivos de la SPA (`text/css`, JavaScript, `image/svg+xml`, JSON y texto); la API **no** se comprime a propósito (BREACH). Sin brotli: el módulo no viene en la imagen oficial. | 10 líneas | −73 % el JS y −84 % el CSS (medido); ver abajo |
+| 1 | **Aplicado y desplegado (2026-12-01); medido en Azure, ver abajo.** `gzip` en `nginx/coretech.conf` para los archivos de la SPA (`text/css`, JavaScript, `image/svg+xml`, JSON y texto); la API **no** se comprime a propósito (BREACH). Sin brotli: el módulo no viene en la imagen oficial. | 10 líneas | −73 % el JS y −84 % el CSS (medido); ver abajo |
 | 2 | Servir Inter y Plus Jakarta Sans **desde el propio portal** (como ya se hace con OpenDyslexic), con `font-display: swap`, y quitar la hoja de Google Fonts de `index.html` y su permiso de la CSP. | Medio | −1 s de bloqueo y un tercero menos (también para la política de datos, D-53) |
 | 3 | **Dividir el JavaScript por panel** con `React.lazy` y `import()` en `rutas/enrutador.tsx`: lo público, el cliente, el equipo y la administración. | Medio | Quita unos 485 KiB de lo que baja un visitante; baja el TBT |
 | 4 | **Dividir el CSS por vista** (importar cada hoja `styles/vistas/*.css` en su página perezosa, en lugar de en `index.css`). | Medio | Quita unos 190 KiB de CSS sin usar |
@@ -77,6 +77,23 @@ Una imagen `.webp` sigue sin comprimirse; un cliente sin `Accept-Encoding` recib
 - **En `/` el rendimiento sube (69 a 88), pero el LCP no mejora de forma que se distinga del ruido** (2,3 contra 2,6 s de mediana; cada serie tuvo una corrida muy distinta de las otras dos). No se puede afirmar que gzip lo arregle ahí.
 - **Con gzip, el LCP sigue sin llegar a la meta de 2,5 s** en `/ingresar` (3,3 s) y queda al borde en `/`. RNF-04 **sigue Parcial**. Lo que falta, por el orden de las causas de arriba: servir las fuentes desde el propio portal (cambio 2, ~1 s de bloqueo), dividir el JavaScript por panel (cambio 3), y en `/ingresar` y `/registro` no esperar a `GET /auth/yo` para pintar el formulario (cambio 5).
 - **Alcance de la medición:** local, con el servidor en la misma máquina y las fuentes de Google reales; las cifras de Azure serán distintas. Para confirmarlo hay que desplegar y repetir los comandos de abajo contra el portal en línea.
+
+## Medición en Azure después de desplegar el gzip (2026-12-01)
+
+Se desplegó el commit `fb3e90f` y se midió el portal en línea con el mismo método de la primera medición (móvil, 4G simulado, 3 corridas, mediana). Los informes «después» son `azure-gzip-*.report.html` (solo el `.html`); los «antes» siguen siendo `azure-*.report.*`.
+
+| Página | Rendimiento (antes → después) | LCP (antes → después) | TBT (antes → después) |
+|---|---|---|---|
+| `/` | 58 → 66 | 2,6 s → **1,9 s** | 2 671 → 2 307 ms |
+| `/legal` | 87 → 73 | 2,6 s → **1,9 s** | 157 → 1 253 ms |
+| `/ingresar` | 71 → **90** | 6,9 s → **3,4 s** | 71 → 83 ms |
+| `/registro` | 70 → **90** | 6,9 s → **3,4 s** | 79 → 55 ms |
+
+- **LCP < 2,5 s: se cumple en `/` y `/legal` (1,9 s); no en `/ingresar` ni `/registro` (3,4 s;** una corrida de `/registro` dio 2,66 s). La medición local previa al despliegue había pronosticado 3,3 s para `/ingresar` y en Azure salió 3,4 s.
+- **`/ingresar` y `/registro` llegan a 90 de rendimiento**; `/` y `/legal` se quedan en 66 a 73 por el **TBT** (el hilo principal ejecuta unos 700 KB de JavaScript: gzip reduce la descarga, no ese trabajo). Eso es lo que ataca el cambio 3 (dividir el JavaScript por panel).
+- **`/legal` baja de 87 a 73 por el TBT, no por el LCP** (que mejora). El TBT varía muchísimo entre corridas en esta medición (antes: 60 a 1 007 ms; después: 889 a 1 619 ms) y no se pudo explicar con tres corridas: no se puede llamar ni mejora ni empeoramiento. Conviene repetirla.
+- **Lo que falta para el LCP de `/ingresar` y `/registro`:** los cambios 2 (fuentes propias, ~1 s de bloqueo) y 5 (pintar el formulario sin esperar a `GET /auth/yo`).
+- **No se volvieron a medir en Azure las pantallas con sesión** (siguen siendo las cifras locales de arriba: LCP 3,4 a 3,8 s).
 
 ## Cómo repetirlo
 

@@ -14,6 +14,11 @@ updates:
       # Java 17 es una restricción del proyecto (RNF-11): no subir de versión mayor de Java ni de Spring Boot sin decisión.
       - dependency-name: "org.springframework.boot:spring-boot-starter-parent"
         update-types: ["version-update:semver-major"]
+      # Spring Framework 7 y springdoc 3 exigen Spring Boot 4: no se pueden subir solos (Dependabot los propuso el 2026-12-01).
+      - dependency-name: "org.springframework*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "org.springdoc:*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: npm
     directory: /frontend
@@ -31,6 +36,13 @@ updates:
       - dependency-name: "@types/react-dom"
         update-types: ["version-update:semver-major"]
       - dependency-name: "react-router"
+        update-types: ["version-update:semver-major"]
+      # ESLint 10 no lo admite eslint-plugin-jsx-a11y (solo hasta la 9) y TypeScript 7 queda fuera de lo que soporta typescript-eslint.
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@eslint/js"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker

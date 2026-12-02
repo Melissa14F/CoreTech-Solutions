@@ -17,7 +17,7 @@ Datos del despliegue (comprobados desde fuera el 2026-12-01):
 
 ## 0. Antes de empezar
 
-Entra a la VM y ve a la carpeta del proyecto (la que tiene `docker-compose.prod.yml`):
+Entra a la VM y ve a la carpeta del proyecto (la que tiene `docker-compose.prod.yml`). En tu VM es **`/home/azureuser/CoreTech-Solutions`**, un clon de `Melissa14F/CoreTech-Solutions` (comprobado el 2026-12-01):
 
 ```bash
 ssh -i ~/Downloads/coretech-mv_key.pem azureuser@20.80.33.88     # en PowerShell: ssh -i $HOME\Downloads\coretech-mv_key.pem azureuser@20.80.33.88

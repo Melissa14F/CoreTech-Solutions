@@ -118,12 +118,13 @@ Hecho: backend `verify` (1162 pruebas, servicios 96,2 %, SpotBugs 0), frontend (
 
 | Pendiente | Quién | Dónde |
 |---|---|---|
-| Desplegar en Azure los cambios de las fases 2 a 5 | la usuaria | `docs/operacion-servidor.md`, sección 5 |
+| ~~Desplegar en Azure los cambios de las fases 2 a 5~~ | **hecho el 2026-12-01** (commit `fb3e90f`) | PROGRESO, «Despliegue en Azure» |
 | Renovación del certificado, respaldo diario, SSH, Gmail en producción | la usuaria | `docs/operacion-servidor.md`, secciones 1 a 4 |
 | Prueba de agendar con 5 personas (RNF-03) y dispositivos reales (RNF-08) | la usuaria | PROGRESO, «Cierre» |
 | Repetir WebKit completa y limpia | Claude, cuando la usuaria lo pida | PROGRESO, fase 4 |
-| Cambios de rendimiento para el LCP: **gzip ya está en el código** (falta desplegarlo); faltan fuentes propias, dividir JS y CSS por panel y pintar `/ingresar` sin esperar la sesión | la usuaria decide; Claude aplica | `lighthouse/LEEME.md` |
+| Cambios de rendimiento para el LCP: **gzip ya está desplegado** (LCP 1,9 s en `/` y `/legal`; 3,4 s en `/ingresar` y `/registro`); faltan fuentes propias, dividir JS y CSS por panel y pintar `/ingresar` sin esperar la sesión | la usuaria decide; Claude aplica | `lighthouse/LEEME.md` |
 | OWASP `dependency-check` (necesita la clave de la NVD) | la usuaria | README, «Pruebas y revisiones» |
+| Cerrar en GitHub los PR de Dependabot que no sirven (ESLint 10, TypeScript 7, springdoc 3, Spring 7) y revisar los menores | la usuaria | GitHub → Pull requests |
 | `prototipo/CNAME` (dominio que ya no existe) | la usuaria | PROGRESO, «Despliegue en Azure» |
 
 ## 3. Preguntas para la usuaria
