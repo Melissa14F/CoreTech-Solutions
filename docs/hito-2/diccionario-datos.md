@@ -1,6 +1,6 @@
 # Diccionario de datos · CoreTech Solutions
 
-Motor: **PostgreSQL 15**. El esquema lo crea Flyway (`src/main/resources/db/migration/V1…V21`) y Hibernate solo lo **valida** (`ddl-auto=validate`). Las restricciones `CHECK`, los índices parciales y funcionales y los disparadores viven en SQL porque JPA no los expresa; la columna «Mapeo ORM» indica cómo se lee cada columna en el código.
+Motor: **PostgreSQL 15**. El esquema lo crea Flyway (`src/main/resources/db/migration/V1…V22`) y Hibernate solo lo **valida** (`ddl-auto=validate`). Las restricciones `CHECK`, los índices parciales y funcionales y los disparadores viven en SQL porque JPA no los expresa; la columna «Mapeo ORM» indica cómo se lee cada columna en el código.
 
 Convenciones: PK = clave primaria · FK = llave foránea (todas `DEFERRABLE INITIALLY IMMEDIATE`) · `timestamptz` se mapea a `java.time.Instant` · `uuid` a `java.util.UUID` · los enums de PostgreSQL usan `@Enumerated(EnumType.STRING)` + `@JdbcType(PostgreSQLEnumJdbcType.class)`.
 
@@ -296,6 +296,8 @@ Se leen y escriben con `JdbcTemplate` (ver ADR-004). Se documentan porque comple
 | `respuestas_plan` | `id uuid` PK; `proyecto_id` FK; `cliente_id` FK; `respuesta tipo_respuesta_plan`; `comentario varchar(600)` | Historial: no se edita |
 | `solicitudes_cambio` | `id uuid` PK; `proyecto_fase_id` FK; `cliente_id` FK; `tipo tipo_paso`; `descripcion varchar(800)`; `estado estado_cambio`; `paso_id` UNIQUE; `costo numeric(12,2)`; `dias_adicionales` | Ajustes y alcance que pide el cliente |
 | `adjuntos_paso` | `id uuid` PK; `paso_id` FK; `titulo varchar(80)`; `url varchar(255)`; `tipo_mime` (PNG, JPG, SVG, PDF); `tamano_bytes` (1 a 5 MB) | Archivos de evidencia |
+| `desarrolladores` | `id uuid` PK; `nombre varchar(60)` (5 a 60); `correo varchar(120)` UNIQUE; `celular varchar(10)` (empieza en 3, 10 dígitos); `especialidad` (enum `FRONTEND`, `BACKEND`, `FULL_STACK`, `MOVIL`, `QA`, `UX_UI`); `usuario_id uuid` UNIQUE nulo; `activo boolean`; `fecha_ingreso date`; `created_at` | FK `usuario_id` → `usuarios`: solo el Product Owner tiene cuenta (RN-25) |
+| `integrantes_equipo` | `id uuid` PK; `equipo_id` FK; `desarrollador_id` UNIQUE FK; `rol rol_equipo` (`PRODUCT_OWNER` o una especialidad); `desde date` | N:1 con `equipos`; cada desarrollador está en un solo equipo (RN-26); un solo `PRODUCT_OWNER` por equipo (índice parcial `ux_un_po_por_equipo`); el disparador `tg_validar_integrante` exige desarrollador activo, cuenta para el Product Owner y rol acorde con la especialidad (HU-25, HU-26) |
 | `mensajes` | `id uuid` PK; `proyecto_id` FK; `autor_id` FK; `contenido varchar(1000)` (10–1000) | Índice `(proyecto_id, created_at)`; el autor edita 5 minutos |
 | `auditoria` | `id bigserial` PK; `usuario_id`; `categoria varchar(20)`; `accion varchar(60)`; `entidad`, `entidad_id`; `cambios jsonb`; `ip`, `agente` | Índices `(entidad, entidad_id)` y `(categoria, created_at)`; no se edita ni se borra |
 | `correo_sistema` | `id smallint` PK (siempre 1); `cuenta varchar(120)`; `token_cifrado text`; `estado` (CONECTADO o REVOCADO); `conectado_por` FK; `conectado_at`; `ultimo_error`, `ultimo_error_at` | Una sola fila: la cuenta de Gmail que envía los correos (V8). El permiso de Google se guarda cifrado con AES-GCM; nunca la contraseña |

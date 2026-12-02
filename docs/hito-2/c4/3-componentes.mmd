@@ -7,16 +7,16 @@ flowchart TB
 
         subgraph Acceso ["Módulo acceso"]
             direction TB
-            AccCtl["<b>ControladorAutenticacion</b><br/><b>ControladorUsuarios · ControladorPermisos</b><br/><b>ControladorIngresoExterno</b><br/>/api/v1/auth · /usuarios"]:::ctrl
-            AccSrv["<b>ServicioAutenticacion · ServicioUsuarios</b><br/><b>ServicioRecuperacion · ServicioIngresoExterno</b><br/>BCrypt, bloqueo por intentos<br/><i>RN-18, RN-19, RN-22</i>"]:::srv
+            AccCtl["<b>ControladorAutenticacion</b><br/><b>ControladorUsuarios · ControladorPermisos</b><br/><b>ControladorIngresoExterno · ControladorAuditoria</b><br/>/api/v1/auth · /usuarios"]:::ctrl
+            AccSrv["<b>ServicioAutenticacion · ServicioUsuarios</b><br/><b>ServicioRecuperacion · ServicioIngresoExterno</b><br/><b>ServicioVerificacionCorreo · ServicioPermisos · ServicioAuditoria</b><br/>BCrypt, bloqueo por intentos<br/><i>RN-18, RN-19, RN-22</i>"]:::srv
             AccRepo["<b>UsuarioRepositorio · RolRepositorio</b><br/><b>CuentaExternaRepositorio</b><br/>JpaRepository"]:::repo
             AccCtl --> AccSrv --> AccRepo
         end
 
         subgraph Agenda ["Módulo agenda"]
             direction TB
-            CitCtl["<b>ControladorCitas</b><br/><b>ControladorGestionCitas</b><br/>/api/v1/citas"]:::ctrl
-            CitSrv["<b>ServicioCitas · ServicioGestionCitas</b><br/><b>ServicioDisponibilidad</b><br/>Franjas, estados, zona horaria<br/><i>RN-01 a RN-03, RN-11, RN-12, RN-23, RN-24</i>"]:::srv
+            CitCtl["<b>ControladorCitas</b><br/><b>ControladorGestionCitas</b><br/><b>ControladorConfiguracionAgenda</b><br/>/api/v1/citas · /horario-laboral · /dias-no-habiles"]:::ctrl
+            CitSrv["<b>ServicioCitas · ServicioGestionCitas</b><br/><b>ServicioDisponibilidad · ServicioConfiguracionAgenda</b><br/><b>FestivosColombia · TareaFestivosOficiales</b><br/>Franjas, estados, zona horaria<br/><i>RN-01 a RN-03, RN-11, RN-12, RN-23, RN-24</i>"]:::srv
             CitRepo["<b>CitaRepositorio</b><br/>JpaRepository + JPQL"]:::repo
             CitCtl --> CitSrv --> CitRepo
         end
@@ -52,6 +52,22 @@ flowchart TB
             ComSrv --> ComEnvio
         end
 
+        subgraph Especialidad ["Módulo especialidad"]
+            direction TB
+            EspCtl["<b>ControladorDesarrolladores</b><br/><b>ControladorEquipos</b><br/>/api/v1/desarrolladores · /equipos"]:::ctrl
+            EspSrv["<b>ServicioDesarrolladores · ServicioEquipos</b><br/>Equipos, integrantes y cupo<br/><i>RN-05, RN-25, RN-26</i>"]:::srv
+            EspRepo["<b>RepositorioEspecialidad</b><br/><b>EquipoConsultasJdbc</b><br/>JdbcTemplate"]:::repo
+            EspCtl --> EspSrv --> EspRepo
+        end
+
+        subgraph Dashboard ["Módulo dashboard (solo lectura)"]
+            direction TB
+            DasCtl["<b>ControladorDashboard</b><br/>/api/v1/dashboard"]:::ctrl
+            DasSrv["<b>ServicioDashboard</b><br/>Indicadores y alertas"]:::srv
+            DasRepo["<b>DashboardJdbc</b><br/>SQL propio, sin usar otros módulos"]:::repo
+            DasCtl --> DasSrv --> DasRepo
+        end
+
         Tareas["<b>TareasPlan · TareasAcceso · TareasCatalogo</b><br/>@Scheduled: vencer planes, aprobar fases,<br/>cerrar garantías, limpiar datos"]:::comp
         Sesiones["<b>SesionCerradaRepositorio</b><br/>Sesiones cerradas (JPA)"]:::repo
         Audit["<b>RegistroAuditoria</b><br/>Dentro de la transacción del servicio<br/><i>RN-20, RNF-02</i>"]:::comp
@@ -65,12 +81,13 @@ flowchart TB
     Gmail[["<b>Gmail API</b>"]]:::ext
 
     SPA -->|"HTTPS / JSON"| Sec
-    Sec --> Acceso & Agenda & Proyectos & Seguimiento & Catalogo
+    Sec --> Acceso & Agenda & Proyectos & Seguimiento & Catalogo & Comunicacion & Especialidad & Dashboard
     Tareas --> Proyectos & Seguimiento & Acceso & Catalogo
-    Agenda & Proyectos & Seguimiento & Acceso -.->|"publishEvent(AvisoSolicitado)"| ComSrv
-    Acceso & Agenda & Proyectos & Seguimiento & Catalogo & Comunicacion -.-> Audit
-    Acceso & Agenda & Proyectos & Seguimiento & Catalogo & Comunicacion -.->|"excepciones"| Err
-    AccRepo & CitRepo & PryRepo & SegRepo & CatRepo & Audit & ComSrv -->|"JPA / JDBC"| DB
+    Agenda & Proyectos & Seguimiento -.->|"publishEvent(AvisoSolicitado)"| ComSrv
+    Acceso -.->|"publishEvent(ClienteRegistrado)"| ComSrv
+    Acceso & Agenda & Proyectos & Seguimiento & Catalogo & Comunicacion & Especialidad -.-> Audit
+    Acceso & Agenda & Proyectos & Seguimiento & Catalogo & Comunicacion & Especialidad -.->|"excepciones"| Err
+    AccRepo & CitRepo & PryRepo & SegRepo & CatRepo & EspRepo & DasRepo & Audit & ComSrv -->|"JPA / JDBC"| DB
     Seguimiento --> Files --> Vol
     ComEnvio --> Correo -->|"HTTPS"| Gmail
 
