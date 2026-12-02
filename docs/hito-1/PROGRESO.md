@@ -159,20 +159,20 @@ Recorrido regla por regla de `prototipo/docs/hito-1/02-reglas-negocio.md`. Todas
 
 ## Notas para la próxima sesión
 
-### Hito 3 (examen final, 2026-12-02): entregables completos, falta desplegar
+### Hito 3 (examen final, 2026-12-02): entregables completos y desplegado en Azure
 
 - **Hecho:** `.github/workflows/ci.yml`; `frontend/Dockerfile` y `frontend/nginx.conf`; `docker-compose.yml` con la pila completa (http://localhost:8088, perfil nuevo `docker`) y la clave de la base en `CORETECH_DB_CLAVE` (`.env`); fórmulas del CSV de auditoría neutralizadas (`CeldaCsvTest`); historias en Gherkin (`hito-1/gherkin/`), `hito-1/openapi.yaml`, C4 de componentes y diccionario al día; documento y bitácora en `docs/hito-3/`.
 - **Cambio de uso:** para desarrollar, `docker compose up -d db correo`; `.env` necesita `CORETECH_DB_CLAVE` (en una base ya creada, `coretech_dev`), también para `./mvnw spring-boot:run`.
 - **Cifras:** `./mvnw clean test` con 1176 pruebas, 0 fallos (antes hubo 1: `PortalApplicationTests` no incluía V22; corregido). Frontend: lint limpio, 408 pruebas y build. Pila de Docker: 4 contenedores `healthy`. La primera corrida de CI falló con 15 errores: `DisponibilidadTest` borraba citas ajenas que `RecordatoriosCitasTest` dejaba con cuestionario (en Linux las clases corren en otro orden). Corregido y probado con las 1176 en orden invertido y aleatorio.
-- **Después:** evidencias y PDF en `docs/hito-3/`, CI en verde. Revisión del 2026-12-02: un clon limpio levanta con solo `CORETECH_DB_CLAVE` y la API arranca en modo producción. Falta desplegar en Azure (V22 y CSV). Riesgo conocido: claves de desarrollo por defecto en `application.yml` (anotado en la auditoría).
+- **Después:** evidencias y PDF en `docs/hito-3/`, CI en verde. Revisión del 2026-12-02: un clon limpio levanta con solo `CORETECH_DB_CLAVE` y la API arranca en modo producción. Desplegado en Azure el 2026-12-02 (de `fb3e90f` a `ec9df31`, con respaldo previo): Flyway aplicó V22 y, desde fuera, portal y API responden 200; la usuaria revisó en el navegador y todo está bien. Riesgo conocido: claves de desarrollo por defecto en `application.yml` (anotado en la auditoría).
 - **Sin cambiar:** HU dice «Ya existe un servicio con ese nombre» y el código «…con este nombre.»; el Word del Parcial 2 no tiene los cambios del C4 ni del diccionario. Java 17 y PostgreSQL 15 se mantienen (justificado en el documento).
 
-### Orden de la matriz de permisos (2026-12-02): corregido, falta desplegar
+### Orden de la matriz de permisos (2026-12-02): corregido y desplegado
 
 - **Causa:** V20 puso `agenda.configurar` en el lugar 17 para dejarlo «justo después de "Editar el contenido"», pero desde V11 ese lugar era el de `sitio.contenido`, que se corrió al 18. El permiso del horario (grupo «Gestión y seguridad») quedó entre los dos de «Sitio web»; la pantalla agrupa filas seguidas, así que mostraba «Sitio web» dos veces y «Gestión y seguridad» partido, y React avisaba de la clave repetida.
 - **Arreglo:** migración `V22__orden_permiso_horario.sql` (solo datos: intercambia los lugares 17 y 18; V20 no se toca porque ya está aplicada). No cambia ningún permiso ni el frontend.
 - **Prueba:** `AdministracionTest.Permisos.cadaGrupoDeLaMatrizEsUnSoloBloque` (fallaba antes de V22; ahora pasan las 7 de `Permisos`, `InventarioEndpointsTest` y `ServicioPermisosUnitarioTest`). No se corrió el `./mvnw verify` completo.
-- **Falta desplegar** la API en Azure: Flyway aplica V22 solo al arrancar.
+- Desplegado en Azure el 2026-12-02: Flyway aplicó V22 al arrancar.
 
 ### gzip en Nginx (cambio 1 de `lighthouse/LEEME.md`, 2026-12-01): aplicado, desplegado y medido en Azure
 
